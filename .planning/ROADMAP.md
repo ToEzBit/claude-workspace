@@ -1,0 +1,76 @@
+# Roadmap: Claude Code Web Manager
+
+## Overview
+
+Four phases deliver a personal browser dashboard for managing Claude Code CLI sessions via PTY. Phase 1 builds the backend foundation — the hardest correctness requirements land here, not later. Phase 2 connects xterm.js to a single session. Phase 3 adds the full multi-session dashboard. Phase 4 completes the power-user UX with tool call approval and session configuration.
+
+## Phases
+
+**Phase Numbering:**
+- Integer phases (1, 2, 3): Planned milestone work
+- Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
+
+Decimal phases appear between their surrounding integers in numeric order.
+
+- [ ] **Phase 1: Foundation** - Monorepo, shared types, Fastify backend with node-pty PTY sessions and WebSocket streaming
+- [ ] **Phase 2: Terminal Pane** - xterm.js frontend connected to a live session via WebSocket with input and resize
+- [ ] **Phase 3: Dashboard and Status** - Multi-session dashboard, status indicators, scrollback replay, conversation history, sort/filter
+- [ ] **Phase 4: UX Polish** - Tool call approval UI and custom CLI flags for session creation
+
+## Phase Details
+
+### Phase 1: Foundation
+**Goal**: A working backend that spawns Claude Code via node-pty, maintains a session registry, exposes REST CRUD and WebSocket streaming, and shuts down cleanly — testable with curl and wscat before any frontend exists
+**Depends on**: Nothing (first phase)
+**Requirements**: SESS-01, SESS-02
+**Success Criteria** (what must be TRUE):
+  1. User (via curl) can POST /sessions with a working directory path and receive a session ID back
+  2. User (via curl) can DELETE /sessions/:id and the claude process terminates
+  3. User (via wscat) can connect to /sessions/:id/ws and see live PTY output from the claude CLI process
+  4. Reloading the wscat connection does not kill the claude process — PTY lifecycle is independent of WebSocket lifecycle
+  5. Server shuts down cleanly with no zombie processes when SIGTERM is received
+**Plans**: TBD
+
+### Phase 2: Terminal Pane
+**Goal**: A browser page that opens a WebSocket to a specific session, renders PTY output in xterm.js with full ANSI fidelity, accepts keyboard input, and syncs terminal size on resize
+**Depends on**: Phase 1
+**Requirements**: TERM-01, TERM-02, TERM-03
+**Success Criteria** (what must be TRUE):
+  1. User sees real-time claude CLI output rendered in the browser with correct colors and ANSI formatting
+  2. User can type into the terminal pane and the input reaches the claude process
+  3. User can resize the browser window and the terminal layout reflows without garbled output
+  4. User can reload the page and reconnect to the same session without losing the claude process
+**Plans**: TBD
+
+### Phase 3: Dashboard and Status
+**Goal**: A full multi-session dashboard where users can create, view, switch, and manage all sessions — with live status indicators, scrollback replay on reconnect, conversation history, and sort/filter controls
+**Depends on**: Phase 2
+**Requirements**: SESS-03, TERM-04, STAT-01, DASH-01, DASH-02, DASH-03, DASH-04
+**Success Criteria** (what must be TRUE):
+  1. User sees a dashboard listing all sessions with name, working directory, status badge (idle / working / waiting for input / closed), and last-active time
+  2. User can click any session in the dashboard and the terminal pane opens for that session without losing other sessions
+  3. User reconnecting after a page reload sees the previous terminal output replayed from the scrollback buffer — no blank terminal
+  4. User can view a conversation history log for any session, including sessions that have been closed
+  5. User can sort the session list by status or filter it by session name
+**Plans**: TBD
+
+### Phase 4: UX Polish
+**Goal**: Inline tool call approval without touching a terminal, and custom CLI flags on session creation — completing the interactive PTY workflow
+**Depends on**: Phase 3
+**Requirements**: SESS-04, STAT-02
+**Success Criteria** (what must be TRUE):
+  1. User sees approve/deny buttons in the browser when claude is waiting for tool call approval, and can click them without switching to a terminal
+  2. User can specify custom claude CLI flags (such as --dangerously-skip-permissions) when creating a new session
+**Plans**: TBD
+
+## Progress
+
+**Execution Order:**
+Phases execute in numeric order: 1 → 2 → 3 → 4
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Foundation | 0/TBD | Not started | - |
+| 2. Terminal Pane | 0/TBD | Not started | - |
+| 3. Dashboard and Status | 0/TBD | Not started | - |
+| 4. UX Polish | 0/TBD | Not started | - |
