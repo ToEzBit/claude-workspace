@@ -12,17 +12,16 @@ You can control any number of live Claude Code sessions from the browser, with f
 
 ### Validated
 
-(None yet — ship to validate)
+- [x] Create a new Claude Code session bound to a working directory — Validated in Phase 01: foundation
+- [x] Real-time output streaming via WebSocket (PTY output → browser) — Validated in Phase 01: foundation
+- [x] Interactive PTY mode — supports approve/deny tool calls, multi-turn conversation — Validated in Phase 01: foundation
 
 ### Active
 
-- [ ] Create a new Claude Code session bound to a working directory
 - [ ] View a dashboard listing all active/idle/closed sessions with status indicators
 - [ ] Select a session and chat with it (send input, stream output in real-time)
 - [ ] Close/kill an individual session
 - [ ] Session status tracking: idle, working (tool running), waiting for input, closed
-- [ ] Real-time output streaming via WebSocket (PTY output → browser)
-- [ ] Interactive PTY mode — supports approve/deny tool calls, multi-turn conversation
 
 ### Out of Scope
 
@@ -50,9 +49,9 @@ You can control any number of live Claude Code sessions from the browser, with f
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Fastify over NestJS/Hono | NestJS overkill for personal tool; Hono's WebSocket+PTY ecosystem less mature | — Pending |
-| Interactive PTY over --print mode | Need multi-turn conversation and tool call approval | — Pending |
-| Separate backend process (not Next.js API routes) | API routes not suitable for long-running PTY processes and WebSocket | — Pending |
+| Fastify over NestJS/Hono | NestJS overkill for personal tool; Hono's WebSocket+PTY ecosystem less mature | Confirmed in Phase 01 |
+| Interactive PTY over --print mode | Need multi-turn conversation and tool call approval | Confirmed in Phase 01 |
+| Separate backend process (not Next.js API routes) | API routes not suitable for long-running PTY processes and WebSocket | Confirmed in Phase 01 |
 
 ## Evolution
 
@@ -72,4 +71,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-03-22 after initialization*
+*Last updated: 2026-03-24 — Phase 01 (foundation) complete: monorepo scaffold, Fastify+PTY backend, and xterm.js frontend terminal pane established*
