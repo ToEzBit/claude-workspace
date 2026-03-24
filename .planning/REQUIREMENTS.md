@@ -17,8 +17,8 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Terminal
 
 - [x] **TERM-01**: User sees real-time PTY output from claude streamed into the browser via xterm.js
-- [ ] **TERM-02**: User can type keyboard input in the terminal pane and have it sent to the claude process
-- [ ] **TERM-03**: User can resize the terminal pane and have cols/rows forwarded to the PTY process
+- [x] **TERM-02**: User can type keyboard input in the terminal pane and have it sent to the claude process
+- [x] **TERM-03**: User can resize the terminal pane and have cols/rows forwarded to the PTY process
 - [ ] **TERM-04**: User who reconnects (page reload, WebSocket drop) sees the previous output via a scrollback ring buffer
 
 ### Status Tracking
@@ -75,8 +75,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SESS-03 | Phase 3 | Pending |
 | SESS-04 | Phase 4 | Pending |
 | TERM-01 | Phase 2 | Complete |
-| TERM-02 | Phase 2 | Pending |
-| TERM-03 | Phase 2 | Pending |
+| TERM-02 | Phase 2 | Complete |
+| TERM-03 | Phase 2 | Complete |
 | TERM-04 | Phase 3 | Pending |
 | STAT-01 | Phase 3 | Pending |
 | STAT-02 | Phase 4 | Pending |

@@ -47,7 +47,7 @@ Plans:
 **Plans:** 1/2 plans executed
 Plans:
 - [x] 02-01-PLAN.md — Frontend foundation: install xterm.js + shadcn/ui dark theme, API helper, CreateSessionForm, session route shell
-- [ ] 02-02-PLAN.md — TerminalPane (xterm.js + WS lifecycle + reconnect + resize), SessionHeader, VirtualKeyboardBar, page wiring, smoke test
+- [x] 02-02-PLAN.md — TerminalPane (xterm.js + WS lifecycle + reconnect + resize), SessionHeader, VirtualKeyboardBar, page wiring, smoke test
 
 ### Phase 3: Dashboard and Status
 **Goal**: A full multi-session dashboard where users can create, view, switch, and manage all sessions — with live status indicators, scrollback replay on reconnect, conversation history, and sort/filter controls

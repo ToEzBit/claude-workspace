@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-stopped_at: Completed 02-terminal-pane-01-PLAN.md
-last_updated: "2026-03-24T15:21:47.696Z"
+stopped_at: Completed 02-terminal-pane-02-PLAN.md
+last_updated: "2026-03-24T16:20:14.011Z"
 progress:
   total_phases: 4
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 6
-  completed_plans: 5
+  completed_plans: 6
 ---
 
 # Project State
@@ -51,6 +51,7 @@ Plan: 2 of 2
 | Phase 01-foundation P03 | checkpoint-review | 2 tasks | 5 files |
 | Phase 01-foundation P04 | 8 | 2 tasks | 5 files |
 | Phase 02-terminal-pane P01 | 6 | 3 tasks | 19 files |
+| Phase 02-terminal-pane P02 | 60 | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -77,6 +78,9 @@ Recent decisions affecting current work:
 - [Phase 02-terminal-pane]: Hardcode dark class on html element instead of ThemeProvider — tool is dark-only, no toggle needed
 - [Phase 02-terminal-pane]: Use Tailwind CSS v4 with @tailwindcss/postcss — no tailwind.config.js needed with v4
 - [Phase 02-terminal-pane]: Teal primary oklch(88.58% 0.147 187.3) overrides default shadcn zinc primary in .dark block
+- [Phase 02-terminal-pane]: dynamic() with ssr:false must live in a 'use client' component (TerminalViewLoader) — Next.js 16 Turbopack forbids dynamic() in server components
+- [Phase 02-terminal-pane]: Double requestAnimationFrame + terminal.refresh() after resize fixes blank screen in DevTools responsive mode
+- [Phase 02-terminal-pane]: GET /sessions/:id route was missing from backend — added during smoke test (Rule 1 auto-fix)
 
 ### Pending Todos
 
@@ -95,6 +99,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-24T15:40:04.436Z
-Stopped at: Completed quick task 260324-vhe: Add @fastify/cors to Fastify API to allow requests from localhost:3000
+Last session: 2026-03-24T16:20:14.009Z
+Stopped at: Completed 02-terminal-pane-02-PLAN.md
 Resume file: None
