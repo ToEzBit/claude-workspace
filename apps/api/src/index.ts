@@ -1,11 +1,17 @@
-import type { SessionInfo } from '@workspace/types'
+import closeWithGrace from 'close-with-grace'
+import { buildApp } from './app.js'
 
-console.log('API server placeholder — full implementation in Plan 02')
+const app = await buildApp()
 
-// Type check: ensure @workspace/types is importable
-const _typeCheck: SessionInfo = {
-  id: 'test',
-  cwd: '/tmp',
-  status: 'running',
-  createdAt: new Date().toISOString(),
-}
+const closeListeners = closeWithGrace({ delay: 3000 }, async ({ err }) => {
+  if (err) app.log.error(err)
+  app.sessions.killAll()
+  await app.close()
+})
+
+app.addHook('onClose', async () => {
+  closeListeners.uninstall()
+})
+
+await app.listen({ port: 3001, host: '127.0.0.1' })
+app.log.info('Server listening on http://127.0.0.1:3001')
