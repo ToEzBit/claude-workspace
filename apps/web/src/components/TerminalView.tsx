@@ -67,7 +67,7 @@ export default function TerminalView({ sessionId }: { sessionId: string }) {
   }
 
   return (
-    <div className="h-screen bg-[#1a1a1a] flex flex-col overflow-hidden">
+    <div className="bg-[#1a1a1a] flex flex-col">
       <SessionHeader
         sessionId={sessionId}
         cwd={cwd}

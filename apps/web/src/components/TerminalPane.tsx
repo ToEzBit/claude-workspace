@@ -206,7 +206,7 @@ export default function TerminalPane({
   }, [sessionId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="relative w-full flex-1 flex flex-col" style={{ minHeight: 0 }}>
+    <div className="relative w-full">
       {/* Reconnect banner (per D-12, UI-SPEC) */}
       {reconnectState === 'reconnecting' && (
         <div
@@ -233,11 +233,10 @@ export default function TerminalPane({
         </div>
       )}
 
-      {/* Terminal container — fills remaining viewport height */}
+      {/* Terminal container — fills viewport minus header (h-12=3rem) and keyboard bar on mobile (h-11=2.75rem) */}
       <div
         ref={containerRef}
-        className="w-full flex-1"
-        style={{ minHeight: 0 }}
+        className="w-full h-[calc(100dvh-3rem)] max-lg:h-[calc(100dvh-3rem-2.75rem)]"
       />
     </div>
   )
