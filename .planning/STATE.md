@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-stopped_at: Completed 01-01-PLAN.md
-last_updated: "2026-03-24T05:07:00.241Z"
+stopped_at: Completed 01-02-PLAN.md
+last_updated: "2026-03-24T05:10:18.367Z"
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 3
-  completed_plans: 1
+  completed_plans: 2
 ---
 
 # Project State
@@ -24,7 +24,7 @@ See: .planning/PROJECT.md (updated 2026-03-22)
 ## Current Position
 
 Phase: 01 (foundation) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 
 ## Performance Metrics
 
@@ -47,6 +47,7 @@ Plan: 2 of 3
 
 *Updated after each plan completion*
 | Phase 01-foundation P01 | 3 | 2 tasks | 19 files |
+| Phase 01-foundation P02 | 2min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -61,6 +62,9 @@ Recent decisions affecting current work:
 - [Phase 01-foundation]: pnpm v10 requires onlyBuiltDependencies for native modules like node-pty to run build scripts
 - [Phase 01-foundation]: apps/web tsconfig omits rootDir to allow .next/types inclusion alongside src files
 - [Phase 01-foundation]: packages/types exports ./src/index.ts directly with no build step needed
+- [Phase 01-foundation]: Grace period 3000ms for close-with-grace — claude child processes may need longer to clean up on SIGTERM
+- [Phase 01-foundation]: PTY default size 80x24; browser sends resize message after WS connect
+- [Phase 01-foundation]: Server bound to 127.0.0.1 only — personal tool, no network exposure needed
 
 ### Pending Todos
 
@@ -73,6 +77,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-24T05:07:00.239Z
-Stopped at: Completed 01-01-PLAN.md
+Last session: 2026-03-24T05:10:18.359Z
+Stopped at: Completed 01-02-PLAN.md
 Resume file: None

@@ -29,10 +29,10 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. User (via wscat) can connect to /sessions/:id/ws and see live PTY output from the claude CLI process
   4. Reloading the wscat connection does not kill the claude process — PTY lifecycle is independent of WebSocket lifecycle
   5. Server shuts down cleanly with no zombie processes when SIGTERM is received
-**Plans:** 1/3 plans executed
+**Plans:** 2/3 plans executed
 Plans:
 - [x] 01-01-PLAN.md — Monorepo scaffolding, shared types, dependency install
-- [ ] 01-02-PLAN.md — Fastify backend: SessionManager, REST routes, WebSocket route, graceful shutdown
+- [x] 01-02-PLAN.md — Fastify backend: SessionManager, REST routes, WebSocket route, graceful shutdown
 - [ ] 01-03-PLAN.md — Test infrastructure, automated tests, manual smoke test
 
 ### Phase 2: Terminal Pane
@@ -74,7 +74,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 1/3 | In Progress|  |
+| 1. Foundation | 2/3 | In Progress|  |
 | 2. Terminal Pane | 0/TBD | Not started | - |
 | 3. Dashboard and Status | 0/TBD | Not started | - |
 | 4. UX Polish | 0/TBD | Not started | - |
