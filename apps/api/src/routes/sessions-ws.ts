@@ -1,5 +1,6 @@
 import type { FastifyPluginAsync } from 'fastify'
 import type { IDisposable } from 'node-pty'
+import WebSocket from 'ws'
 
 export const sessionWsRoutes: FastifyPluginAsync = async (app) => {
   app.get<{ Params: { id: string } }>(
@@ -15,9 +16,16 @@ export const sessionWsRoutes: FastifyPluginAsync = async (app) => {
       // CRITICAL: Attach all listeners SYNCHRONOUSLY — no await before this
       // (per Research Pitfall 4: async gap drops early PTY output)
 
+      // Flush buffered output to this client (output produced before WS connected)
+      for (const chunk of record.outputBuffer) {
+        if (socket.readyState === WebSocket.OPEN) {
+          socket.send(JSON.stringify({ type: 'output', data: chunk }))
+        }
+      }
+
       // Forward PTY output -> browser as JSON (per D-05: { type: 'output', data })
       const dataListener: IDisposable = record.pty.onData((data) => {
-        if (socket.readyState === socket.OPEN) {
+        if (socket.readyState === WebSocket.OPEN) {
           socket.send(JSON.stringify({ type: 'output', data }))
         }
       })

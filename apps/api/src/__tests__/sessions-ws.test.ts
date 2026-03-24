@@ -138,6 +138,35 @@ describe('WebSocket route — /sessions/:id/ws', () => {
     expect(mockPtyInstance.kill).not.toHaveBeenCalled()
   })
 
+  it('receives buffered output produced before WebSocket connected', async () => {
+    // Create a session via REST
+    const httpRes = await app.inject({
+      method: 'POST',
+      url: '/sessions',
+      payload: { cwd: '/tmp' },
+    })
+    const { id } = httpRes.json()
+
+    // Simulate PTY producing output BEFORE WebSocket connects
+    simulateOutput('Buffered output\r\n')
+
+    // Register message listener BEFORE the socket opens to avoid missing the
+    // synchronous buffer flush that fires during the WS upgrade handler
+    const ws = new WebSocket(`${baseUrl}/sessions/${id}/ws`)
+    const msgPromise = waitForMessage(ws)
+
+    // Wait for connection to establish
+    await new Promise<void>((resolve, reject) => {
+      ws.on('open', resolve)
+      ws.on('error', reject)
+    })
+
+    const msg = await msgPromise
+    expect(msg).toEqual({ type: 'output', data: 'Buffered output\r\n' })
+
+    ws.close()
+  })
+
   it('does not throw and keeps connection open on malformed JSON', async () => {
     const httpRes = await app.inject({
       method: 'POST',
