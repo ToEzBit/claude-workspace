@@ -12,7 +12,7 @@ Four phases deliver a personal browser dashboard for managing Claude Code CLI se
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Foundation** - Monorepo, shared types, Fastify backend with node-pty PTY sessions and WebSocket streaming
+- [x] **Phase 1: Foundation** - Monorepo, shared types, Fastify backend with node-pty PTY sessions and WebSocket streaming (completed 2026-03-24)
 - [ ] **Phase 2: Terminal Pane** - xterm.js frontend connected to a live session via WebSocket with input and resize
 - [ ] **Phase 3: Dashboard and Status** - Multi-session dashboard, status indicators, scrollback replay, conversation history, sort/filter
 - [ ] **Phase 4: UX Polish** - Tool call approval UI and custom CLI flags for session creation
@@ -29,11 +29,11 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. User (via wscat) can connect to /sessions/:id/ws and see live PTY output from the claude CLI process
   4. Reloading the wscat connection does not kill the claude process — PTY lifecycle is independent of WebSocket lifecycle
   5. Server shuts down cleanly with no zombie processes when SIGTERM is received
-**Plans:** 2/3 plans executed
+**Plans:** 3/3 plans complete
 Plans:
 - [x] 01-01-PLAN.md — Monorepo scaffolding, shared types, dependency install
 - [x] 01-02-PLAN.md — Fastify backend: SessionManager, REST routes, WebSocket route, graceful shutdown
-- [ ] 01-03-PLAN.md — Test infrastructure, automated tests, manual smoke test
+- [x] 01-03-PLAN.md — Test infrastructure, automated tests, manual smoke test
 
 ### Phase 2: Terminal Pane
 **Goal**: A browser page that opens a WebSocket to a specific session, renders PTY output in xterm.js with full ANSI fidelity, accepts keyboard input, and syncs terminal size on resize
@@ -74,7 +74,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 2/3 | In Progress|  |
+| 1. Foundation | 3/3 | Complete   | 2026-03-24 |
 | 2. Terminal Pane | 0/TBD | Not started | - |
 | 3. Dashboard and Status | 0/TBD | Not started | - |
 | 4. UX Polish | 0/TBD | Not started | - |

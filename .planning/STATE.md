@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-stopped_at: Completed 01-02-PLAN.md
-last_updated: "2026-03-24T05:10:18.367Z"
+stopped_at: Completed 01-03-PLAN.md
+last_updated: "2026-03-24T05:49:09.232Z"
 progress:
   total_phases: 4
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 3
-  completed_plans: 2
+  completed_plans: 3
 ---
 
 # Project State
@@ -48,6 +48,7 @@ Plan: 3 of 3
 *Updated after each plan completion*
 | Phase 01-foundation P01 | 3 | 2 tasks | 19 files |
 | Phase 01-foundation P02 | 2min | 2 tasks | 6 files |
+| Phase 01-foundation P03 | checkpoint-review | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -65,6 +66,8 @@ Recent decisions affecting current work:
 - [Phase 01-foundation]: Grace period 3000ms for close-with-grace — claude child processes may need longer to clean up on SIGTERM
 - [Phase 01-foundation]: PTY default size 80x24; browser sends resize message after WS connect
 - [Phase 01-foundation]: Server bound to 127.0.0.1 only — personal tool, no network exposure needed
+- [Phase 01-foundation]: node-pty mock exposed as module-level mutable object — tests import mockPtyInstance to call simulateOutput()
+- [Phase 01-foundation]: postinstall chmod +x on spawn-helper prebuilt binary — pnpm strips execute bit; required for real PTY in smoke test
 
 ### Pending Todos
 
@@ -77,6 +80,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-24T05:10:18.359Z
-Stopped at: Completed 01-02-PLAN.md
+Last session: 2026-03-24T05:49:09.230Z
+Stopped at: Completed 01-03-PLAN.md
 Resume file: None
