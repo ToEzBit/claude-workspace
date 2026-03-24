@@ -56,13 +56,13 @@ Exceptions:
 | Body | 14px | 400 (regular) | 1.5 |
 | Label | 12px | 400 (regular) | 1.4 |
 | Heading | 18px | 600 (semibold) | 1.2 |
-| Display | 20px | 600 (semibold) | 1.2 |
+| Display | 24px | 600 (semibold) | 1.2 |
 
 Notes:
 - Session name in card: 18px semibold (heading role)
 - CWD path in card: 12px regular (label role) — truncate with ellipsis if overflows single line
 - Last-active timestamp in card: 12px regular (label role)
-- Page heading "Sessions": 20px semibold (display role)
+- Page heading "Sessions": 24px semibold (display role)
 - Filter bar labels and search placeholder: 14px regular (body role)
 
 ---
@@ -181,7 +181,7 @@ Components needed for Phase 3, with their source:
 | Create error state | "Could not create session. Check that the path exists and try again." |
 | Kill session confirmation | "Close session: This will terminate the Claude process. Any unsaved work will be lost." |
 | Kill session confirm button | "Close Session" |
-| Kill session cancel button | "Cancel" |
+| Kill session cancel button | "Keep Session" |
 | History panel heading | "Session History — {session name}" |
 | History empty state | "No output recorded for this session." |
 | "Open in new tab" tooltip | "Open in new tab" |
