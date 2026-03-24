@@ -9,8 +9,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Session Lifecycle
 
-- [ ] **SESS-01**: User can create a new session by specifying a working directory path
-- [ ] **SESS-02**: User can kill/close an active session from the dashboard or terminal view
+- [x] **SESS-01**: User can create a new session by specifying a working directory path
+- [x] **SESS-02**: User can kill/close an active session from the dashboard or terminal view
 - [ ] **SESS-03**: User can set a name/label for a session (displayed in dashboard)
 - [ ] **SESS-04**: User can launch a session with custom claude CLI flags (e.g., `--dangerously-skip-permissions`)
 
@@ -70,8 +70,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SESS-01 | Phase 1 | Pending |
-| SESS-02 | Phase 1 | Pending |
+| SESS-01 | Phase 1 | Complete |
+| SESS-02 | Phase 1 | Complete |
 | SESS-03 | Phase 3 | Pending |
 | SESS-04 | Phase 4 | Pending |
 | TERM-01 | Phase 2 | Pending |
