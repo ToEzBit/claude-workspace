@@ -1,18 +1,8 @@
 # Phase 2: Terminal Pane - Research
 
 **Researched:** 2026-03-24
-**Domain:** xterm.js v6 + Next.js App Router + WebSocket reconnection + React SSR constraints
+**Domain:** xterm.js 6.x browser terminal, Next.js 16 App Router, shadcn/ui v4 dark theme, WebSocket reconnection, responsive PTY layout
 **Confidence:** HIGH
-
-## Summary
-
-Phase 2 wires the already-working Fastify backend (Phase 1) to a browser UI. The work is entirely frontend: a session creation form at `/`, a terminal view at `/session/[id]`, and the xterm.js integration that binds to the existing `ws://localhost:3001/sessions/:id/ws` WebSocket endpoint.
-
-The stack is locked by CLAUDE.md. The critical constraint is xterm.js's hard requirement for browser globals — `Terminal` must be instantiated inside `useEffect` inside a dynamically-imported (`ssr: false`) client component. The FitAddon drives both visual fit and the resize message sent upstream to the PTY. The ring buffer is already implemented server-side; the client simply replays the flushed `output` frames on (re)connect.
-
-The most failure-prone area is the xterm lifecycle: open() must be called after the container div is mounted and has non-zero dimensions, Terminal must be disposed on unmount, and the WebSocket close handler must not kill the PTY. All of these are established patterns already reflected in CLAUDE.md and the Phase 1 implementation.
-
-**Primary recommendation:** Build the terminal component as a single `'use client'` component with a `useEffect` that owns the full xterm + WebSocket lifecycle (create → open → attach listeners → teardown on unmount). Keep WebSocket state in local React state (`useRef` + `useState`) — no Zustand needed for single-session Phase 2.
 
 ---
 
@@ -21,30 +11,56 @@ The most failure-prone area is the xterm lifecycle: open() must be called after 
 
 ### Locked Decisions
 
-- **D-01:** Home page `/` shows a minimal creation form — user enters a working directory path, clicks Create, and is redirected to the terminal page. No curl required.
-- **D-02:** URL structure: `/` for the creation form, `/session/[id]` for the terminal view. URL changes after session creation so the page is bookmarkable.
-- **D-03:** Phase 2 is single-session only. No multi-session switching. Phase 3 handles that.
-- **D-04:** If the user navigates to `/session/[id]` and the session does not exist (killed or server restarted), show a clear "Session not found" error message with a button to return to `/`.
-- **D-05:** Terminal page has a minimal header bar at the top showing: working directory (cwd), status badge, Kill Session button, and session ID (for debugging).
-- **D-06:** Terminal pane has a fixed height of 600px. Content scrolls within the terminal if it exceeds the height.
-- **D-07:** Dark theme throughout — dark background appropriate for a terminal-style interface.
-- **D-08:** On WebSocket disconnect, auto-reconnect up to 3 attempts. After 3 failed attempts, show a manual "Reconnect" button.
-- **D-09:** While auto-reconnecting, show a small banner at the top of the terminal area: "Reconnecting... (1/3)", "(2/3)", "(3/3)". Banner disappears on success.
-- **D-10:** On successful reconnect, re-request output from the backend ring buffer and replay it into xterm.js to restore any output missed during disconnect.
+**Session Access**
+- D-01: Home page `/` shows a minimal creation form — user enters a working directory path, clicks Create, and is redirected to the terminal page. No curl required.
+- D-02: URL structure: `/` for the creation form, `/session/[id]` for the terminal view. URL changes after session creation so the page is bookmarkable.
+- D-03: Phase 2 is single-session only. No multi-session switching. Phase 3 handles that.
+- D-04: If the user navigates to `/session/[id]` and the session does not exist (killed or server restarted), show a clear "Session not found" error message with a button to return to `/`.
+
+**Terminal Layout**
+- D-05: Terminal page has a minimal header bar at the top showing: working directory (cwd), status badge, Kill Session button, and session ID (for debugging).
+- D-06: Terminal pane height is responsive by breakpoint:
+  - Desktop (>1024px): `600px` fixed
+  - Tablet (≤1024px): `500px` fixed
+  - Mobile (≤768px): `calc(100dvh - 48px - 44px)` — subtracts header (48px) and virtual keyboard bar (44px); uses `dvh` to handle iOS URL bar correctly
+- D-07: Dark theme throughout — dark background appropriate for a terminal-style interface.
+
+**Responsive Design & Virtual Keyboard**
+- D-08: Virtual keyboard bar — fixed at the bottom of the screen on tablet (≤1024px) and mobile (≤768px). Always visible when on the terminal page; not shown on desktop (>1024px).
+- D-09: Virtual keyboard bar contains 7 buttons: ↑ ↓ ← → Enter Tab Ctrl+C. Each button sends the appropriate character/sequence via the WebSocket input channel. Ctrl+C sends `\x03`.
+- D-10: Virtual keyboard bar height: 44px. Background matches the header bar (`#262626`), 1px top border (`#3f3f3f`). Buttons use the same base button style as the rest of the UI.
+
+**Reconnection UX**
+- D-11: On WebSocket disconnect, auto-reconnect up to 3 attempts. After 3 failed attempts, show a manual "Reconnect" button.
+- D-12: While auto-reconnecting, show a small banner at the top of the terminal area: "Reconnecting... (1/3)", "(2/3)", "(3/3)". Banner disappears on success.
+- D-13: On successful reconnect, re-request output from the backend ring buffer and replay it into xterm.js to restore any output missed during disconnect.
+
+**Design System**
+- D-14: Initialize shadcn/ui in `apps/web/` with a dark preset. Claude chooses the specific preset; override two CSS variables: `--primary: oklch(88.58% 0.147 187.3)` (teal accent), `--destructive: #ef4444` (red, for Kill Session). All other tokens at shadcn defaults.
+- D-15: Install Phase 2 shadcn components only: `Input`, `Button`, `Badge`. Do not pre-install Phase 3 components.
+- D-16: UI-SPEC color values (hex) remain the source of truth for xterm.js theme options (background, foreground, cursor) and any surfaces not covered by shadcn variables. shadcn components use CSS variables; non-component surfaces use hex values from UI-SPEC.
+
+**API & Environment**
+- D-17: Two separate env vars for backend URLs:
+  - `NEXT_PUBLIC_API_URL` — REST base URL, default `http://localhost:3001`
+  - `NEXT_PUBLIC_WS_URL` — WebSocket base URL, default `ws://localhost:3001`
+  - Plain `ws://` is correct for local use; no TLS needed for a single-machine personal tool.
+- D-18: Create `apps/web/.env.local.example` in the repo with both variables commented and documented. Executor creates the file; do not commit actual `.env.local`.
 
 ### Claude's Discretion
-
 - Retry delay between reconnect attempts (exponential backoff recommended: 1s, 2s, 4s)
 - xterm.js addon selection (FitAddon required; WebLinksAddon and WebGL renderer at Claude's discretion)
 - Exact form validation on the cwd input field
 - State management approach (Zustand vs local React state — single session, so local state is fine)
+- shadcn preset selection (dark-based; must be compatible with `--primary` and `--destructive` overrides above)
+- Virtual keyboard button sizing and spacing within the 44px bar
 
 ### Deferred Ideas (OUT OF SCOPE)
-
 - Multiple sessions / switching between sessions — Phase 3 (DASH-02)
 - Scrollback replay on page reload — Phase 3 (TERM-04); Phase 2 only replays on WS reconnect within the same page load
 - Session name/label — Phase 3 (SESS-03)
 - Status detection (idle/working/waiting) — Phase 3 (STAT-01); Phase 2 status badge shows "running" / "closed" only
+- wss:// (secure WebSocket) support — not needed for single-machine use; revisit if remote access is added
 </user_constraints>
 
 ---
@@ -54,10 +70,22 @@ The most failure-prone area is the xterm lifecycle: open() must be called after 
 
 | ID | Description | Research Support |
 |----|-------------|------------------|
-| TERM-01 | User sees real-time PTY output from claude streamed into the browser via xterm.js | xterm.js `Terminal.write(data)` in WS `onmessage`; server sends `{ type: 'output', data }` JSON frames; ring buffer flush on connect covers missed output |
-| TERM-02 | User can type keyboard input in the terminal pane and have it sent to the claude process | xterm.js `terminal.onData(input => ws.send(JSON.stringify({ type: 'input', data: input })))` pattern; backend WS route already handles `input` messages |
-| TERM-03 | User can resize the terminal pane and have cols/rows forwarded to the PTY process | FitAddon `fitAddon.fit()` triggers `terminal.onResize`; handler sends `{ type: 'resize', cols, rows }` to backend; ResizeObserver on container calls `fitAddon.fit()` |
+| TERM-01 | User sees real-time PTY output from claude streamed into the browser via xterm.js | xterm.js 6.0.0 Terminal API; JSON-framed `output` messages from Phase 1 WS protocol; manual `ws.onmessage` → `terminal.write()` bridge |
+| TERM-02 | User can type keyboard input in the terminal pane and have it sent to the claude process | `terminal.onData()` → `ws.send(JSON.stringify({ type: 'input', data }))` pattern; virtual keyboard bar for mobile sends explicit VT100 sequences |
+| TERM-03 | User can resize the terminal pane and have cols/rows forwarded to the PTY process | `@xterm/addon-fit` + ResizeObserver → `terminal.onResize()` → `ws.send(JSON.stringify({ type: 'resize', cols, rows }))` pattern |
 </phase_requirements>
+
+---
+
+## Summary
+
+Phase 2 is a frontend milestone that wires a browser xterm.js terminal to the Phase 1 Fastify WebSocket backend. The core work is: (1) scaffold two Next.js App Router pages, (2) initialize shadcn/ui with dark theme, (3) implement xterm.js with FitAddon and ResizeObserver for TERM-03, (4) write JSON-framed WebSocket logic for output streaming (TERM-01) and keyboard input (TERM-02), and (5) handle reconnection with exponential backoff and ring buffer replay.
+
+The stack is specified in CLAUDE.md and locked in CONTEXT.md. The primary research concern for this phase is xterm.js version alignment: **the current npm latest is `@xterm/xterm@6.0.0`** (not 5.5.0 as documented in CLAUDE.md — that document was written before v6 released). All addons have also advanced to match: `@xterm/addon-fit@0.11.0`, `@xterm/addon-attach@0.12.0`, `@xterm/addon-webgl@0.19.0`. The v6 breaking changes relevant to this phase are minimal — the Canvas renderer addon was removed (use WebGL or DOM renderer instead), `windowsMode` and `fastScrollModifier` options were removed, and the overview ruler option was restructured. None of these affect our use case. xterm.js 6.0.0 is the recommended version to install.
+
+A secondary concern is shadcn/ui CLI v4 (March 2026): preset initialization via `pnpm dlx shadcn@latest init` is the current CLI flow. The dark base preset ("zinc" or similar) is chosen interactively, then the D-14 OKLCH overrides are applied to `globals.css` post-init. Tailwind CSS v4 is in play — no `tailwind.config.js` needed; CSS variables are defined directly in `globals.css` using the `@theme` directive.
+
+**Primary recommendation:** Use `@xterm/xterm@6.0.0` with `@xterm/addon-fit@0.11.0`. Do NOT use `@xterm/addon-attach` — it sends raw binary frames and is incompatible with the JSON-framed protocol established in Phase 1. Attach xterm to the WS manually: parse JSON in `ws.onmessage`, call `terminal.write(msg.data)` for `output` type messages, and send `{ type: 'input', data }` from `terminal.onData`.
 
 ---
 
@@ -66,41 +94,49 @@ The most failure-prone area is the xterm lifecycle: open() must be called after 
 ### Core
 | Library | Version | Purpose | Why Standard |
 |---------|---------|---------|--------------|
-| @xterm/xterm | 6.0.0 (stable) | Browser terminal emulator | Latest stable; v5.5.0 also acceptable per CLAUDE.md. v6 beta (6.1.0-beta.195) is not production-ready |
-| @xterm/addon-fit | 0.11.0 (stable) | Resize terminal to container dimensions | Required; drives `onResize` events forwarded to PTY |
-| next | ^16.2.1 | Frontend framework | Already installed; `dynamic()` with `ssr: false` is the correct xterm entry point |
-| react | ^19 | UI | Already installed |
-| @workspace/types | workspace:^ | Shared `SessionInfo`, `ServerMessage`, `ClientMessage` types | Already installed; zero build step |
+| @xterm/xterm | 6.0.0 | Browser terminal emulator | Current npm latest; official scoped package; powers VS Code; ships TypeScript types; ANSI/VT100 fidelity |
+| @xterm/addon-fit | 0.11.0 | Resize terminal to container | Current npm latest; fires `terminal.onResize` with correct cols/rows after fitting; required for TERM-03 |
+| next | ^16.2.1 | Frontend framework | Already installed; App Router + React 19; Turbopack default |
+| @workspace/types | workspace:^ | Shared `SessionInfo`, `ServerMessage`, `ClientMessage` | Already in repo; compile-time safety across WS boundary |
 
-### Supporting (recommended at Claude's discretion)
+### Supporting
 | Library | Version | Purpose | When to Use |
 |---------|---------|---------|-------------|
-| @xterm/addon-web-links | 0.12.0 (stable) | Clickable URLs in terminal output | Low cost; improves UX for file paths and URLs claude outputs |
-| @xterm/addon-webgl | 0.19.0 (stable) | GPU-accelerated rendering | Recommended for heavy ANSI output; auto-falls-back to DOM renderer |
-| next-themes | ^0.4.6 | Dark mode class management | Simplest way to apply `class="dark"` for shadcn/ui; minimal setup |
+| @xterm/addon-webgl | 0.19.0 | GPU-accelerated rendering | Use for heavy PTY output performance; falls back to DOM renderer automatically if WebGL2 unavailable |
+| @xterm/addon-web-links | 0.12.0 | Clickable URLs in terminal | Minimal cost; improves UX for file paths and npm install URLs in claude output |
+| next-themes | ^0.4.x | Class-based dark mode for shadcn | Required by shadcn dark mode setup; wraps layout with ThemeProvider using `.dark` class |
+| shadcn/ui (CLI) | v4 (CLI 4.1.0) | Component library — Input, Button, Badge | D-14: dark preset initialization; D-15: three components only in Phase 2 |
 
-### Not needed for Phase 2
-| Library | Reason to Skip |
-|---------|----------------|
-| @xterm/addon-attach | AttachAddon assumes binary/text WS frames; this project uses JSON-framed messages (`{ type, data }`). Manual `onmessage` handling is simpler and matches the existing protocol |
-| zustand | Single session, single page — local `useRef` + `useState` is sufficient per CONTEXT.md |
+### Alternatives Considered
+| Instead of | Could Use | Tradeoff |
+|------------|-----------|----------|
+| Manual JSON WS parsing | `@xterm/addon-attach` | addon-attach sends raw binary PTY bytes — incompatible with Phase 1's JSON-framed protocol (`{ type: 'output', data }`). Manual parsing is required. |
+| Local React state | zustand | Phase 2 is single-session; local state in the page component is sufficient. Zustand adds unnecessary complexity here. Phase 3 should adopt zustand when session list is needed. |
+| ResizeObserver | `window.addEventListener('resize')` | ResizeObserver fires on container size changes (e.g., flex layout shifts), not just viewport resize. More accurate for terminal fitting. |
+| @xterm/addon-webgl | Default DOM renderer | WebGL renderer is faster for dense ANSI output from claude; DOM renderer is fine for low-frequency text but may lag with rapid output |
 
-**Installation (new deps only):**
+**Installation (new packages for apps/web — not yet installed):**
 ```bash
 cd apps/web
-pnpm add @xterm/xterm @xterm/addon-fit @xterm/addon-web-links @xterm/addon-webgl
-# next-themes only if using shadcn dark mode
+pnpm add @xterm/xterm@6.0.0 @xterm/addon-fit@0.11.0 @xterm/addon-webgl@0.19.0 @xterm/addon-web-links@0.12.0
 pnpm add next-themes
 ```
 
-**Version verification (confirmed 2026-03-24):**
+**shadcn init (run once in apps/web):**
+```bash
+# Interactive init — select dark base (zinc recommended)
+pnpm dlx shadcn@latest init
+# Then add only the three Phase 2 components:
+pnpm dlx shadcn@latest add input button badge
 ```
-@xterm/xterm:         latest = 6.0.0   (beta = 6.1.0-beta.195 — do not use)
-@xterm/addon-fit:     latest = 0.11.0  (beta = 0.12.0-beta.195 — do not use)
-@xterm/addon-web-links: latest = 0.12.0
-@xterm/addon-webgl:   latest = 0.19.0
-next-themes:          latest = 0.4.6
-```
+
+**Version verification (confirmed 2026-03-24 via `npm view`):**
+- `@xterm/xterm`: 6.0.0
+- `@xterm/addon-fit`: 0.11.0
+- `@xterm/addon-attach`: 0.12.0 (not used — documented for reference)
+- `@xterm/addon-webgl`: 0.19.0
+- `@xterm/addon-web-links`: 0.12.0
+- `shadcn` CLI: 4.1.0
 
 ---
 
@@ -110,219 +146,252 @@ next-themes:          latest = 0.4.6
 ```
 apps/web/src/
 ├── app/
-│   ├── page.tsx                    # Session creation form (replace stub)
-│   ├── session/
-│   │   └── [id]/
-│   │       └── page.tsx            # Terminal view page (new)
-│   └── layout.tsx                  # Add dark class / ThemeProvider here
+│   ├── layout.tsx               # RootLayout — wraps with ThemeProvider (dark class)
+│   ├── globals.css              # shadcn CSS variables + D-14 dark overrides
+│   ├── page.tsx                 # / route — replaces stub with CreateSessionForm
+│   └── session/
+│       └── [id]/
+│           └── page.tsx         # /session/[id] route — terminal view page
 ├── components/
-│   ├── CreateSessionForm.tsx       # 'use client' — cwd input + create button
-│   ├── TerminalPane.tsx            # 'use client' — xterm.js lifecycle owner
-│   └── SessionHeader.tsx          # 'use client' — cwd, status badge, kill button
-└── lib/
-    └── api.ts                      # fetch wrappers for POST/GET/DELETE /sessions
+│   ├── CreateSessionForm.tsx    # Home form — cwd input + Create button
+│   ├── SessionHeader.tsx        # Header bar — cwd, status badge, kill, session ID
+│   ├── TerminalPane.tsx         # xterm.js owner — dynamically imported ssr:false
+│   └── VirtualKeyboard.tsx      # Bottom bar on tablet/mobile (D-08, D-09)
 ```
 
-### Pattern 1: xterm.js SSR-Safe Dynamic Import
-
-xterm.js accesses `window` and `document` at module load time. It CANNOT be imported at the top of a Next.js Server Component or any module evaluated during SSR.
-
-**What:** Dynamic import with `ssr: false` wraps the component that owns the Terminal instance.
-**When to use:** Always — every component that imports from `@xterm/xterm`.
-
+### Pattern 1: Dynamic Import with SSR Disabled (xterm.js)
+**What:** xterm.js accesses `window` and `document` at module load time. Next.js App Router runs server components by default. Dynamic import with `ssr: false` defers the import to the browser only.
+**When to use:** Always — for `TerminalPane.tsx` and any file that imports from `@xterm/xterm`.
+**Example:**
 ```typescript
 // apps/web/src/app/session/[id]/page.tsx
+// Source: CLAUDE.md + vercel/next.js discussion #22409
 import dynamic from 'next/dynamic'
 
 const TerminalPane = dynamic(
   () => import('@/components/TerminalPane'),
-  { ssr: false, loading: () => <div>Loading terminal…</div> }
+  {
+    ssr: false,
+    loading: () => <div style={{ color: '#737373' }}>Loading terminal…</div>,
+  }
 )
-
-export default function SessionPage({ params }: { params: { id: string } }) {
-  return <TerminalPane sessionId={params.id} />
-}
 ```
 
-### Pattern 2: xterm.js Lifecycle in useEffect
-
-The Terminal instance must be created, opened, and disposed inside a single `useEffect`. Creating it at the module level or during render causes SSR failures and stale-ref bugs.
-
+### Pattern 2: xterm.js Initialization in useEffect
+**What:** `Terminal` instance must be created inside `useEffect` — the DOM container ref must exist and the browser must be available. The `'use client'` directive is required on `TerminalPane.tsx`.
+**When to use:** Always — inside `TerminalPane.tsx`.
+**Example:**
 ```typescript
-// apps/web/src/components/TerminalPane.tsx
+// Source: CLAUDE.md + xtermjs.org official docs
 'use client'
-
 import { useEffect, useRef } from 'react'
+import { Terminal } from '@xterm/xterm'
+import { FitAddon } from '@xterm/addon-fit'
+import '@xterm/xterm/css/xterm.css'  // REQUIRED
 
 export default function TerminalPane({ sessionId }: { sessionId: string }) {
   const containerRef = useRef<HTMLDivElement>(null)
+  const terminalRef = useRef<Terminal | null>(null)
+  const fitAddonRef = useRef<FitAddon | null>(null)
 
   useEffect(() => {
-    // Dynamically import inside useEffect to avoid any SSR evaluation
-    let terminal: import('@xterm/xterm').Terminal
-    let fitAddon: import('@xterm/addon-fit').FitAddon
-    let disposed = false
+    if (!containerRef.current) return
+    const terminal = new Terminal({
+      theme: {
+        background: '#1a1a1a',
+        foreground: '#d4d4d4',
+        cursor: '#d4d4d4',
+        cursorAccent: '#1a1a1a',
+      },
+      fontFamily: '"Cascadia Code", "Fira Code", "Consolas", monospace',
+      fontSize: 14,
+      lineHeight: 1.0,
+      cursorBlink: true,
+      scrollback: 5000,
+    })
+    const fitAddon = new FitAddon()
+    terminal.loadAddon(fitAddon)
+    terminal.open(containerRef.current)
+    requestAnimationFrame(() => fitAddon.fit())
+    terminalRef.current = terminal
+    fitAddonRef.current = fitAddon
+    return () => { terminal.dispose() }
+  }, [])
 
-    async function init() {
-      const { Terminal } = await import('@xterm/xterm')
-      const { FitAddon } = await import('@xterm/addon-fit')
-
-      terminal = new Terminal({
-        theme: { background: '#1a1a1a' },
-        fontFamily: 'monospace',
-        fontSize: 14,
-        cursorBlink: true,
-      })
-      fitAddon = new FitAddon()
-      terminal.loadAddon(fitAddon)
-
-      if (!containerRef.current || disposed) return
-      terminal.open(containerRef.current)
-      fitAddon.fit()
-
-      // … WebSocket setup, resize observer, etc.
-    }
-
-    init()
-
-    return () => {
-      disposed = true
-      terminal?.dispose()
-    }
-  }, [sessionId])
-
-  return <div ref={containerRef} style={{ height: '600px' }} />
+  return <div ref={containerRef} style={{ width: '100%', height: '600px' }} />
 }
 ```
 
-### Pattern 3: Resize Flow — FitAddon → onResize → WebSocket
-
-The FitAddon computes cols/rows from the container's pixel dimensions. When `.fit()` is called, it fires `terminal.onResize`. That event is where the resize message is sent to the backend.
-
+### Pattern 3: ResizeObserver for Terminal Fitting (TERM-03)
+**What:** ResizeObserver fires when the container div changes dimensions. Wrap `fitAddon.fit()` in `requestAnimationFrame` to let layout settle first. Forward new cols/rows to backend via WS.
+**When to use:** Always in TerminalPane — more accurate than `window.addEventListener('resize')`.
+**Example:**
 ```typescript
-// Source: xterm.js official docs + CLAUDE.md pattern
-terminal.onResize(({ cols, rows }) => {
-  ws.send(JSON.stringify({ type: 'resize', cols, rows }))
-})
+// Source: github.com/xtermjs/xterm.js/tree/master/addons/addon-fit
+useEffect(() => {
+  const container = containerRef.current
+  const fitAddon = fitAddonRef.current
+  const terminal = terminalRef.current
+  if (!container || !fitAddon || !terminal) return
 
-// ResizeObserver drives fitAddon — container size changes call fit()
-const observer = new ResizeObserver(() => {
-  // Defer to next animation frame so DOM dimensions are stable
-  requestAnimationFrame(() => fitAddon.fit())
-})
-observer.observe(containerRef.current!)
+  const observer = new ResizeObserver(() => {
+    requestAnimationFrame(() => fitAddon.fit())
+  })
+  observer.observe(container)
 
-// Cleanup:
-observer.disconnect()
+  // onResize fires after fit() with calculated cols/rows
+  const disposeResize = terminal.onResize(({ cols, rows }) => {
+    if (ws?.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({ type: 'resize', cols, rows }))
+    }
+  })
+
+  return () => {
+    observer.disconnect()
+    disposeResize.dispose()
+  }
+}, [ws])
 ```
 
-**Critical:** Send the initial resize message right after `fitAddon.fit()` on connect, before any input. The PTY starts at 80x24; the browser terminal may differ.
-
-### Pattern 4: WebSocket + Ring Buffer Reconnection
-
-The backend flushes `outputBuffer` on every new WS connection (Phase 1 implementation). Reconnecting clients automatically get a replay by simply opening a new WebSocket. No special "replay" message is needed — just reconnect.
-
+### Pattern 4: JSON-Framed WebSocket Protocol (TERM-01, TERM-02)
+**What:** Phase 1 backend sends `{ type: 'output', data: string }` messages. Do NOT use `@xterm/addon-attach` — it cannot decode this JSON protocol. Parse JSON manually in `ws.onmessage`.
+**When to use:** Always — this is the Phase 1 protocol contract from `packages/types/src/index.ts`.
+**Example:**
 ```typescript
-function connectWebSocket(sessionId: string, terminal: Terminal) {
-  const ws = new WebSocket(`ws://localhost:3001/sessions/${sessionId}/ws`)
+// Source: Phase 1 sessions-ws.ts + packages/types/src/index.ts
+import type { ServerMessage, ClientMessage } from '@workspace/types'
 
-  ws.onmessage = (event) => {
-    const msg = JSON.parse(event.data)
+const wsUrl = `${process.env.NEXT_PUBLIC_WS_URL}/sessions/${sessionId}/ws`
+const ws = new WebSocket(wsUrl)
+
+ws.onmessage = (event: MessageEvent<string>) => {
+  try {
+    const msg = JSON.parse(event.data) as ServerMessage
     if (msg.type === 'output') {
-      terminal.write(msg.data)
+      terminalRef.current?.write(msg.data)
     }
+  } catch {
+    // ignore malformed
   }
+}
+
+// keyboard input -> PTY (TERM-02)
+terminal.onData((data: string) => {
+  if (ws.readyState === WebSocket.OPEN) {
+    const msg: ClientMessage = { type: 'input', data }
+    ws.send(JSON.stringify(msg))
+  }
+})
+```
+
+### Pattern 5: Exponential Backoff Reconnection (D-11, D-12, D-13)
+**What:** On WS `onclose` (code != 1008), retry up to 3 times with delays 1s / 2s / 4s. Show banner. After 3 failures, show manual reconnect button. On success, clear terminal and let the backend ring buffer replay automatically.
+**When to use:** Always in TerminalPane for non-fatal disconnects.
+**Example:**
+```typescript
+// Source: CONTEXT.md D-11, D-12, D-13 + exponential backoff standard pattern
+const RETRY_DELAYS = [1000, 2000, 4000]
+const sessionKilledRef = useRef(false)
+
+function connect(attempt: number = 0) {
+  const ws = new WebSocket(`${WS_URL}/sessions/${sessionId}/ws`)
 
   ws.onopen = () => {
-    // Send current terminal size immediately after connect
-    fitAddon.fit() // triggers onResize → sends resize message
+    setConnectionState('connected')
+    // Backend automatically flushes ring buffer on every new WS connect (Phase 1 behavior)
+    // terminal.clear() was called before this connect — no duplicate output
   }
 
-  return ws
+  ws.onclose = (event: CloseEvent) => {
+    if (event.code === 1008) {
+      setConnectionState('not-found')
+      return  // session gone — never reconnect
+    }
+    if (sessionKilledRef.current) {
+      return  // intentional kill — bypass reconnect logic
+    }
+    if (attempt < 3) {
+      setConnectionState('reconnecting')
+      setReconnectAttempt(attempt + 1)
+      setTimeout(() => {
+        terminalRef.current?.clear()  // prevent ring buffer duplication
+        connect(attempt + 1)
+      }, RETRY_DELAYS[attempt])
+    } else {
+      setConnectionState('reconnect-failed')
+    }
+  }
 }
 ```
 
-### Pattern 5: Auto-Reconnect with Exponential Backoff
+**Key insight on ring buffer replay (D-13):** The Phase 1 backend flushes `record.outputBuffer` automatically on every new WS connection (see `apps/api/src/routes/sessions-ws.ts` lines 19-25). No special "replay request" message is needed from the client — simply opening a new connection triggers the replay. Call `terminal.clear()` before the new connection to prevent duplicate output.
 
+### Pattern 6: shadcn/ui Dark Mode Setup
+**What:** shadcn/ui v4 with Tailwind CSS v4 uses CSS variables in `globals.css`. Dark mode applies via a `.dark` class on `<html>`. Use `next-themes` ThemeProvider with `defaultTheme="dark"` — no toggle needed for this tool.
+**When to use:** Once, in `apps/web/src/app/layout.tsx`.
+**Example:**
 ```typescript
-// Exponential backoff: 1s, 2s, 4s
-const RECONNECT_DELAYS = [1000, 2000, 4000]
+// Source: ui.shadcn.com/docs/dark-mode/next
+'use client'  // ThemeProvider must be a client component
 
-let attemptCount = 0
-
-function scheduleReconnect() {
-  if (attemptCount >= RECONNECT_DELAYS.length) {
-    setReconnectState('failed')
-    return
-  }
-  const delay = RECONNECT_DELAYS[attemptCount]
-  attemptCount++
-  setReconnectState({ attempt: attemptCount, max: 3 })
-  setTimeout(() => connectWebSocket(sessionId, terminal), delay)
-}
-
-ws.onclose = (event) => {
-  // Code 1008 = session not found (set by backend on unknown session)
-  if (event.code === 1008) {
-    setSessionNotFound(true)
-    return
-  }
-  scheduleReconnect()
-}
-```
-
-### Pattern 6: Session Creation Form → Redirect
-
-```typescript
-// apps/web/src/components/CreateSessionForm.tsx
-'use client'
-import { useRouter } from 'next/navigation'
-
-export default function CreateSessionForm() {
-  const router = useRouter()
-
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const cwd = new FormData(e.currentTarget).get('cwd') as string
-    const res = await fetch('http://localhost:3001/sessions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ cwd }),
-    })
-    const session = await res.json()
-    router.push(`/session/${session.id}`)
-  }
-
+// apps/web/src/components/ThemeProviderWrapper.tsx
+import { ThemeProvider } from 'next-themes'
+export function ThemeProviderWrapper({ children }: { children: React.ReactNode }) {
   return (
-    <form onSubmit={handleSubmit}>
-      <input name="cwd" placeholder="/path/to/project" required />
-      <button type="submit">Create Session</button>
-    </form>
+    <ThemeProvider attribute="class" defaultTheme="dark" disableTransitionOnChange>
+      {children}
+    </ThemeProvider>
+  )
+}
+
+// apps/web/src/app/layout.tsx (server component — wraps with client ThemeProvider)
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <body>
+        <ThemeProviderWrapper>{children}</ThemeProviderWrapper>
+      </body>
+    </html>
   )
 }
 ```
 
-### Pattern 7: Session Not Found (D-04)
-
-The backend closes the WebSocket with code `1008` when the session does not exist or is closed (`socket.close(1008, 'Session not found or closed')` — already in Phase 1 code). The frontend detects this close code and renders the error state.
-
-```typescript
-ws.onclose = (event) => {
-  if (event.code === 1008) {
-    setSessionState('not-found')
-    return
-  }
-  // … reconnect logic
+**CSS variable overrides for D-14 in `globals.css`:**
+```css
+/* After shadcn init — append to the .dark block: */
+.dark {
+  --primary: oklch(88.58% 0.147 187.3);    /* teal — D-14 */
+  --primary-foreground: oklch(20% 0 0);     /* dark text on teal */
+  --destructive: oklch(62.8% 0.258 29.23);  /* approx #ef4444 */
 }
 ```
 
-### Anti-Patterns to Avoid
+### Pattern 7: Virtual Keyboard VT100 Sequences (D-09)
+**What:** The 7 virtual keyboard buttons each send a well-known VT100/ANSI escape sequence to the PTY via the WS input channel.
+**When to use:** In `VirtualKeyboard.tsx` — rendered on tablet/mobile only via CSS media query.
+**Byte sequences:**
+```typescript
+// Source: Standard VT100/ANSI escape codes (RFC)
+const VKEYS = [
+  { label: '↑',      data: '\x1b[A' },
+  { label: '↓',      data: '\x1b[B' },
+  { label: '←',      data: '\x1b[D' },
+  { label: '→',      data: '\x1b[C' },
+  { label: 'Enter',  data: '\r' },
+  { label: 'Tab',    data: '\t' },
+  { label: 'Ctrl+C', data: '\x03' },
+]
+```
 
-- **Instantiating Terminal outside useEffect:** Causes `window is not defined` errors during SSR or hydration. Always create inside `useEffect`.
-- **Killing the PTY when WebSocket disconnects:** The backend already handles this correctly (only disposes the data listener, not the PTY). Don't add any "close session on WS disconnect" logic on the frontend.
-- **Calling `fitAddon.fit()` before `terminal.open(containerRef.current)`:** FitAddon silently does nothing if the terminal is not yet attached to the DOM.
-- **Using `@xterm/addon-attach`:** AttachAddon expects raw binary/text frames. This project uses JSON-framed messages — using AttachAddon would break the protocol.
-- **Importing `@xterm/xterm` at the top of any file loaded during SSR:** Even inside a `'use client'` component, top-level module imports may be evaluated on the server. Use dynamic imports inside `useEffect`.
+### Anti-Patterns to Avoid
+- **Using `@xterm/addon-attach` with JSON-framed protocol:** addon-attach passes raw WS frames directly to the terminal. Phase 1's WS sends JSON (`{ type: 'output', data: "..." }`), which renders verbatim with curly braces in the terminal. Always parse manually.
+- **Killing PTY on WS disconnect:** Already solved in Phase 1. `sessions-ws.ts` `onclose` only disposes the `onData` listener, never kills the PTY. The frontend reconnect flow is designed around PTY persistence.
+- **Creating `Terminal` instance outside `useEffect`:** xterm.js accesses `document` at construction time. Server-side, `document` is undefined and the module will crash.
+- **Using `window.addEventListener('resize')` instead of ResizeObserver:** Viewport events don't fire for container-level size changes. ResizeObserver observes the container directly.
+- **Calling `fitAddon.fit()` synchronously immediately after `terminal.open()`:** The container may not have settled its final dimensions in the same frame. Wrap in `requestAnimationFrame`.
+- **Not calling `terminal.clear()` before reconnect:** Ring buffer is replayed on every new WS connect. Without clearing, all previous output appears twice after reconnect.
+- **Using `@xterm/addon-canvas`:** This addon was removed in xterm.js v6. Use `@xterm/addon-webgl` or the default DOM renderer.
+- **Not adding `suppressHydrationWarning` to `<html>`:** next-themes sets the `.dark` class client-side; without this attribute, React logs a hydration mismatch warning.
 
 ---
 
@@ -330,244 +399,151 @@ ws.onclose = (event) => {
 
 | Problem | Don't Build | Use Instead | Why |
 |---------|-------------|-------------|-----|
-| Terminal rendering + ANSI/VT parsing | Custom canvas renderer | `@xterm/xterm` Terminal | VT100/VT220/xterm-256color is thousands of sequences; color, cursor, scrollback — all solved |
-| Terminal resize to container | Custom cols/rows math | `@xterm/addon-fit` FitAddon | Cell size varies by font; pixel-to-cell calculation requires measuring a hidden character span |
-| Clickable URLs in output | Regex + click handler | `@xterm/addon-web-links` | Edge cases: multi-line URLs, ANSI color codes wrapping URLs, relative vs absolute paths |
-| GPU-accelerated rendering | Canvas/WebGL manual renderer | `@xterm/addon-webgl` | WebGL context management, fallback logic, shader compilation — already solved |
-| Dark theme setup | CSS variables from scratch | `next-themes` + shadcn/ui dark class | `suppressHydrationWarning` + ThemeProvider pattern is one-time 5-line setup |
+| Terminal ANSI rendering | Custom ANSI parser | `@xterm/xterm` | VT100/VT220 has 200+ escape sequences; xterm.js has 15 years of edge case handling including mouse events, 256 colors, Unicode |
+| Terminal resize calculation | Manual cols/rows from px | `@xterm/addon-fit` | Font metrics, line height, device pixel ratio, and scrollbar width all affect cols/rows — extremely error-prone to calculate manually |
+| WebSocket binary framing for PTY | Custom protocol | JSON-framed messages (Phase 1) | Protocol is established and working; backend already validates `type`, `data`, `cols`, `rows` |
+| Dark mode class toggling | Manual `document.documentElement.classList` | `next-themes` | Handles flash-of-unstyled-content, SSR hydration mismatch, system preference detection |
+| VT100 key sequences | Reverse-engineering key codes | Constants from VT100 spec (Pattern 7) | Arrow keys, Ctrl+C, and Tab are standardized — use well-known values |
 
-**Key insight:** xterm.js addons solve problems that look trivial but contain dozens of browser compatibility edge cases. The 3-line addon load is always preferable to custom implementations.
+**Key insight:** The browser xterm.js terminal is not a `<textarea>` or `<input>`. It is a full VT100/VT220 terminal emulator. Any attempt to intercept or transform key events outside of xterm's `onData` callback will break multi-byte sequences like arrow keys, backspace, and Ctrl+C.
 
 ---
 
 ## Common Pitfalls
 
-### Pitfall 1: Terminal Opens Before Container Has Dimensions
-**What goes wrong:** `fitAddon.fit()` is called immediately after `terminal.open()` but the container div reports 0x0 dimensions because CSS layout hasn't completed.
-**Why it happens:** React's render cycle and CSS layout are asynchronous relative to `useEffect` execution; a fixed-height div that hasn't been painted yet may report 0.
-**How to avoid:** Wrap `fitAddon.fit()` in `requestAnimationFrame(() => fitAddon.fit())` for the initial fit. The ResizeObserver pattern handles subsequent fits correctly.
-**Warning signs:** Terminal renders as a single narrow column; cols=2 or rows=1 in the resize message.
+### Pitfall 1: addon-attach Incompatible with JSON Protocol
+**What goes wrong:** Developer installs `@xterm/addon-attach`, attaches it to the WebSocket, and sees JSON text rendered verbatim: `{"type":"output","data":"..."}`.
+**Why it happens:** addon-attach passes raw WS frames to the terminal directly. Phase 1's WS sends JSON-framed messages, not raw PTY bytes.
+**How to avoid:** Do not use addon-attach. Write a `ws.onmessage` handler that parses JSON and calls `terminal.write(msg.data)` for `output` messages only.
+**Warning signs:** Terminal renders `{"type":` and `"output"` text immediately on connect.
 
-### Pitfall 2: StrictMode Double-Mount Disposes Terminal
-**What goes wrong:** React 18+ StrictMode mounts, unmounts, and remounts components in development. If the Terminal is created in `useEffect`, it gets disposed and recreated — but a still-open WebSocket from the first mount may fire `onmessage` into the disposed terminal.
-**Why it happens:** `useEffect` cleanup runs between mount cycles in StrictMode.
-**How to avoid:** Guard writes with a `disposed` flag. Check `ws.readyState === WebSocket.OPEN` before sending. Close the WebSocket in the `useEffect` cleanup before disposing the terminal.
-**Warning signs:** "Cannot write to disposed terminal" errors in console; blank terminal on first load in dev mode.
+### Pitfall 2: xterm.js Canvas Renderer Removed in v6
+**What goes wrong:** Developer finds old docs referencing `@xterm/addon-canvas` and tries to install it. The package version compatible with v6 does not exist on npm.
+**Why it happens:** xterm.js 6.0.0 removed the Canvas renderer addon entirely.
+**How to avoid:** Use `@xterm/addon-webgl` (GPU-accelerated, auto-fallback to DOM) or simply the default DOM renderer.
+**Warning signs:** `npm install @xterm/addon-canvas@latest` installs a v5-era version incompatible with xterm 6.
 
-### Pitfall 3: xterm.js CSS Not Imported
-**What goes wrong:** Terminal renders but text is invisible or incorrectly positioned — xterm.js requires its base CSS to display correctly.
-**Why it happens:** `@xterm/xterm` ships a CSS file that must be imported separately; it is not auto-injected.
-**How to avoid:** Import in the component or in `layout.tsx`:
-```typescript
-import '@xterm/xterm/css/xterm.css'
-```
-This import in a `'use client'` component or in `layout.tsx` works with Next.js 16's CSS handling.
-**Warning signs:** Characters render on top of each other; cursor is in wrong position; scrollbar missing.
+### Pitfall 3: Double Ring Buffer Replay on Reconnect
+**What goes wrong:** Terminal shows all previous output twice after reconnect.
+**Why it happens:** Phase 1 backend flushes the ring buffer on every new WS connection. If `terminal.clear()` is not called before reconnect, the existing output plus the ring buffer replay produce duplicates.
+**How to avoid:** Call `terminal.clear()` just before opening the new WebSocket connection in the reconnect flow.
+**Warning signs:** Doubled output in the terminal immediately after reconnection success.
 
-### Pitfall 4: WebSocket Reconnect Sends Duplicate Output
-**What goes wrong:** On reconnect, the ring buffer is replayed. But if the previous session's `terminal.write()` calls are still in xterm's buffer, output appears twice.
-**Why it happens:** The terminal is not cleared before replay; xterm.js accumulates writes.
-**How to avoid:** Call `terminal.clear()` before the ring buffer replay, OR create a fresh `Terminal` instance on reconnect (simpler and avoids accumulated state). Phase 2 decision D-10 is "replay on reconnect" — a fresh terminal instance is the cleanest approach.
-**Warning signs:** All output appears doubled after reconnect.
+### Pitfall 4: iOS Safari `dvh` and Virtual Keyboard Layout
+**What goes wrong:** Terminal height collapses or is obscured when the iOS software keyboard appears.
+**Why it happens:** `100vh` is the full viewport including browser chrome — it does not shrink when the keyboard appears. `100dvh` (dynamic viewport height) adjusts dynamically.
+**How to avoid:** D-06 specifies `calc(100dvh - 48px - 44px)` for mobile. `dvh` has full support in Safari 15.4+. Do not use `vh` for the mobile breakpoint.
+**Warning signs:** Terminal content disappears behind the iOS keyboard; user must scroll to see terminal.
 
-### Pitfall 5: `params` in Next.js 16 App Router is a Promise
-**What goes wrong:** `params.id` throws "Cannot read properties of a Promise" in Next.js 16 dynamic routes.
-**Why it happens:** Next.js 15+ made `params` asynchronous in Server Components; `params` is now `Promise<{ id: string }>`.
-**How to avoid:** Use `React.use(params)` in Server Components, or pass `sessionId` as a prop from a Server Component wrapper to the client component.
-```typescript
-// page.tsx (Server Component)
-export default async function SessionPage({
-  params,
-}: {
-  params: Promise<{ id: string }>
-}) {
-  const { id } = await params
-  return <TerminalPane sessionId={id} />
-}
-```
-**Warning signs:** Runtime error about Promise where string expected; TypeScript error on `params.id`.
+### Pitfall 5: ResizeObserver Loop Warning in Chrome
+**What goes wrong:** Chrome DevTools console shows "ResizeObserver loop completed with undelivered notifications." Benign but noisy.
+**Why it happens:** `fitAddon.fit()` changes DOM layout (recalculates rows/cols), which triggers another observation cycle.
+**How to avoid:** Wrap `fitAddon.fit()` calls in `requestAnimationFrame`. This defers the call to after the current paint, breaking the loop.
+**Warning signs:** Console warnings during window resize; not a crash but indicates incorrect implementation.
 
-### Pitfall 6: CORS / Mixed Protocol on WebSocket
-**What goes wrong:** `new WebSocket('ws://localhost:3001/...')` blocked by browser.
-**Why it happens:** Next.js dev server runs on `localhost:3000`; Fastify on `localhost:3001`. WebSocket connections to a different port may be blocked if CORS headers or websocket upgrade headers are misconfigured.
-**How to avoid:** In development, this typically works because WebSocket upgrade requests don't trigger CORS preflight. If issues arise, add `@fastify/cors` to the API with `origin: 'http://localhost:3000'`. Keep `ws://` for localhost dev (not `wss://`).
-**Warning signs:** WebSocket connection fails immediately with `net::ERR_FAILED` in browser console.
+### Pitfall 6: iOS Input Zoom on cwd Field
+**What goes wrong:** iOS Safari zooms in on the cwd input when the user taps it, making the creation form hard to use.
+**Why it happens:** iOS zooms on any `<input>` with `font-size < 16px`.
+**How to avoid:** Set `font-size: 16px` on the cwd input. shadcn's `Input` component default may be smaller — override with explicit style or className.
+**Warning signs:** Page zooms when tapping the cwd input on an iPhone.
+
+### Pitfall 7: next-themes Hydration Mismatch
+**What goes wrong:** React hydration error: "Prop `className` did not match. Server: `''` Client: `'dark'`".
+**Why it happens:** The server renders `<html>` without the `.dark` class; next-themes adds it on the client during hydration.
+**How to avoid:** Add `suppressHydrationWarning` to the `<html>` tag in `layout.tsx`. This is the documented fix in the official next-themes README.
+**Warning signs:** Hydration error in browser console; brief flash of unstyled/light content on first load.
+
+### Pitfall 8: Missing xterm.css Import
+**What goes wrong:** Terminal renders with zero height, broken scrollbar, or characters that overlap each other.
+**Why it happens:** `@xterm/xterm/css/xterm.css` contains critical layout styles for the terminal container. Without it, the terminal DOM structure has no baseline sizing.
+**How to avoid:** Import `@xterm/xterm/css/xterm.css` in either `globals.css` (`@import "@xterm/xterm/css/xterm.css"`) or at the top of `TerminalPane.tsx`.
+**Warning signs:** Terminal container appears empty or has zero height despite `terminal.open()` being called successfully.
 
 ---
 
 ## Code Examples
 
-Verified patterns from official sources and existing codebase:
+Verified patterns from official sources:
 
-### Full xterm.js + WebSocket Component Skeleton
+### xterm.js Terminal Constructor (v6 options)
 ```typescript
-// Source: CLAUDE.md patterns + xterm.js official docs + Phase 1 protocol
-'use client'
-import { useEffect, useRef, useState } from 'react'
-import type { Terminal } from '@xterm/xterm'
-import type { FitAddon } from '@xterm/addon-fit'
+// Source: xtermjs.org + Phase 2 UI-SPEC terminal options
+import { Terminal } from '@xterm/xterm'
+import '@xterm/xterm/css/xterm.css'  // MUST import
 
-type ReconnectState = 'connected' | 'reconnecting' | 'failed'
+const terminal = new Terminal({
+  theme: {
+    background: '#1a1a1a',
+    foreground: '#d4d4d4',
+    cursor: '#d4d4d4',
+    cursorAccent: '#1a1a1a',
+  },
+  fontFamily: '"Cascadia Code", "Fira Code", "Consolas", monospace',
+  fontSize: 14,
+  lineHeight: 1.0,
+  cursorBlink: true,
+  scrollback: 5000,
+})
+```
 
-export default function TerminalPane({ sessionId }: { sessionId: string }) {
-  const containerRef = useRef<HTMLDivElement>(null)
-  const [reconnectState, setReconnectState] = useState<ReconnectState>('connected')
-  const [reconnectAttempt, setReconnectAttempt] = useState(0)
+### FitAddon with ResizeObserver
+```typescript
+// Source: github.com/xtermjs/xterm.js/tree/master/addons/addon-fit
+import { FitAddon } from '@xterm/addon-fit'
 
-  useEffect(() => {
-    let terminal: Terminal
-    let fitAddon: FitAddon
-    let ws: WebSocket | null = null
-    let disposed = false
-    let attemptCount = 0
-    const DELAYS = [1000, 2000, 4000]
+const fitAddon = new FitAddon()
+terminal.loadAddon(fitAddon)
+terminal.open(containerElement)
+requestAnimationFrame(() => fitAddon.fit())  // first fit after open
 
-    function sendResize(term: Terminal, addon: FitAddon, socket: WebSocket) {
-      addon.fit()
-      // onResize fires after fit() — it sends the resize message
-    }
+const observer = new ResizeObserver(() => {
+  requestAnimationFrame(() => fitAddon.fit())
+})
+observer.observe(containerElement)
 
-    function connect(term: Terminal, addon: FitAddon) {
-      ws = new WebSocket(`ws://localhost:3001/sessions/${sessionId}/ws`)
+terminal.onResize(({ cols, rows }) => {
+  ws.send(JSON.stringify({ type: 'resize', cols, rows }))
+})
 
-      ws.onopen = () => {
-        attemptCount = 0
-        setReconnectState('connected')
-        // Initial size sync
-        requestAnimationFrame(() => addon.fit())
-      }
+// Cleanup:
+// observer.disconnect()
+// terminal.dispose()
+```
 
-      ws.onmessage = (event) => {
-        const msg = JSON.parse(event.data)
-        if (msg.type === 'output') term.write(msg.data)
-      }
+### WebGL Renderer Addon
+```typescript
+// Source: github.com/xtermjs/xterm.js/tree/master/addons/addon-webgl
+// Load after terminal.open() — requires the canvas to exist in the DOM
+import { WebglAddon } from '@xterm/addon-webgl'
 
-      ws.onclose = (event) => {
-        if (disposed) return
-        if (event.code === 1008) {
-          // Session not found — don't reconnect
-          setReconnectState('failed')
-          return
-        }
-        if (attemptCount < DELAYS.length) {
-          const delay = DELAYS[attemptCount]
-          attemptCount++
-          setReconnectAttempt(attemptCount)
-          setReconnectState('reconnecting')
-          setTimeout(() => {
-            if (!disposed) {
-              term.clear() // Clear before replay to avoid duplicates
-              connect(term, addon)
-            }
-          }, delay)
-        } else {
-          setReconnectState('failed')
-        }
-      }
-    }
+const webgl = new WebglAddon()
+webgl.onContextLoss(() => {
+  webgl.dispose()  // falls back to DOM renderer automatically
+})
+terminal.loadAddon(webgl)
+```
 
-    async function init() {
-      const { Terminal } = await import('@xterm/xterm')
-      const { FitAddon } = await import('@xterm/addon-fit')
-      await import('@xterm/xterm/css/xterm.css')
-
-      if (!containerRef.current || disposed) return
-
-      terminal = new Terminal({
-        theme: { background: '#1a1a1a', foreground: '#d4d4d4' },
-        fontFamily: '"Cascadia Code", "Fira Code", monospace',
-        fontSize: 14,
-        cursorBlink: true,
-        scrollback: 5000,
-      })
-      fitAddon = new FitAddon()
-      terminal.loadAddon(fitAddon)
-      terminal.open(containerRef.current)
-      requestAnimationFrame(() => fitAddon.fit())
-
-      // Send resize events upstream
-      terminal.onResize(({ cols, rows }) => {
-        if (ws?.readyState === WebSocket.OPEN) {
-          ws.send(JSON.stringify({ type: 'resize', cols, rows }))
-        }
-      })
-
-      // Send keyboard input upstream
-      terminal.onData((input) => {
-        if (ws?.readyState === WebSocket.OPEN) {
-          ws.send(JSON.stringify({ type: 'input', data: input }))
-        }
-      })
-
-      // ResizeObserver drives layout changes
-      const observer = new ResizeObserver(() => {
-        requestAnimationFrame(() => fitAddon.fit())
-      })
-      observer.observe(containerRef.current)
-
-      connect(terminal, fitAddon)
-
-      return () => observer.disconnect()
-    }
-
-    const cleanup = init()
-
-    return () => {
-      disposed = true
-      ws?.close()
-      terminal?.dispose()
-      cleanup.then(fn => fn?.())
-    }
-  }, [sessionId])
-
-  return (
-    <div style={{ position: 'relative' }}>
-      {reconnectState === 'reconnecting' && (
-        <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10 }}>
-          Reconnecting... ({reconnectAttempt}/3)
-        </div>
-      )}
-      <div ref={containerRef} style={{ height: '600px' }} />
-    </div>
-  )
+### shadcn CSS Variable Overrides (globals.css)
+```css
+/* Source: ui.shadcn.com/docs/theming — after shadcn init */
+/* Append to the .dark block generated by shadcn init: */
+.dark {
+  --primary: oklch(88.58% 0.147 187.3);    /* teal — D-14 */
+  --primary-foreground: oklch(20% 0 0);
+  --destructive: oklch(62.8% 0.258 29.23);  /* approx #ef4444 — D-14 */
 }
 ```
 
-### POST /sessions + Router Push
+### Session Not Found Detection (WS close code 1008)
 ```typescript
-// Source: Next.js App Router docs + Phase 1 API contract (D-08, D-09)
-'use client'
-import { useRouter } from 'next/navigation'
-
-async function createSession(cwd: string): Promise<string> {
-  const res = await fetch('http://localhost:3001/sessions', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ cwd }),
-  })
-  if (!res.ok) throw new Error('Failed to create session')
-  const data = await res.json()
-  return data.id
-}
-```
-
-### GET Session Info (for header bar)
-```typescript
-// Source: Phase 1 API contract (D-10) + packages/types SessionInfo
-import type { SessionInfo } from '@workspace/types'
-
-async function getSession(id: string): Promise<SessionInfo | null> {
-  const res = await fetch(`http://localhost:3001/sessions/${id}`)
-  if (res.status === 404) return null
-  return res.json()
-}
-```
-
-### Kill Session Button
-```typescript
-// Source: Phase 1 API contract (DELETE /sessions/:id)
-async function killSession(id: string): Promise<void> {
-  await fetch(`http://localhost:3001/sessions/${id}`, { method: 'DELETE' })
+// Source: apps/api/src/routes/sessions-ws.ts line 12
+// Backend closes with code 1008 when session not found or closed
+ws.onclose = (event: CloseEvent) => {
+  if (event.code === 1008) {
+    setPageState('not-found')
+    return  // do not reconnect
+  }
+  // ... reconnect logic for all other close codes
 }
 ```
 
@@ -577,34 +553,36 @@ async function killSession(id: string): Promise<void> {
 
 | Old Approach | Current Approach | When Changed | Impact |
 |--------------|------------------|--------------|--------|
-| `xterm` (unscoped npm) | `@xterm/xterm` | v5.4.0, 2023 | Unscoped package no longer receives updates; all addons moved to `@xterm/*` |
-| Canvas addon for rendering | WebGL addon or DOM renderer | v6.0.0, 2024 | Canvas addon removed in v6; WebGL addon is the GPU-accelerated path |
-| Binary WebSocket frames with AttachAddon | JSON-framed messages with manual `onmessage` | Ongoing | This project's protocol is JSON-framed (Phase 1 D-05), making AttachAddon incompatible |
-| `windowsMode`, `fastScrollModifier` options | Removed | v6.0.0 | Don't pass these to Terminal constructor |
+| `xterm` (unscoped npm) | `@xterm/xterm` | v5.4.0 (2023) | Unscoped package no longer receives updates |
+| `xterm-addon-*` | `@xterm/addon-*` | v5.4.0 (2023) | All addons moved to scoped namespace |
+| `@xterm/addon-canvas` | `@xterm/addon-webgl` or DOM renderer | v6.0.0 (2025) | Canvas renderer removed in v6 |
+| `@xterm/xterm@5.5.0` (CLAUDE.md) | `@xterm/xterm@6.0.0` (current) | 2025 | v6 is current stable; v5 no longer the latest |
+| `tailwind.config.js` + HSL tokens | CSS-native `@theme` directive + OKLCH | shadcn v4 / Tailwind v4 (2025-2026) | No JS config file needed; CSS variables defined in globals.css |
+| `shadcn@latest init` (interactive) | `shadcn@latest init --preset <code>` | CLI v4 (March 2026) | Preset codes for reproducible init; interactive path still works |
 
 **Deprecated/outdated:**
-- `xterm-addon-fit`, `xterm-addon-attach` (unscoped): Replaced by `@xterm/addon-fit`, `@xterm/addon-attach`. Do not use unscoped versions.
-- `@xterm/xterm` v5.x: Still supported, but v6.0.0 is now `latest`. CLAUDE.md says `^5.5.0` — either version works. Use v6.0.0 for new installs.
-- `@xterm/addon-fit` beta (0.12.0-beta.195): Only matches xterm v6.1.0 beta. Do not mix beta addons with stable terminal.
+- `@xterm/addon-canvas`: Removed in v6. Use `@xterm/addon-webgl` or the default DOM renderer.
+- `@xterm/xterm@5.x`: Still functional but not current. Install `@xterm/xterm@6.0.0`.
+- CLAUDE.md version references (5.5.0, addon-fit ^0.10, addon-attach ^0.11): Accurate when written; npm latest has advanced. Use versions documented in this RESEARCH.md.
 
 ---
 
 ## Open Questions
 
-1. **Hardcoded `localhost:3001` base URL**
-   - What we know: All Phase 1 and Phase 2 patterns use `http://localhost:3001` and `ws://localhost:3001` directly.
-   - What's unclear: In Phase 3+, will this be configurable? Should it be in an env var now?
-   - Recommendation: Use `process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'` from day one. Zero cost now, avoids hardcoded rewrites later.
+1. **shadcn dark preset selection**
+   - What we know: D-14 requires a dark preset with `--primary` teal and `--destructive` red overrides. shadcn CLI v4 supports both interactive init and `--preset <code>` from ui.shadcn.com/create.
+   - What's unclear: The exact preset code. The "zinc" dark base is the most neutral choice and compatible with OKLCH overrides — recommend it.
+   - Recommendation: Run `pnpm dlx shadcn@latest init` interactively in `apps/web/`, select "zinc" dark base, then apply D-14 overrides to `globals.css` manually. Interactive init is simpler and produces a correct `components.json`.
 
-2. **xterm.js CSS import compatibility with Turbopack**
-   - What we know: Next.js 16 uses Turbopack by default in dev. CSS imports from `node_modules` should work, but xterm.js CSS has not been explicitly verified with Turbopack.
-   - What's unclear: Whether `import '@xterm/xterm/css/xterm.css'` inside a dynamic-imported client component works cleanly with Turbopack's CSS pipeline.
-   - Recommendation: Test this in Wave 0 / first task. Fallback: import in `layout.tsx` or `globals.css` with `@import`.
+2. **xterm.js CSS import and Turbopack**
+   - What we know: `@xterm/xterm/css/xterm.css` must be imported. In Next.js 16 with Turbopack, CSS imports in dynamically-imported components may have timing edge cases.
+   - What's unclear: Whether `import '@xterm/xterm/css/xterm.css'` inside `TerminalPane.tsx` (a dynamic import) works reliably with Turbopack, or must be in `globals.css`.
+   - Recommendation: Add it to `globals.css` as a belt-and-suspenders approach: `@import "@xterm/xterm/css/xterm.css";`. LOW confidence on Turbopack specifics — verify at implementation time.
 
-3. **params type in Next.js 16 dynamic routes**
-   - What we know: Next.js 15 made `params` a `Promise` in Server Components; Next.js 16 continues this.
-   - What's unclear: The exact TypeScript type the planner should use (`Promise<{ id: string }>` vs `{ id: string }` with the old pattern).
-   - Recommendation: Use `async function` + `await params` pattern in the Server Component wrapper (see Pitfall 5). This is the canonical Next.js 15+ approach.
+3. **WS close code after Kill Session**
+   - What we know: Phase 1 sends close code `1008` for "session not found or closed". Kill Session calls `DELETE /sessions/:id`, which calls `pty.kill()` — the backend's WS connection likely closes with 1008 or 1000.
+   - What's unclear: Exact close code the backend sends when the PTY dies after kill. The `sessionKilledRef` flag approach in D-11 safeguards against this regardless of close code.
+   - Recommendation: The `sessionKilledRef` flag is the correct safeguard. Set it to `true` before `DELETE` fetch. Check `sessionKilledRef.current` first in `ws.onclose` before checking `event.code === 1008`. This handles intentional kill regardless of close code.
 
 ---
 
@@ -613,62 +591,88 @@ async function killSession(id: string): Promise<void> {
 ### Test Framework
 | Property | Value |
 |----------|-------|
-| Framework | vitest (existing in `apps/api/vitest.config.ts`) |
-| Config file | `apps/api/vitest.config.ts` (backend only — no frontend test config yet) |
-| Quick run command | `pnpm --filter @workspace/api vitest run` |
-| Full suite command | `pnpm --filter @workspace/api vitest run` |
+| Framework | vitest (established in Phase 1) |
+| Config file | `apps/web/vitest.config.ts` (may need creation — check Phase 1 output) |
+| Quick run command | `pnpm --filter @workspace/web test --run` |
+| Full suite command | `pnpm --filter @workspace/web test` |
 
 ### Phase Requirements → Test Map
 | Req ID | Behavior | Test Type | Automated Command | File Exists? |
 |--------|----------|-----------|-------------------|-------------|
-| TERM-01 | PTY output received by WS client, `output` message written to terminal | Integration (backend WS) | `pnpm --filter @workspace/api vitest run sessions-ws` | ✅ `apps/api/src/__tests__/sessions-ws.test.ts` |
-| TERM-02 | `input` message from client forwarded to PTY | Integration (backend WS) | `pnpm --filter @workspace/api vitest run sessions-ws` | ✅ same file |
-| TERM-03 | `resize` message from client calls `pty.resize(cols, rows)` | Integration (backend WS) | `pnpm --filter @workspace/api vitest run sessions-ws` | ✅ same file |
-| TERM-01 | xterm.js renders output correctly in browser | Manual smoke test | Open `/session/[id]`, verify ANSI colors and text | N/A |
-| TERM-02 | Keyboard input reaches claude process | Manual smoke test | Type in terminal, verify claude responds | N/A |
-| TERM-03 | Resize browser window, terminal reflows without garble | Manual smoke test | Resize window, verify no garbled output | N/A |
+| TERM-01 | PTY output received via WS renders in terminal | unit (mock WS + mock Terminal) | `pnpm --filter @workspace/web test --run tests/TerminalPane.test.tsx` | ❌ Wave 0 |
+| TERM-02 | Keyboard input sends `{ type: 'input', data }` via WS | unit (mock Terminal.onData + mock WS) | `pnpm --filter @workspace/web test --run tests/TerminalPane.test.tsx` | ❌ Wave 0 |
+| TERM-03 | Container resize triggers `{ type: 'resize', cols, rows }` via WS | unit (mock ResizeObserver + mock FitAddon + mock WS) | `pnpm --filter @workspace/web test --run tests/TerminalPane.test.tsx` | ❌ Wave 0 |
+| D-04 | WS close code 1008 triggers "not-found" state | unit (mock WS close event) | `pnpm --filter @workspace/web test --run tests/TerminalPane.test.tsx` | ❌ Wave 0 |
+| D-11 | 3 auto-reconnect attempts with correct delays | unit (mock WS + fake timers) | `pnpm --filter @workspace/web test --run tests/TerminalPane.test.tsx` | ❌ Wave 0 |
+| D-01 | CreateSessionForm submits cwd and redirects | unit (mock fetch + mock router) | `pnpm --filter @workspace/web test --run tests/CreateSessionForm.test.tsx` | ❌ Wave 0 |
+
+**Note on xterm.js mocking:** xterm.js requires `window` and `document`. In vitest with jsdom environment, mock the Terminal class:
+```typescript
+vi.mock('@xterm/xterm', () => ({
+  Terminal: vi.fn().mockImplementation(() => ({
+    open: vi.fn(),
+    write: vi.fn(),
+    clear: vi.fn(),
+    dispose: vi.fn(),
+    onData: vi.fn().mockReturnValue({ dispose: vi.fn() }),
+    onResize: vi.fn().mockReturnValue({ dispose: vi.fn() }),
+    loadAddon: vi.fn(),
+  })),
+}))
+vi.mock('@xterm/addon-fit', () => ({
+  FitAddon: vi.fn().mockImplementation(() => ({
+    fit: vi.fn(),
+    dispose: vi.fn(),
+  })),
+}))
+```
 
 ### Sampling Rate
-- **Per task commit:** `pnpm --filter @workspace/api vitest run`
-- **Per wave merge:** `pnpm --filter @workspace/api vitest run`
-- **Phase gate:** Backend tests green + manual browser smoke test before `/gsd:verify-work`
+- **Per task commit:** `pnpm --filter @workspace/web test --run`
+- **Per wave merge:** `pnpm --filter @workspace/web test --run && pnpm --filter @workspace/api test --run`
+- **Phase gate:** Full suite green before `/gsd:verify-work`
 
 ### Wave 0 Gaps
-- [ ] `apps/web` has no vitest config yet — frontend unit tests are not in scope for Phase 2 (xterm.js is hard to unit test in jsdom); manual smoke tests are the gate
-- [ ] Verify `@xterm/xterm/css/xterm.css` imports successfully with Turbopack (quick smoke test in Wave 1, Task 1)
-
-*(Backend test infrastructure covers all automated TERM-0x test cases via existing `sessions-ws.test.ts`)*
+- [ ] `apps/web/tests/TerminalPane.test.tsx` — covers TERM-01, TERM-02, TERM-03, D-04, D-11
+- [ ] `apps/web/tests/CreateSessionForm.test.tsx` — covers D-01, form validation, API error handling
+- [ ] `apps/web/vitest.config.ts` — needs jsdom environment for DOM APIs; confirm if Phase 1 already created this
+- [ ] `apps/web/tests/setup.ts` — shared test setup (jsdom, global mocks for ResizeObserver and WebSocket)
 
 ---
 
 ## Sources
 
 ### Primary (HIGH confidence)
-- `CLAUDE.md` in project root — authoritative stack spec, exact versions, xterm.js SSR patterns, compatibility matrix
-- `apps/api/src/routes/sessions-ws.ts` — confirmed ring buffer flush on connect, WS close code 1008 for not-found, JSON message protocol
-- `apps/api/src/session-manager.ts` — confirmed `outputBuffer: string[]`, 500-entry ring buffer, `onData` listener pattern
-- `packages/types/src/index.ts` — confirmed `ServerMessage`, `ClientMessage`, `SessionInfo` types
-- `npm view @xterm/xterm dist-tags` (run 2026-03-24) — confirmed stable=6.0.0, beta=6.1.0-beta.195
-- `npm view @xterm/addon-fit dist-tags` (run 2026-03-24) — confirmed stable=0.11.0
-- GitHub xtermjs/xterm.js releases — v6.0.0 breaking changes: canvas addon removed, `windowsMode`/`fastScrollModifier` removed, WebGL is now the GPU path
+- `npm view @xterm/xterm version` — 6.0.0 verified (2026-03-24)
+- `npm view @xterm/addon-fit version` — 0.11.0 verified (2026-03-24)
+- `npm view @xterm/addon-webgl version` — 0.19.0 verified (2026-03-24)
+- `npm view @xterm/addon-web-links version` — 0.12.0 verified (2026-03-24)
+- `npm view shadcn version` — CLI 4.1.0 verified (2026-03-24)
+- `github.com/xtermjs/xterm.js/releases/tag/6.0.0` — v6 breaking changes: Canvas renderer removed, `windowsMode`/`fastScrollModifier` removed, overview ruler restructured
+- `apps/api/src/routes/sessions-ws.ts` — Phase 1 WS protocol; ring buffer flush on connect (lines 19-25); close code 1008 for session not found (line 12)
+- `packages/types/src/index.ts` — `ServerMessage`, `ClientMessage`, `SessionInfo` canonical types
+- `CLAUDE.md` — canonical stack spec, SSR/dynamic import pattern, xterm constructor options, version compatibility matrix
+- `ui.shadcn.com/docs/theming` — CSS variable naming, `.dark` class, OKLCH format (verified 2026-03-24)
+- `ui.shadcn.com/docs/changelog/2026-03-cli-v4` — CLI v4 preset support (verified 2026-03-24)
 
 ### Secondary (MEDIUM confidence)
-- WebSearch: FitAddon + ResizeObserver + requestAnimationFrame pattern — multiple consistent sources confirm this is the correct approach for container-size-driven terminal resizing
-- WebSearch: xterm.js `useEffect` + `dispose()` cleanup pattern — consistent across official GitHub issues and React integration libraries
-- WebSearch: Next.js 15+ `params` is `Promise` — confirmed in multiple Next.js 15 migration guides; applies to Next.js 16
+- `ui.shadcn.com/docs/dark-mode/next` — next-themes ThemeProvider setup, `attribute="class"`, `suppressHydrationWarning`
+- `github.com/xtermjs/xterm.js/tree/master/addons/addon-fit` — ResizeObserver usage with `requestAnimationFrame` wrapper
+- WebSearch (multiple sources): ResizeObserver loop warning is benign, fixed by `requestAnimationFrame` wrapping
 
 ### Tertiary (LOW confidence)
-- WebSearch: Turbopack CSS import from `node_modules` compatibility — not explicitly verified; marked as Open Question 2
+- xterm.js CSS import placement in Turbopack context — no official source; open question flagged above
 
 ---
 
 ## Metadata
 
 **Confidence breakdown:**
-- Standard stack: HIGH — versions confirmed with npm registry 2026-03-24
-- Architecture: HIGH — patterns derived from existing Phase 1 code + official xterm.js docs + CLAUDE.md
-- Pitfalls: HIGH for xterm lifecycle (well-documented in official issues); MEDIUM for Turbopack CSS (unverified)
-- Reconnect logic: HIGH — based on existing WS close code 1008 in production code + standard JS WebSocket patterns
+- Standard stack (xterm.js 6.0.0 + addons): HIGH — verified from npm registry 2026-03-24
+- Architecture patterns: HIGH — derived from Phase 1 contracts, CLAUDE.md, official xterm.js docs
+- shadcn/ui init and CSS variables: MEDIUM — CLI v4 init process documented; exact preset code is implementation-time decision
+- Pitfalls: HIGH — most derived from Phase 1 codebase, official v6 breaking change notes, and verified common issues
+- Test setup: MEDIUM — vitest is Phase 1 standard; web app vitest config may need creation
 
 **Research date:** 2026-03-24
-**Valid until:** 2026-04-24 (stable stack; xterm.js beta cadence is high but stable channel is slow-moving)
+**Valid until:** 2026-04-24 (30 days — xterm.js and shadcn move fast; recheck addon versions before install)
