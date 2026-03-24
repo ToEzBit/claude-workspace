@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-stopped_at: Completed 01-04-PLAN.md
-last_updated: "2026-03-24T09:54:53.307Z"
+stopped_at: Completed 02-terminal-pane-01-PLAN.md
+last_updated: "2026-03-24T15:21:47.696Z"
 progress:
   total_phases: 4
   completed_phases: 1
-  total_plans: 4
-  completed_plans: 4
+  total_plans: 6
+  completed_plans: 5
 ---
 
 # Project State
@@ -19,12 +19,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-22)
 
 **Core value:** Control any number of live Claude Code sessions from the browser, with full interactive PTY fidelity — no terminal required.
-**Current focus:** Phase 01 — foundation
+**Current focus:** Phase 02 — terminal-pane
 
 ## Current Position
 
-Phase: 2
-Plan: Not started
+Phase: 02 (terminal-pane) — EXECUTING
+Plan: 2 of 2
 
 ## Performance Metrics
 
@@ -50,6 +50,7 @@ Plan: Not started
 | Phase 01-foundation P02 | 2min | 2 tasks | 6 files |
 | Phase 01-foundation P03 | checkpoint-review | 2 tasks | 5 files |
 | Phase 01-foundation P04 | 8 | 2 tasks | 5 files |
+| Phase 02-terminal-pane P01 | 6 | 3 tasks | 19 files |
 
 ## Accumulated Context
 
@@ -72,6 +73,10 @@ Recent decisions affecting current work:
 - [Phase 01-foundation]: kill() removes status check — relies on Map presence only; deleted records have no entry, so double-kill returns false correctly
 - [Phase 01-foundation]: pty-mock upgraded to multi-listener arrays for onData and onExit — single IPty mock shared across sessions requires broadcast semantics
 - [Phase 01-foundation]: WebSocket buffer flush uses WebSocket.OPEN static constant (not socket.OPEN instance property which is undefined in @fastify/websocket)
+- [Phase 02-terminal-pane]: Do NOT install @xterm/addon-attach — incompatible with JSON-framed WebSocket protocol
+- [Phase 02-terminal-pane]: Hardcode dark class on html element instead of ThemeProvider — tool is dark-only, no toggle needed
+- [Phase 02-terminal-pane]: Use Tailwind CSS v4 with @tailwindcss/postcss — no tailwind.config.js needed with v4
+- [Phase 02-terminal-pane]: Teal primary oklch(88.58% 0.147 187.3) overrides default shadcn zinc primary in .dark block
 
 ### Pending Todos
 
@@ -84,6 +89,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-24T09:50:35.151Z
-Stopped at: Completed 01-04-PLAN.md
+Last session: 2026-03-24T15:21:47.694Z
+Stopped at: Completed 02-terminal-pane-01-PLAN.md
 Resume file: None

@@ -44,9 +44,9 @@ Plans:
   2. User can type into the terminal pane and the input reaches the claude process
   3. User can resize the browser window and the terminal layout reflows without garbled output
   4. User can reload the page and reconnect to the same session without losing the claude process
-**Plans:** 2 plans
+**Plans:** 1/2 plans executed
 Plans:
-- [ ] 02-01-PLAN.md — Frontend foundation: install xterm.js + shadcn/ui dark theme, API helper, CreateSessionForm, session route shell
+- [x] 02-01-PLAN.md — Frontend foundation: install xterm.js + shadcn/ui dark theme, API helper, CreateSessionForm, session route shell
 - [ ] 02-02-PLAN.md — TerminalPane (xterm.js + WS lifecycle + reconnect + resize), SessionHeader, VirtualKeyboardBar, page wiring, smoke test
 
 ### Phase 3: Dashboard and Status
@@ -78,6 +78,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 3/3 | Complete   | 2026-03-24 |
-| 2. Terminal Pane | 0/2 | Planning complete | - |
+| 2. Terminal Pane | 1/2 | In Progress|  |
 | 3. Dashboard and Status | 0/TBD | Not started | - |
 | 4. UX Polish | 0/TBD | Not started | - |
