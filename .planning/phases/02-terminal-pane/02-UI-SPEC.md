@@ -46,7 +46,7 @@ Declared values (must be multiples of 4):
 |-------|-------|-------|
 | xs | 4px | Icon gaps, badge internal padding |
 | sm | 8px | Input internal padding (vertical), button vertical padding, banner padding |
-| md | 16px | Header horizontal padding, form field spacing, card padding |
+| md | 16px | Input horizontal padding, button horizontal padding, header horizontal padding, form field spacing, card padding |
 | lg | 24px | Page content vertical padding, section gaps |
 | xl | 32px | Form max-width centering margin |
 | 2xl | 48px | Not used in Phase 2 |
@@ -63,8 +63,7 @@ Exceptions:
 
 | Role | Size | Weight | Line Height | Font Stack | Usage |
 |------|------|--------|-------------|------------|-------|
-| Body | 14px | 400 | 1.5 | `-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif` | Form labels, header text, error copy |
-| Label | 13px | 400 | 1.4 | same as Body | Status badge text, session ID, secondary metadata |
+| Body | 14px | 400 | 1.5 | `-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif` | Form labels, header text, error copy, status badge text, session ID, secondary metadata |
 | Heading | 20px | 600 | 1.2 | same as Body | Page title on creation form (`h1`) |
 | Terminal | 14px | 400 | 1.0 (xterm-managed) | `"Cascadia Code", "Fira Code", "Consolas", monospace` | xterm.js Terminal instance only — do not apply to UI chrome |
 
@@ -113,10 +112,10 @@ Renders on `/` (home page). Replaces the placeholder stub.
 
 **Elements:**
 - `<h1>`: "New Session" — 20px, weight 600, color `#d4d4d4`
-- `<label>`: "Working Directory" — 13px, weight 400, color `#737373`, 8px bottom margin
-- `<input name="cwd">`: Full width, 14px, `#d4d4d4` text on `#2e2e2e` background, 1px border `#3f3f3f`, 8px vertical / 12px horizontal padding, 4px border-radius. On focus: border color `#3b82f6`, no outline (replaced by border).
-- `<button type="submit">`: "Create Session" — full width, 14px weight 600, white text on `#3b82f6` background, 10px vertical / 16px horizontal padding, 4px border-radius. On hover: `#2563eb`. Disabled state: opacity 0.5, cursor not-allowed (during form submission).
-- Error message (inline, below input): 13px, color `#ef4444`. Shown when: input is empty on submit, or API call returns non-OK.
+- `<label>`: "Working Directory" — 14px, weight 400, color `#737373`, 8px bottom margin
+- `<input name="cwd">`: Full width, 14px, `#d4d4d4` text on `#2e2e2e` background, 1px border `#3f3f3f`, 8px vertical / 16px horizontal padding, 4px border-radius. On focus: border color `#3b82f6`, no outline (replaced by border).
+- `<button type="submit">`: "Create Session" — full width, 14px weight 600, white text on `#3b82f6` background, 8px vertical / 16px horizontal padding, 4px border-radius. On hover: `#2563eb`. Disabled state: opacity 0.5, cursor not-allowed (during form submission).
+- Error message (inline, below input): 14px, color `#ef4444`. Shown when: input is empty on submit, or API call returns non-OK.
 
 **Validation:**
 - Client-side: cwd must be non-empty (trim). If empty, show error "Working directory is required." Do not submit.
@@ -133,15 +132,17 @@ Renders at the top of `/session/[id]` page. Fixed height 48px.
 
 **Elements:**
 - cwd text: 14px, `#d4d4d4`, truncated with ellipsis if wider than available space (`overflow: hidden; text-overflow: ellipsis; white-space: nowrap`)
-- Status badge: 13px, 4px vertical / 8px horizontal padding, 4px border-radius, 1px border. Colors per status: running → text `#4ade80`, border `#4ade80`, background `#4ade8014`; closed → text `#737373`, border `#3f3f3f`, background transparent.
-- Session ID: 13px monospace, color `#737373`, prefixed "ID: "
-- Kill Session button: 13px, weight 600, color `#ef4444`, transparent background, 1px border `#ef4444`, 4px vertical / 12px horizontal padding, 4px border-radius. On hover: background `#ef44441a`. On click: button text changes to "Killing…", disabled during DELETE fetch.
+- Status badge: 14px, 4px vertical / 8px horizontal padding, 4px border-radius, 1px border. Colors per status: running → text `#4ade80`, border `#4ade80`, background `#4ade8014`; closed → text `#737373`, border `#3f3f3f`, background transparent.
+- Session ID: 14px monospace, color `#737373`, prefixed "ID: "
+- Kill Session button: 14px, weight 600, color `#ef4444`, transparent background, 1px border `#ef4444`, 4px vertical / 16px horizontal padding, 4px border-radius. On hover: background `#ef44441a`. On click: button text changes to "Killing…", disabled during DELETE fetch.
 
 ---
 
 ### 3. TerminalPane (`apps/web/src/components/TerminalPane.tsx`)
 
 The xterm.js owner. Dynamically imported with `ssr: false`.
+
+**Focal point:** TerminalPane is the primary visual anchor of the terminal view — it occupies the largest continuous surface area on the page and draws the user's eye immediately below the header.
 
 **Layout:** Position relative container. Height 600px (source: CONTEXT.md D-06). Background `#1a1a1a`. Width 100%.
 
@@ -167,7 +168,7 @@ scrollback: 5000
 - Background `#262626`, padding 24px, border 1px `#3f3f3f`, border-radius 8px
 - Heading: "Connection lost" — 16px, `#d4d4d4`, weight 600
 - Body: "Unable to reconnect after 3 attempts." — 14px, `#737373`
-- Button: "Reconnect" — same styles as accent button above (`#3b82f6`)
+- Button: "Reconnect Now" — same styles as accent button above (`#3b82f6`)
 
 ---
 
@@ -201,7 +202,7 @@ Rendered inline on `/session/[id]` page when WS close code `1008` is received.
 | Reconnect banner (attempt 3) | "Reconnecting… (3/3)" |
 | Manual reconnect heading | "Connection lost" |
 | Manual reconnect body | "Unable to reconnect after 3 attempts." |
-| Manual reconnect button | "Reconnect" |
+| Manual reconnect button | "Reconnect Now" |
 | Session not found heading | "Session not found" |
 | Session not found body | "This session no longer exists. It may have been killed or the server was restarted." |
 | Session not found button | "Back to Home" |
@@ -300,9 +301,13 @@ No third-party registries declared for Phase 2.
 | `terminal.clear()` before reconnect replay | RESEARCH.md Pitfall 4 |
 | WS close code 1008 = session not found | RESEARCH.md Pattern 7 |
 | Spacing scale (8-point) | Default — no upstream override |
-| Typography sizes (14/13/20) | Default for dark terminal UIs — minimal set |
+| Typography sizes (14/20) — collapsed to 2 UI sizes | Checker recommendation — 13px and 14px gap too narrow; unified to 14px |
 | Accent color `#3b82f6` | Claude's discretion — standard blue, pairs with dark bg |
 | Destructive color `#ef4444` | Claude's discretion — standard red for kill actions |
+| Input padding: 8px vertical / 16px horizontal | Checker fix — 10px and 12px were not on the declared spacing scale |
+| Kill button padding: 4px vertical / 16px horizontal | Checker fix — 12px was not on the declared spacing scale |
+| Manual reconnect button label: "Reconnect Now" | Checker recommendation — verb + noun pattern |
+| TerminalPane focal point note | Checker recommendation — primary visual anchor declared explicitly |
 
 ---
 
