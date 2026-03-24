@@ -1,0 +1,36 @@
+{
+  "version": "1.0",
+  "timestamp": "2026-03-24T17:22:00.143Z",
+  "phase": "3",
+  "phase_name": "Dashboard and Status",
+  "phase_dir": ".planning/phases/03-dashboard-status",
+  "plan": null,
+  "task": null,
+  "total_tasks": 0,
+  "status": "pre_planning",
+  "completed_tasks": [
+    {"id": "research", "name": "Phase 3 ecosystem research (03-RESEARCH.md)", "status": "done", "commit": "30550c7"},
+    {"id": "validation", "name": "Nyquist validation strategy (03-VALIDATION.md)", "status": "done", "commit": "3d31582"},
+    {"id": "ui-spec", "name": "UI design contract (03-UI-SPEC.md)", "status": "done", "commit": "570206e"}
+  ],
+  "remaining_tasks": [
+    {"id": "plan", "name": "Run /gsd:plan-phase 3 to create PLAN.md files", "status": "not_started"},
+    {"id": "execute", "name": "Run /gsd:execute-phase 3", "status": "not_started"}
+  ],
+  "blockers": [
+    {"description": "zustand not installed in apps/web", "type": "technical", "workaround": "First plan task or Wave 0 must run: pnpm --filter @workspace/web add zustand"},
+    {"description": "Debounce timing for working→idle transition unvalidated", "type": "technical", "workaround": "Use 1500ms as starting point; validate empirically with real Claude CLI sessions"}
+  ],
+  "human_actions_pending": [],
+  "decisions": [
+    {"decision": "Status detection via Claude Code HTTP hooks (primary) + PTY debounce fallback", "rationale": "Official API; statusline JSON exposes no working/idle state", "phase": "3"},
+    {"decision": "Hook-to-session mapping uses cwd field", "rationale": "Claude's session_id in hook payloads is internal UUID — does not match our SessionRecord.id", "phase": "3"},
+    {"decision": "Session kill() becomes soft-delete", "rationale": "DASH-02/DASH-03: closed sessions must retain output buffer for history replay", "phase": "3"},
+    {"decision": "OUTPUT_BUFFER_MAX increased from 500 to 2000", "rationale": "TERM-04: scrollback replay requires larger buffer for reconnect", "phase": "3"},
+    {"decision": "Kill dialog cancel button: 'Keep Session'", "rationale": "UI-SPEC checker blocks generic 'Cancel' label", "phase": "3"},
+    {"decision": "Typography scale: 12/14/18/24px", "rationale": "Improved hierarchy vs 12/14/16/20 — 18→24 gap more perceptible than 18→20", "phase": "3"}
+  ],
+  "uncommitted_files": [],
+  "next_action": "/gsd:plan-phase 3 — all pre-planning artifacts ready; run in fresh context window",
+  "context_notes": "All Phase 3 pre-planning artifacts are complete and committed. The planner was about to be spawned when work was paused. Key risk: soft-delete change to SessionManager must not break Phase 2 WebSocket behavior."
+}
