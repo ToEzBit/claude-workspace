@@ -1,3 +1,4 @@
+import fs from 'fs'
 import type { FastifyPluginAsync } from 'fastify'
 
 interface PostSessionBody {
@@ -24,6 +25,10 @@ export const sessionRoutes: FastifyPluginAsync = async (app) => {
       },
     },
     async (req, reply) => {
+      if (!fs.existsSync(req.body.cwd)) {
+        reply.code(400).send({ error: 'Directory not found', code: 'INVALID_CWD' })
+        return
+      }
       const record = app.sessions.create(req.body.cwd)
       reply.code(201).send(app.sessions.toInfo(record))
     }

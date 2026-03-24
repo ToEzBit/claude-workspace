@@ -46,7 +46,8 @@ export default function CreateSessionForm() {
             value={cwd}
             onChange={(e) => setCwd(e.target.value)}
             style={{ fontSize: '16px' }}
-            className="bg-[#2e2e2e] border-[#3f3f3f] text-[#d4d4d4] placeholder:text-[#737373] focus:border-primary"
+            aria-invalid={!!error}
+            className={`bg-[#2e2e2e] text-[#d4d4d4] placeholder:text-[#737373] focus:border-primary ${error ? 'border-destructive' : 'border-[#3f3f3f]'}`}
           />
         </div>
         {error && (
