@@ -1,0 +1,26 @@
+{
+  "name": "@workspace/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsup --watch",
+    "build": "tsup",
+    "start": "node dist/index.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "fastify": "^5.8.2",
+    "@fastify/websocket": "^11.2.0",
+    "node-pty": "^1.1.0",
+    "close-with-grace": "^2.5.0",
+    "@workspace/types": "workspace:^"
+  },
+  "devDependencies": {
+    "typescript": "^5",
+    "@types/node": "^22",
+    "@types/ws": "^8",
+    "tsup": "^8.5.1",
+    "vitest": "^4.1.0"
+  }
+}
