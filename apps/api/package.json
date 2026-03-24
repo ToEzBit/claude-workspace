@@ -10,17 +10,18 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "fastify": "^5.8.2",
     "@fastify/websocket": "^11.2.0",
-    "node-pty": "^1.1.0",
+    "@workspace/types": "workspace:^",
     "close-with-grace": "^2.5.0",
-    "@workspace/types": "workspace:^"
+    "fastify": "^5.8.2",
+    "node-pty": "^1.1.0"
   },
   "devDependencies": {
-    "typescript": "^5",
     "@types/node": "^22",
     "@types/ws": "^8",
     "tsup": "^8.5.1",
-    "vitest": "^4.1.0"
+    "typescript": "^5",
+    "vitest": "^4.1.0",
+    "ws": "^8.20.0"
   }
 }
