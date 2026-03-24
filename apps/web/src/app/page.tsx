@@ -1,8 +1,9 @@
+import CreateSessionForm from '@/components/CreateSessionForm'
+
 export default function Home() {
   return (
-    <main>
-      <h1>Claude Code Web Manager</h1>
-      <p>Terminal UI coming in Phase 2.</p>
+    <main className="min-h-screen flex items-center justify-center bg-[#1a1a1a]">
+      <CreateSessionForm />
     </main>
   )
 }
