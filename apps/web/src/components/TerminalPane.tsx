@@ -77,13 +77,19 @@ export default function TerminalPane({
         // DOM renderer fallback
       }
 
-      // Open terminal on container, then fit after layout
+      // Open terminal on container, then fit after layout (double RAF for DevTools responsive mode)
       terminal.open(containerRef.current)
-      requestAnimationFrame(() => fitAddon.fit())
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        fitAddon.fit()
+        terminal.refresh(0, terminal.rows - 1)
+      }))
 
-      // ResizeObserver for accurate resize detection
+      // ResizeObserver for accurate resize detection (double RAF ensures layout settled)
       const observer = new ResizeObserver(() => {
-        requestAnimationFrame(() => fitAddon.fit())
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          fitAddon.fit()
+          terminal.refresh(0, terminal.rows - 1)
+        }))
       })
       if (containerRef.current) {
         observer.observe(containerRef.current)
