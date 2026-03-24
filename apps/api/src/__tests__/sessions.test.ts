@@ -76,12 +76,12 @@ describe('REST routes — /sessions', () => {
       await app.inject({
         method: 'POST',
         url: '/sessions',
-        payload: { cwd: '/tmp/a' },
+        payload: { cwd: '/tmp' },
       })
       await app.inject({
         method: 'POST',
         url: '/sessions',
-        payload: { cwd: '/tmp/b' },
+        payload: { cwd: '/var/tmp' },
       })
 
       const res = await app.inject({
