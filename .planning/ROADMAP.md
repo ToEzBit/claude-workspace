@@ -44,7 +44,10 @@ Plans:
   2. User can type into the terminal pane and the input reaches the claude process
   3. User can resize the browser window and the terminal layout reflows without garbled output
   4. User can reload the page and reconnect to the same session without losing the claude process
-**Plans**: TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 02-01-PLAN.md — Frontend foundation: xterm.js deps, API helper, dark theme, session creation form, route shell
+- [ ] 02-02-PLAN.md — Terminal component: xterm.js + WebSocket lifecycle, SessionHeader, full page wiring, smoke test
 
 ### Phase 3: Dashboard and Status
 **Goal**: A full multi-session dashboard where users can create, view, switch, and manage all sessions — with live status indicators, scrollback replay on reconnect, conversation history, and sort/filter controls
@@ -75,6 +78,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 3/3 | Complete   | 2026-03-24 |
-| 2. Terminal Pane | 0/TBD | Not started | - |
+| 2. Terminal Pane | 0/2 | Planning complete | - |
 | 3. Dashboard and Status | 0/TBD | Not started | - |
 | 4. UX Polish | 0/TBD | Not started | - |
