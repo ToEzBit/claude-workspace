@@ -2,8 +2,8 @@
 phase: 2
 slug: terminal-pane
 status: draft
-nyquist_compliant: false
-wave_0_complete: false
+nyquist_compliant: true
+wave_0_complete: true
 created: 2026-03-24
 ---
 
@@ -17,30 +17,34 @@ created: 2026-03-24
 
 | Property | Value |
 |----------|-------|
-| **Framework** | vitest (existing in `apps/api/vitest.config.ts`) |
-| **Config file** | `apps/api/vitest.config.ts` |
-| **Quick run command** | `pnpm --filter @workspace/api vitest run` |
-| **Full suite command** | `pnpm --filter @workspace/api vitest run` |
-| **Estimated runtime** | ~5 seconds |
+| **Framework** | vitest (backend: `apps/api/vitest.config.ts`, frontend: `apps/web/vitest.config.ts`) |
+| **Frontend config** | `apps/web/vitest.config.ts` (jsdom environment, created in Plan 01 Task 0) |
+| **Backend config** | `apps/api/vitest.config.ts` (existing) |
+| **Frontend run command** | `pnpm --filter @workspace/web test --run` |
+| **Backend run command** | `pnpm --filter @workspace/api vitest run` |
+| **Full suite command** | `pnpm --filter @workspace/web test --run && pnpm --filter @workspace/api vitest run` |
+| **Estimated runtime** | ~8 seconds (frontend ~3s + backend ~5s) |
 
 ---
 
 ## Sampling Rate
 
-- **After every task commit:** Run `pnpm --filter @workspace/api vitest run`
-- **After every plan wave:** Run `pnpm --filter @workspace/api vitest run`
+- **After every task commit:** Run `pnpm --filter @workspace/web test --run && pnpm --filter @workspace/api vitest run`
+- **After every plan wave:** Run full suite command
 - **Before `/gsd:verify-work`:** Full suite must be green + manual browser smoke test
-- **Max feedback latency:** ~5 seconds (backend), manual for browser
+- **Max feedback latency:** ~8 seconds
 
 ---
 
 ## Per-Task Verification Map
 
-| Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
-|---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| 02-xx-01 | TBD | 1 | TERM-01 | Integration (backend WS) | `pnpm --filter @workspace/api vitest run sessions-ws` | ✅ `apps/api/src/__tests__/sessions-ws.test.ts` | ⬜ pending |
-| 02-xx-02 | TBD | 1 | TERM-02 | Integration (backend WS) | `pnpm --filter @workspace/api vitest run sessions-ws` | ✅ same file | ⬜ pending |
-| 02-xx-03 | TBD | 1 | TERM-03 | Integration (backend WS) | `pnpm --filter @workspace/api vitest run sessions-ws` | ✅ same file | ⬜ pending |
+| Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File | Status |
+|---------|------|------|-------------|-----------|-------------------|------|--------|
+| 01-T0 | 02-01 | 1 | Wave 0 | Test scaffolding | `pnpm --filter @workspace/web test --run` | `apps/web/src/__tests__/CreateSessionForm.test.tsx`, `apps/web/src/__tests__/TerminalPane.test.tsx` | ⬜ pending |
+| 01-T2 | 02-01 | 1 | D-01 | Unit (mock fetch + router) | `pnpm --filter @workspace/web test --run` | `apps/web/src/__tests__/CreateSessionForm.test.tsx` | ⬜ pending |
+| 02-T1 | 02-02 | 2 | TERM-01, TERM-02, TERM-03, D-04, D-11 | Unit (mock xterm + WS) | `pnpm --filter @workspace/web test --run` | `apps/web/src/__tests__/TerminalPane.test.tsx` | ⬜ pending |
+| 02-T2 | 02-02 | 2 | D-05, D-08, D-09 | Build + test | `pnpm --filter @workspace/web build && pnpm --filter @workspace/web test --run` | N/A (build check + existing tests) | ⬜ pending |
+| 02-T3 | 02-02 | 2 | TERM-01, TERM-02, TERM-03 | Manual smoke test | Manual (7 browser tests) | N/A | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -48,9 +52,12 @@ created: 2026-03-24
 
 ## Wave 0 Requirements
 
-- [ ] Verify `@xterm/xterm/css/xterm.css` imports successfully with Turbopack (smoke test in Wave 1, Task 1)
+- [x] `apps/web/vitest.config.ts` — jsdom environment, path aliases, setup file (Plan 01 Task 0)
+- [x] `apps/web/src/__tests__/setup.ts` — shared test setup with ResizeObserver and requestAnimationFrame mocks (Plan 01 Task 0)
+- [x] `apps/web/src/__tests__/CreateSessionForm.test.tsx` — covers D-01, form validation, API error handling (Plan 01 Task 0)
+- [x] `apps/web/src/__tests__/TerminalPane.test.tsx` — covers TERM-01, TERM-02, TERM-03, D-04, D-11 (Plan 01 Task 0)
 
-*Existing infrastructure (`apps/api/src/__tests__/sessions-ws.test.ts`) covers all automated TERM-0x test cases. No new test files needed.*
+*Wave 0 is handled by Plan 02-01 Task 0. Test stubs use `test.todo()` and will be fleshed out as components are implemented.*
 
 ---
 
@@ -65,13 +72,17 @@ created: 2026-03-24
 
 ---
 
+## Nyquist Compliance Check
+
+- [x] All tasks have `<automated>` verify commands
+- [x] Sampling continuity: no 3 consecutive tasks without automated test-runner command (01-T2 has `pnpm --filter @workspace/web test --run`, 02-T1 has `pnpm --filter @workspace/web test --run`)
+- [x] Wave 0 covers all test file dependencies (CreateSessionForm.test.tsx, TerminalPane.test.tsx, vitest.config.ts, setup.ts)
+- [x] No watch-mode flags
+- [x] Feedback latency < 10s
+- [x] `nyquist_compliant: true` set in frontmatter
+
+---
+
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 10s
-- [ ] `nyquist_compliant: true` set in frontmatter
-
-**Approval:** pending
+**Approval:** ready
