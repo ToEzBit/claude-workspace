@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-stopped_at: Completed 01-03-PLAN.md
-last_updated: "2026-03-24T07:10:04.469Z"
+stopped_at: Completed 01-04-PLAN.md
+last_updated: "2026-03-24T09:50:35.154Z"
 progress:
   total_phases: 4
   completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
+  total_plans: 4
+  completed_plans: 4
 ---
 
 # Project State
@@ -23,8 +23,8 @@ See: .planning/PROJECT.md (updated 2026-03-22)
 
 ## Current Position
 
-Phase: 2
-Plan: Not started
+Phase: 01 (foundation) — EXECUTING
+Plan: 2 of 4
 
 ## Performance Metrics
 
@@ -49,6 +49,7 @@ Plan: Not started
 | Phase 01-foundation P01 | 3 | 2 tasks | 19 files |
 | Phase 01-foundation P02 | 2min | 2 tasks | 6 files |
 | Phase 01-foundation P03 | checkpoint-review | 2 tasks | 5 files |
+| Phase 01-foundation P04 | 8 | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -68,6 +69,9 @@ Recent decisions affecting current work:
 - [Phase 01-foundation]: Server bound to 127.0.0.1 only — personal tool, no network exposure needed
 - [Phase 01-foundation]: node-pty mock exposed as module-level mutable object — tests import mockPtyInstance to call simulateOutput()
 - [Phase 01-foundation]: postinstall chmod +x on spawn-helper prebuilt binary — pnpm strips execute bit; required for real PTY in smoke test
+- [Phase 01-foundation]: kill() removes status check — relies on Map presence only; deleted records have no entry, so double-kill returns false correctly
+- [Phase 01-foundation]: pty-mock upgraded to multi-listener arrays for onData and onExit — single IPty mock shared across sessions requires broadcast semantics
+- [Phase 01-foundation]: WebSocket buffer flush uses WebSocket.OPEN static constant (not socket.OPEN instance property which is undefined in @fastify/websocket)
 
 ### Pending Todos
 
@@ -80,6 +84,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-24T05:49:09.230Z
-Stopped at: Completed 01-03-PLAN.md
+Last session: 2026-03-24T09:50:35.151Z
+Stopped at: Completed 01-04-PLAN.md
 Resume file: None
