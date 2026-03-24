@@ -71,4 +71,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-03-24 — Phase 01 (foundation) complete: monorepo scaffold, Fastify+PTY backend, and xterm.js frontend terminal pane established*
+*Last updated: 2026-03-24 — Phase 01 (foundation) gap closure complete: hard-delete on kill(), ring buffer for buffered WebSocket output, WebSocket disconnect preserves PTY. All 32 tests pass.*
