@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fastify/cors": "^11.2.0",
     "@fastify/websocket": "^11.2.0",
     "@workspace/types": "workspace:^",
     "close-with-grace": "^2.5.0",

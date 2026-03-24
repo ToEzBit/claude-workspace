@@ -1,4 +1,5 @@
 import Fastify from 'fastify'
+import cors from '@fastify/cors'
 import websocket from '@fastify/websocket'
 import { sessionRoutes } from './routes/sessions.js'
 import { sessionWsRoutes } from './routes/sessions-ws.js'
@@ -10,6 +11,10 @@ export async function buildApp() {
 
   app.decorate('sessions', sessions)
 
+  await app.register(cors, {
+    origin: 'http://localhost:3000',
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+  })
   await app.register(websocket)
   await app.register(sessionRoutes)
   await app.register(sessionWsRoutes)
