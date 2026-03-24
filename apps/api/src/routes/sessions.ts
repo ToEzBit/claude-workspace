@@ -35,6 +35,19 @@ export const sessionRoutes: FastifyPluginAsync = async (app) => {
     reply.send(sessions)
   })
 
+  // GET /sessions/:id — get single session info
+  app.get<{ Params: SessionParams }>(
+    '/sessions/:id',
+    async (req, reply) => {
+      const record = app.sessions.get(req.params.id)
+      if (!record) {
+        reply.code(404).send({ error: 'Session not found', code: 'SESSION_NOT_FOUND' })
+        return
+      }
+      reply.send(app.sessions.toInfo(record))
+    }
+  )
+
   // DELETE /sessions/:id — kill session (per D-11 for errors)
   app.delete<{ Params: SessionParams }>(
     '/sessions/:id',
