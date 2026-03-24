@@ -1,8 +1,9 @@
 import { vi } from 'vitest'
 
 // State shared across mock instances — reset via resetMockPty()
-let onDataCallback: ((data: string) => void) | null = null
-let onExitCallback: ((e: { exitCode: number; signal?: number }) => void) | null = null
+// Supports multiple onData and onExit listeners (separate sessions and listeners per session)
+let onDataCallbacks: Array<(data: string) => void> = []
+let onExitCallbacks: Array<(e: { exitCode: number; signal?: number }) => void> = []
 
 export const mockPtyInstance = {
   pid: 12345,
@@ -13,20 +14,26 @@ export const mockPtyInstance = {
   write: vi.fn<[string], void>(),
   resize: vi.fn<[number, number], void>(),
   kill: vi.fn<[string?], void>((signal?: string) => {
-    // Trigger onExit callback when kill is called
-    if (onExitCallback) {
-      onExitCallback({ exitCode: 0, signal: signal === 'SIGKILL' ? 9 : 15 })
+    // Trigger all onExit callbacks when kill is called
+    for (const cb of onExitCallbacks) {
+      cb({ exitCode: 0, signal: signal === 'SIGKILL' ? 9 : 15 })
     }
   }),
   pause: vi.fn(),
   resume: vi.fn(),
   onData: vi.fn<[(data: string) => void], { dispose: () => void }>((callback) => {
-    onDataCallback = callback
-    return { dispose: vi.fn(() => { onDataCallback = null }) }
+    onDataCallbacks.push(callback)
+    const dispose = vi.fn(() => {
+      onDataCallbacks = onDataCallbacks.filter((cb) => cb !== callback)
+    })
+    return { dispose }
   }),
   onExit: vi.fn<[(e: { exitCode: number; signal?: number }) => void], { dispose: () => void }>((callback) => {
-    onExitCallback = callback
-    return { dispose: vi.fn(() => { onExitCallback = null }) }
+    onExitCallbacks.push(callback)
+    const dispose = vi.fn(() => {
+      onExitCallbacks = onExitCallbacks.filter((cb) => cb !== callback)
+    })
+    return { dispose }
   }),
   on: vi.fn(),
   off: vi.fn(),
@@ -45,30 +52,46 @@ export const mockPtyInstance = {
   prependOnceListener: vi.fn(),
 }
 
-// Helper: simulate PTY producing output
+// Helper: simulate PTY producing output — fires all registered data listeners
 export function simulateOutput(data: string): void {
-  if (onDataCallback) {
-    onDataCallback(data)
+  for (const cb of onDataCallbacks) {
+    cb(data)
   }
 }
 
-// Helper: simulate PTY process exit
+// Helper: simulate PTY process exit — fires all registered exit listeners
 export function simulateExit(exitCode: number): void {
-  if (onExitCallback) {
-    onExitCallback({ exitCode })
+  for (const cb of onExitCallbacks) {
+    cb({ exitCode })
   }
 }
 
 // Helper: reset all mock state between tests
 export function resetMockPty(): void {
-  onDataCallback = null
-  onExitCallback = null
+  onDataCallbacks = []
+  onExitCallbacks = []
   vi.clearAllMocks()
-  // Re-set kill to trigger callback after clear
+  // Re-set kill to trigger all callbacks after clear
   mockPtyInstance.kill.mockImplementation((signal?: string) => {
-    if (onExitCallback) {
-      onExitCallback({ exitCode: 0, signal: signal === 'SIGKILL' ? 9 : 15 })
+    for (const cb of onExitCallbacks) {
+      cb({ exitCode: 0, signal: signal === 'SIGKILL' ? 9 : 15 })
     }
+  })
+  // Re-set onData to multi-listener implementation after clear
+  mockPtyInstance.onData.mockImplementation((callback: (data: string) => void) => {
+    onDataCallbacks.push(callback)
+    const dispose = vi.fn(() => {
+      onDataCallbacks = onDataCallbacks.filter((cb) => cb !== callback)
+    })
+    return { dispose }
+  })
+  // Re-set onExit to multi-listener implementation after clear
+  mockPtyInstance.onExit.mockImplementation((callback: (e: { exitCode: number; signal?: number }) => void) => {
+    onExitCallbacks.push(callback)
+    const dispose = vi.fn(() => {
+      onExitCallbacks = onExitCallbacks.filter((cb) => cb !== callback)
+    })
+    return { dispose }
   })
 }
 

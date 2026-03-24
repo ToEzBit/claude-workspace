@@ -3,12 +3,15 @@ import type { IPty } from 'node-pty'
 import { randomUUID } from 'crypto'
 import type { SessionInfo } from '@workspace/types'
 
+const OUTPUT_BUFFER_MAX = 500
+
 export interface SessionRecord {
   id: string
   pty: IPty
   cwd: string
   status: 'running' | 'closed'
   createdAt: string
+  outputBuffer: string[]
 }
 
 export class SessionManager {
@@ -30,7 +33,16 @@ export class SessionManager {
       cwd,
       status: 'running',
       createdAt: new Date().toISOString(),
+      outputBuffer: [],
     }
+
+    // Ring buffer: accumulate PTY output for late-connecting WebSocket clients
+    ptyProcess.onData((data) => {
+      record.outputBuffer.push(data)
+      if (record.outputBuffer.length > OUTPUT_BUFFER_MAX) {
+        record.outputBuffer.shift()
+      }
+    })
 
     ptyProcess.onExit(() => {
       record.status = 'closed'
@@ -50,18 +62,22 @@ export class SessionManager {
 
   kill(id: string): boolean {
     const record = this.sessions.get(id)
-    if (!record || record.status === 'closed') return false
+    if (!record) return false
     try {
       record.pty.kill('SIGTERM')
     } catch {
       try { record.pty.kill('SIGKILL') } catch { /* already dead */ }
     }
     record.status = 'closed'
+    // Hard delete: remove from Map so GET /sessions returns [] after delete
+    this.sessions.delete(id)
     return true
   }
 
   killAll(): void {
-    for (const [id] of this.sessions) {
+    // Snapshot keys before iterating — avoid mutating Map during for..of
+    const ids = Array.from(this.sessions.keys())
+    for (const id of ids) {
       this.kill(id)
     }
   }
