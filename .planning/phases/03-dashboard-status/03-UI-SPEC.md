@@ -55,15 +55,25 @@ Exceptions:
 |------|------|--------|-------------|
 | Body | 14px | 400 (regular) | 1.5 |
 | Label | 12px | 400 (regular) | 1.4 |
-| Heading | 16px | 600 (semibold) | 1.2 |
+| Heading | 18px | 600 (semibold) | 1.2 |
 | Display | 20px | 600 (semibold) | 1.2 |
 
 Notes:
-- Session name in card: 16px semibold (heading role)
+- Session name in card: 18px semibold (heading role)
 - CWD path in card: 12px regular (label role) — truncate with ellipsis if overflows single line
 - Last-active timestamp in card: 12px regular (label role)
 - Page heading "Sessions": 20px semibold (display role)
 - Filter bar labels and search placeholder: 14px regular (body role)
+
+---
+
+## Visual Hierarchy
+
+**Primary focal point:** "New Session" CTA button — sole filled teal (`--primary`) element in the dashboard header. All other interactive elements (filter buttons, cards, sort controls) use neutral zinc surfaces. The teal button draws the eye as the single entry point for creating sessions.
+
+**Secondary focal points (in order):** active filter button (teal outline), then session card status badges.
+
+**Icon accessibility note:** The "open in new tab" icon (lucide `ExternalLink`, 16px) is icon-only with a tooltip. It must carry `aria-label="Open in new tab"` on the trigger element so screen readers announce it correctly without relying on the tooltip.
 
 ---
 
@@ -123,7 +133,7 @@ Components needed for Phase 3, with their source:
 ### Dashboard Page (`/`)
 
 - **Card click (primary):** Navigate to `/session/[id]` in same tab via `router.push`
-- **Card Cmd+Click / "open in new tab" icon click:** `window.open('/session/' + id, '_blank')` — icon is external-link from lucide-react, 16px, placed top-right of card
+- **Card Cmd+Click / "open in new tab" icon click:** `window.open('/session/' + id, '_blank')` — icon is `ExternalLink` from lucide-react, 16px, placed top-right of card, `aria-label="Open in new tab"`
 - **Card hover state:** `--card` surface lifts to `oklch(0.269 0 0)` (`--secondary`) — no box-shadow, background color change only
 - **Session name inline edit:** Click pencil icon OR double-click name text → Input replaces name text inline; Enter or blur saves; Escape cancels; PATCH /sessions/:id/name on save
 - **Filter buttons:** Toggle group — only one active at a time; "All" is default; clicking active button does nothing (no deselect to undefined)
@@ -175,7 +185,7 @@ Components needed for Phase 3, with their source:
 | History panel heading | "Session History — {session name}" |
 | History empty state | "No output recorded for this session." |
 | "Open in new tab" tooltip | "Open in new tab" |
-| Inline name edit save button | "Save" |
+| Inline name edit save button | "Save Name" |
 | Inline name edit cancel | Escape key (no visible cancel button — blur cancels) |
 | Last-active format | Relative time: "2 minutes ago", "just now", "3 hours ago" |
 
