@@ -28,10 +28,10 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Dashboard
 
-- [ ] **DASH-01**: User sees a dashboard listing all sessions with name, working directory, status, and last-active time
+- [x] **DASH-01**: User sees a dashboard listing all sessions with name, working directory, status, and last-active time
 - [ ] **DASH-02**: User can switch between sessions (click to open terminal view for that session)
 - [ ] **DASH-03**: User can view a conversation history log for any session, including closed ones
-- [ ] **DASH-04**: User can sort sessions by status or filter by name
+- [x] **DASH-04**: User can sort sessions by status or filter by name
 
 ## v2 Requirements
 
@@ -80,10 +80,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TERM-04 | Phase 3 | Pending |
 | STAT-01 | Phase 3 | Pending |
 | STAT-02 | Phase 4 | Pending |
-| DASH-01 | Phase 3 | Pending |
+| DASH-01 | Phase 3 | Complete |
 | DASH-02 | Phase 3 | Pending |
 | DASH-03 | Phase 3 | Pending |
-| DASH-04 | Phase 3 | Pending |
+| DASH-04 | Phase 3 | Complete |
 
 **Coverage:**
 - v1 requirements: 14 total

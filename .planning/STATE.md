@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-stopped_at: Completed 02-terminal-pane-02-PLAN.md
-last_updated: "2026-03-24T16:25:39.845Z"
+stopped_at: Completed 03-02-PLAN.md
+last_updated: "2026-03-25T04:35:28.284Z"
 progress:
   total_phases: 4
   completed_phases: 2
-  total_plans: 6
-  completed_plans: 6
+  total_plans: 11
+  completed_plans: 7
 ---
 
 # Project State
@@ -19,12 +19,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-22)
 
 **Core value:** Control any number of live Claude Code sessions from the browser, with full interactive PTY fidelity — no terminal required.
-**Current focus:** Phase 02 — terminal-pane
+**Current focus:** Phase 03 — dashboard-status
 
 ## Current Position
 
-Phase: 3
-Plan: Not started
+Phase: 03 (dashboard-status) — EXECUTING
+Plan: 2 of 5
 
 ## Performance Metrics
 
@@ -52,6 +52,7 @@ Plan: Not started
 | Phase 01-foundation P04 | 8 | 2 tasks | 5 files |
 | Phase 02-terminal-pane P01 | 6 | 3 tasks | 19 files |
 | Phase 02-terminal-pane P02 | 60 | 3 tasks | 7 files |
+| Phase 03 P02 | 10 | 2 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -81,6 +82,8 @@ Recent decisions affecting current work:
 - [Phase 02-terminal-pane]: dynamic() with ssr:false must live in a 'use client' component (TerminalViewLoader) — Next.js 16 Turbopack forbids dynamic() in server components
 - [Phase 02-terminal-pane]: Double requestAnimationFrame + terminal.refresh() after resize fixes blank screen in DevTools responsive mode
 - [Phase 02-terminal-pane]: GET /sessions/:id route was missing from backend — added during smoke test (Rule 1 auto-fix)
+- [Phase 03]: Extend packages/types with SessionStatus as Rule 3 auto-fix — Plan 02 imports SessionStatus but Plan 01 (parallel wave) had not yet run
+- [Phase 03]: STATUS_SORT_ORDER priority: waiting for input(0) > working(1) > idle(2) > closed(3) per DASH-04
 
 ### Pending Todos
 
@@ -99,6 +102,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-24T16:20:14.009Z
-Stopped at: Completed 02-terminal-pane-02-PLAN.md
+Last session: 2026-03-25T04:35:28.282Z
+Stopped at: Completed 03-02-PLAN.md
 Resume file: None
