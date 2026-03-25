@@ -1,5 +1,6 @@
 import type { FastifyPluginAsync } from 'fastify'
 import type { IDisposable } from 'node-pty'
+import type { SessionStatus } from '@workspace/types'
 import WebSocket from 'ws'
 
 export const sessionWsRoutes: FastifyPluginAsync = async (app) => {
@@ -8,8 +9,8 @@ export const sessionWsRoutes: FastifyPluginAsync = async (app) => {
     { websocket: true },
     (socket, req) => {
       const record = app.sessions.get(req.params.id)
-      if (!record || record.status === 'closed') {
-        socket.close(1008, 'Session not found or closed')
+      if (!record) {
+        socket.close(1008, 'Session not found')
         return
       }
 
@@ -23,12 +24,30 @@ export const sessionWsRoutes: FastifyPluginAsync = async (app) => {
         }
       }
 
+      // Send current status so client has correct initial state
+      if (socket.readyState === WebSocket.OPEN) {
+        socket.send(JSON.stringify({ type: 'status', status: record.status }))
+      }
+
+      // For closed sessions: only flush buffer, no live listeners needed
+      if (record.status === 'closed') {
+        return
+      }
+
       // Forward PTY output -> browser as JSON (per D-05: { type: 'output', data })
       const dataListener: IDisposable = record.pty.onData((data) => {
         if (socket.readyState === WebSocket.OPEN) {
           socket.send(JSON.stringify({ type: 'output', data }))
         }
       })
+
+      // Push status changes to client (per D-09)
+      const statusListener = (status: SessionStatus) => {
+        if (socket.readyState === WebSocket.OPEN) {
+          socket.send(JSON.stringify({ type: 'status', status }))
+        }
+      }
+      record.statusListeners.add(statusListener)
 
       // Forward browser input -> PTY (per D-06)
       socket.on('message', (raw) => {
@@ -48,11 +67,13 @@ export const sessionWsRoutes: FastifyPluginAsync = async (app) => {
       // (per Research Anti-Pattern: "Killing PTY on WS disconnect")
       socket.on('close', () => {
         dataListener.dispose()
+        record.statusListeners.delete(statusListener)
       })
 
       socket.on('error', (err) => {
         app.log.error(err, 'WebSocket error for session %s', req.params.id)
         dataListener.dispose()
+        record.statusListeners.delete(statusListener)
       })
     }
   )

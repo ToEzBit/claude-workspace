@@ -31,13 +31,38 @@ describe('REST routes — /sessions', () => {
       const body = res.json()
       expect(body).toMatchObject({
         cwd: '/tmp',
-        status: 'running',
+        status: 'idle',
       })
       expect(body.id).toMatch(
         /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
       )
       expect(typeof body.createdAt).toBe('string')
       expect(new Date(body.createdAt).toISOString()).toBe(body.createdAt)
+    })
+
+    it('returns 201 with name field defaulting to last cwd segment', async () => {
+      // /var/tmp exists on macOS/Linux and has a recognizable path segment
+      const res = await app.inject({
+        method: 'POST',
+        url: '/sessions',
+        payload: { cwd: '/var/tmp' },
+      })
+
+      expect(res.statusCode).toBe(201)
+      const body = res.json()
+      expect(body.name).toBe('tmp')
+    })
+
+    it('returns 201 with provided name when name is given', async () => {
+      const res = await app.inject({
+        method: 'POST',
+        url: '/sessions',
+        payload: { cwd: '/tmp', name: 'Test Session' },
+      })
+
+      expect(res.statusCode).toBe(201)
+      const body = res.json()
+      expect(body.name).toBe('Test Session')
     })
 
     it('returns 400 when cwd is missing', async () => {
@@ -93,7 +118,51 @@ describe('REST routes — /sessions', () => {
       const body = res.json()
       expect(Array.isArray(body)).toBe(true)
       expect(body).toHaveLength(2)
-      expect(body[0]).toMatchObject({ status: 'running' })
+      expect(body[0]).toMatchObject({ status: 'idle' })
+    })
+
+    it('returns sessions with name, status, and lastActiveAt fields', async () => {
+      await app.inject({
+        method: 'POST',
+        url: '/sessions',
+        payload: { cwd: '/tmp' },
+      })
+
+      const res = await app.inject({ method: 'GET', url: '/sessions' })
+      const body = res.json()
+      expect(body[0]).toHaveProperty('name')
+      expect(body[0]).toHaveProperty('status')
+      expect(body[0]).toHaveProperty('lastActiveAt')
+    })
+  })
+
+  describe('PATCH /sessions/:id/name', () => {
+    it('returns updated session with new name', async () => {
+      const createRes = await app.inject({
+        method: 'POST',
+        url: '/sessions',
+        payload: { cwd: '/tmp' },
+      })
+      const { id } = createRes.json()
+
+      const patchRes = await app.inject({
+        method: 'PATCH',
+        url: `/sessions/${id}/name`,
+        payload: { name: 'New Name' },
+      })
+
+      expect(patchRes.statusCode).toBe(200)
+      expect(patchRes.json().name).toBe('New Name')
+    })
+
+    it('returns 404 for unknown session ID', async () => {
+      const res = await app.inject({
+        method: 'PATCH',
+        url: '/sessions/nonexistent/name',
+        payload: { name: 'New Name' },
+      })
+      expect(res.statusCode).toBe(404)
+      expect(res.json().code).toBe('SESSION_NOT_FOUND')
     })
   })
 
@@ -126,6 +195,34 @@ describe('REST routes — /sessions', () => {
         code: 'SESSION_NOT_FOUND',
       })
       expect(typeof body.error).toBe('string')
+    })
+  })
+
+  describe('GET /sessions/:id/output', () => {
+    it('returns the outputBuffer array', async () => {
+      const createRes = await app.inject({
+        method: 'POST',
+        url: '/sessions',
+        payload: { cwd: '/tmp' },
+      })
+      const { id } = createRes.json()
+
+      const res = await app.inject({
+        method: 'GET',
+        url: `/sessions/${id}/output`,
+      })
+
+      expect(res.statusCode).toBe(200)
+      expect(Array.isArray(res.json())).toBe(true)
+    })
+
+    it('returns 404 for unknown session ID', async () => {
+      const res = await app.inject({
+        method: 'GET',
+        url: '/sessions/nonexistent/output',
+      })
+      expect(res.statusCode).toBe(404)
+      expect(res.json().code).toBe('SESSION_NOT_FOUND')
     })
   })
 })

@@ -25,6 +25,20 @@ function waitForMessage(ws: WebSocket): Promise<unknown> {
   })
 }
 
+// Helper: wait for first message of a specific type from a WebSocket
+function waitForMessageOfType(ws: WebSocket, type: string): Promise<unknown> {
+  return new Promise((resolve) => {
+    const handler = (raw: Buffer | ArrayBuffer | Buffer[]) => {
+      const msg = JSON.parse(raw.toString()) as Record<string, unknown>
+      if (msg.type === type) {
+        ws.off('message', handler)
+        resolve(msg)
+      }
+    }
+    ws.on('message', handler)
+  })
+}
+
 // Helper: wait for WebSocket to close
 function waitForClose(ws: WebSocket): Promise<{ code: number; reason: string }> {
   return new Promise((resolve) => {
@@ -61,7 +75,8 @@ describe('WebSocket route — /sessions/:id/ws', () => {
 
     // Connect via WebSocket
     const ws = await connectWs(`${baseUrl}/sessions/${id}/ws`)
-    const messagePromise = waitForMessage(ws)
+    // Wait for the specific output message type (status messages may arrive first)
+    const messagePromise = waitForMessageOfType(ws, 'output')
 
     // Simulate PTY producing output
     simulateOutput('Hello from PTY\r\n')
@@ -153,7 +168,8 @@ describe('WebSocket route — /sessions/:id/ws', () => {
     // Register message listener BEFORE the socket opens to avoid missing the
     // synchronous buffer flush that fires during the WS upgrade handler
     const ws = new WebSocket(`${baseUrl}/sessions/${id}/ws`)
-    const msgPromise = waitForMessage(ws)
+    // Wait for the specific output message (status messages may arrive too)
+    const msgPromise = waitForMessageOfType(ws, 'output')
 
     // Wait for connection to establish
     await new Promise<void>((resolve, reject) => {

@@ -3,6 +3,11 @@ import type { FastifyPluginAsync } from 'fastify'
 
 interface PostSessionBody {
   cwd: string
+  name?: string
+}
+
+interface PatchNameBody {
+  name: string
 }
 
 interface SessionParams {
@@ -20,6 +25,7 @@ export const sessionRoutes: FastifyPluginAsync = async (app) => {
           required: ['cwd'],
           properties: {
             cwd: { type: 'string', minLength: 1 },
+            name: { type: 'string' },
           },
         },
       },
@@ -29,7 +35,7 @@ export const sessionRoutes: FastifyPluginAsync = async (app) => {
         reply.code(400).send({ error: 'Directory not found', code: 'INVALID_CWD' })
         return
       }
-      const record = app.sessions.create(req.body.cwd)
+      const record = app.sessions.create(req.body.cwd, req.body.name)
       reply.code(201).send(app.sessions.toInfo(record))
     }
   )
@@ -53,7 +59,30 @@ export const sessionRoutes: FastifyPluginAsync = async (app) => {
     }
   )
 
-  // DELETE /sessions/:id — kill session (per D-11 for errors)
+  // PATCH /sessions/:id/name — inline rename (per D-15)
+  app.patch<{ Params: SessionParams; Body: PatchNameBody }>(
+    '/sessions/:id/name',
+    {
+      schema: {
+        body: {
+          type: 'object',
+          required: ['name'],
+          properties: { name: { type: 'string', minLength: 1 } },
+        },
+      },
+    },
+    async (req, reply) => {
+      const updated = app.sessions.updateName(req.params.id, req.body.name)
+      if (!updated) {
+        reply.code(404).send({ error: 'Session not found', code: 'SESSION_NOT_FOUND' })
+        return
+      }
+      const record = app.sessions.get(req.params.id)!
+      reply.send(app.sessions.toInfo(record))
+    }
+  )
+
+  // DELETE /sessions/:id — soft-kill session (per D-11 for errors, D-12 for soft-delete)
   app.delete<{ Params: SessionParams }>(
     '/sessions/:id',
     async (req, reply) => {
@@ -63,6 +92,19 @@ export const sessionRoutes: FastifyPluginAsync = async (app) => {
         return
       }
       reply.code(204).send()
+    }
+  )
+
+  // GET /sessions/:id/output — return ring buffer for history replay (DASH-03)
+  app.get<{ Params: SessionParams }>(
+    '/sessions/:id/output',
+    async (req, reply) => {
+      const record = app.sessions.get(req.params.id)
+      if (!record) {
+        reply.code(404).send({ error: 'Session not found', code: 'SESSION_NOT_FOUND' })
+        return
+      }
+      reply.send(record.outputBuffer)
     }
   )
 }
