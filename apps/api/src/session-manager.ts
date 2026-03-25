@@ -1,24 +1,29 @@
 import * as pty from 'node-pty'
 import type { IPty } from 'node-pty'
 import { randomUUID } from 'crypto'
-import type { SessionInfo } from '@workspace/types'
+import type { SessionInfo, SessionStatus } from '@workspace/types'
 
-const OUTPUT_BUFFER_MAX = 500
+const OUTPUT_BUFFER_MAX = 2000
+const IDLE_DEBOUNCE_MS = 1500
 
 export interface SessionRecord {
   id: string
   pty: IPty
   cwd: string
-  status: 'running' | 'closed'
+  name: string                                          // per D-15/D-16
+  status: SessionStatus                                 // per D-07
   createdAt: string
+  lastActiveAt: string                                  // per D-17
   outputBuffer: string[]
+  statusListeners: Set<(status: SessionStatus) => void> // per D-09
 }
 
 export class SessionManager {
   private sessions = new Map<string, SessionRecord>()
 
-  create(cwd: string): SessionRecord {
+  create(cwd: string, name?: string): SessionRecord {
     const id = randomUUID()
+    const defaultName = cwd.split('/').filter(Boolean).pop() ?? cwd
     const ptyProcess = pty.spawn('claude', [], {
       name: 'xterm-256color',
       cols: 80,
@@ -31,21 +36,37 @@ export class SessionManager {
       id,
       pty: ptyProcess,
       cwd,
-      status: 'running',
+      name: name ?? defaultName,
+      status: 'idle',
       createdAt: new Date().toISOString(),
+      lastActiveAt: new Date().toISOString(),
       outputBuffer: [],
+      statusListeners: new Set(),
     }
 
-    // Ring buffer: accumulate PTY output for late-connecting WebSocket clients
+    let idleTimer: ReturnType<typeof setTimeout> | null = null
+
+    // Ring buffer + status state machine
     ptyProcess.onData((data) => {
+      record.lastActiveAt = new Date().toISOString()
       record.outputBuffer.push(data)
       if (record.outputBuffer.length > OUTPUT_BUFFER_MAX) {
         record.outputBuffer.shift()
       }
+
+      // Transition to working on any data (unless closed or already working)
+      if (record.status !== 'closed') {
+        this.setStatus(record, 'working')
+        if (idleTimer) clearTimeout(idleTimer)
+        idleTimer = setTimeout(() => {
+          if (record.status === 'working') this.setStatus(record, 'idle')
+        }, IDLE_DEBOUNCE_MS)
+      }
     })
 
     ptyProcess.onExit(() => {
-      record.status = 'closed'
+      if (idleTimer) clearTimeout(idleTimer)
+      this.setStatus(record, 'closed')
     })
 
     this.sessions.set(id, record)
@@ -60,6 +81,14 @@ export class SessionManager {
     return Array.from(this.sessions.values())
   }
 
+  setStatus(idOrRecord: SessionRecord | string, status: SessionStatus): void {
+    const record = typeof idOrRecord === 'string' ? this.sessions.get(idOrRecord) : idOrRecord
+    if (!record || record.status === status) return
+    record.status = status
+    record.lastActiveAt = new Date().toISOString()
+    record.statusListeners.forEach((fn) => fn(status))
+  }
+
   kill(id: string): boolean {
     const record = this.sessions.get(id)
     if (!record) return false
@@ -68,9 +97,8 @@ export class SessionManager {
     } catch {
       try { record.pty.kill('SIGKILL') } catch { /* already dead */ }
     }
-    record.status = 'closed'
-    // Hard delete: remove from Map so GET /sessions returns [] after delete
-    this.sessions.delete(id)
+    this.setStatus(record, 'closed')
+    // Soft-delete: keep in Map for history replay (D-12)
     return true
   }
 
@@ -78,16 +106,33 @@ export class SessionManager {
     // Snapshot keys before iterating — avoid mutating Map during for..of
     const ids = Array.from(this.sessions.keys())
     for (const id of ids) {
-      this.kill(id)
+      const record = this.sessions.get(id)
+      if (!record) continue
+      try {
+        record.pty.kill('SIGTERM')
+      } catch {
+        try { record.pty.kill('SIGKILL') } catch { /* already dead */ }
+      }
+      // Hard delete on shutdown
+      this.sessions.delete(id)
     }
+  }
+
+  updateName(id: string, name: string): boolean {
+    const record = this.sessions.get(id)
+    if (!record) return false
+    record.name = name
+    return true
   }
 
   toInfo(record: SessionRecord): SessionInfo {
     return {
       id: record.id,
+      name: record.name,
       cwd: record.cwd,
       status: record.status,
       createdAt: record.createdAt,
+      lastActiveAt: record.lastActiveAt,
     }
   }
 }

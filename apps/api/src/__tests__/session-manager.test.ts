@@ -28,9 +28,9 @@ describe('SessionManager', () => {
       expect(record.cwd).toBe('/home/user/project')
     })
 
-    it('returns a SessionRecord with status "running"', () => {
+    it('returns a SessionRecord with status "idle"', () => {
       const record = manager.create('/tmp')
-      expect(record.status).toBe('running')
+      expect(record.status).toBe('idle')
     })
 
     it('returns a SessionRecord with ISO8601 createdAt', () => {
@@ -69,16 +69,17 @@ describe('SessionManager', () => {
       expect(mockPtyInstance.kill).toHaveBeenCalledWith('SIGTERM')
     })
 
-    it('removes session from Map after kill', () => {
+    it('keeps session in Map after kill (soft-delete)', () => {
       const record = manager.create('/tmp')
       manager.kill(record.id)
-      expect(manager.get(record.id)).toBeUndefined()
+      expect(manager.get(record.id)).toBeDefined()
     })
 
-    it('list() returns empty after kill', () => {
+    it('list() still includes session after kill (soft-delete)', () => {
       const record = manager.create('/tmp')
       manager.kill(record.id)
-      expect(manager.list()).toEqual([])
+      const all = manager.list()
+      expect(all.find((r) => r.id === record.id)).toBeDefined()
     })
 
     it('returns false for unknown session ID', () => {
@@ -86,11 +87,11 @@ describe('SessionManager', () => {
       expect(result).toBe(false)
     })
 
-    it('returns false for already-closed session', () => {
+    it('returns true for already-closed session (soft-delete: record still in Map)', () => {
       const record = manager.create('/tmp')
-      manager.kill(record.id) // First kill
-      const result = manager.kill(record.id) // Second kill — record deleted, get() returns undefined
-      expect(result).toBe(false)
+      manager.kill(record.id) // First kill — sets status to closed, keeps in Map
+      const result = manager.kill(record.id) // Second kill — record still in Map, kill again
+      expect(result).toBe(true)
     })
   })
 
@@ -115,17 +116,17 @@ describe('SessionManager', () => {
       expect(record.outputBuffer).toContain('hello')
     })
 
-    it('buffer caps at 500 entries — oldest items are removed', () => {
+    it('buffer caps at 2000 entries — oldest items are removed', () => {
       const record = manager.create('/tmp')
-      for (let i = 0; i < 600; i++) {
+      for (let i = 0; i < 2100; i++) {
         simulateOutput(`chunk-${i}`)
       }
-      expect(record.outputBuffer.length).toBe(500)
-      // First 100 items (chunk-0 to chunk-99) should be gone
+      expect(record.outputBuffer.length).toBe(2000)
+      // First 100 items should be gone
       expect(record.outputBuffer).not.toContain('chunk-0')
       expect(record.outputBuffer).not.toContain('chunk-99')
       // Last item should be present
-      expect(record.outputBuffer).toContain('chunk-599')
+      expect(record.outputBuffer).toContain('chunk-2099')
     })
   })
 
@@ -133,11 +134,13 @@ describe('SessionManager', () => {
     it('returns SessionInfo without the pty property', () => {
       const record = manager.create('/tmp')
       const info = manager.toInfo(record)
-      expect(info).toEqual({
+      expect(info).toMatchObject({
         id: record.id,
         cwd: record.cwd,
         status: record.status,
         createdAt: record.createdAt,
+        name: record.name,
+        lastActiveAt: record.lastActiveAt,
       })
       expect(info).not.toHaveProperty('pty')
     })
