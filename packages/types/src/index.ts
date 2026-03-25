@@ -1,14 +1,19 @@
+export type SessionStatus = 'idle' | 'working' | 'waiting for input' | 'closed'
+
 // Session info returned by REST API
 export interface SessionInfo {
   id: string
+  name: string           // per D-15/D-16; default = last cwd segment
   cwd: string
-  status: 'running' | 'closed'
-  createdAt: string // ISO8601
+  status: SessionStatus  // per D-07; replaces 'running' | 'closed'
+  createdAt: string      // ISO8601
+  lastActiveAt: string   // per D-17; ISO8601
 }
 
 // Server -> Client WebSocket messages
 export type ServerMessage =
   | { type: 'output'; data: string }
+  | { type: 'status'; status: SessionStatus }  // per D-09
 
 // Client -> Server WebSocket messages
 export type ClientMessage =
