@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-stopped_at: Completed 03-01-PLAN.md
-last_updated: "2026-03-25T04:59:59.378Z"
+stopped_at: Completed 03-04-PLAN.md
+last_updated: "2026-03-25T05:04:50.644Z"
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 11
-  completed_plans: 8
+  completed_plans: 10
 ---
 
 # Project State
@@ -24,7 +24,7 @@ See: .planning/PROJECT.md (updated 2026-03-22)
 ## Current Position
 
 Phase: 03 (dashboard-status) — EXECUTING
-Plan: 3 of 5
+Plan: 5 of 5
 
 ## Performance Metrics
 
@@ -54,6 +54,7 @@ Plan: 3 of 5
 | Phase 02-terminal-pane P02 | 60 | 3 tasks | 7 files |
 | Phase 03 P02 | 10 | 2 tasks | 10 files |
 | Phase 03-dashboard-status P01 | 6 | 3 tasks | 10 files |
+| Phase 03-dashboard-status P03 | 2 | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -88,6 +89,11 @@ Recent decisions affecting current work:
 - [Phase 03-dashboard-status]: Debounce heuristic supersedes D-08 PTY logger: hooks are authoritative, debounce handles working/idle without regex
 - [Phase 03-dashboard-status]: Soft-delete on kill(): record stays in Map with status=closed for history replay
 - [Phase 03-dashboard-status]: statusListeners as Set on SessionRecord for WS status push with proper lifetime management
+- [Phase 03-dashboard-status]: historySession state stored in SessionDashboard for Plan 04 to wire HistoryTerminalLoader
+- [Phase 03-dashboard-status]: data-no-navigate attribute pattern used on InlineNameEditor and ExternalLink containers to suppress card navigation
+- [Phase 03-dashboard-status]: TerminalView.tsx is the actual logic component; TerminalViewLoader is just a dynamic wrapper and did not need changes
+- [Phase 03-dashboard-status]: onStatusChange('idle') called in ws.onopen to report initial connected state consistent with 4-state model
+- [Phase 03-dashboard-status]: HistoryTerminalLoader rendered inside TerminalView to share session info state without an extra API call
 
 ### Pending Todos
 
@@ -106,6 +112,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-25T04:59:59.376Z
-Stopped at: Completed 03-01-PLAN.md
+Last session: 2026-03-25T05:04:50.642Z
+Stopped at: Completed 03-04-PLAN.md
 Resume file: None
