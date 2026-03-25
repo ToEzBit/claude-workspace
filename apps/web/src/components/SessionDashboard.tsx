@@ -6,6 +6,7 @@ import { listSessions } from '@/lib/api'
 import SessionCard from '@/components/SessionCard'
 import FilterBar from '@/components/FilterBar'
 import CreateSessionModal from '@/components/CreateSessionModal'
+import HistoryTerminalLoader from '@/components/HistoryTerminalLoader'
 import type { SessionInfo } from '@workspace/types'
 
 export default function SessionDashboard() {
@@ -74,9 +75,14 @@ export default function SessionDashboard() {
         )}
       </div>
 
-      {/* History overlay — rendered by Plan 04's HistoryTerminalLoader */}
-      {/* historySession state is available for Plan 04 to wire HistoryTerminalLoader */}
-      {historySession && null}
+      {/* History overlay */}
+      {historySession && (
+        <HistoryTerminalLoader
+          sessionId={historySession.id}
+          sessionName={historySession.name}
+          onClose={() => setHistorySession(null)}
+        />
+      )}
     </div>
   )
 }
