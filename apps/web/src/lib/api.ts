@@ -43,3 +43,9 @@ export async function updateSessionName(id: string, name: string): Promise<Sessi
   if (!res.ok) throw new Error(`Failed to update session name: ${res.status}`)
   return res.json()
 }
+
+export async function getSessionOutput(id: string): Promise<string[]> {
+  const res = await fetch(`${API_URL}/sessions/${id}/output`)
+  if (!res.ok) throw new Error(`Failed to get session output: ${res.status}`)
+  return res.json()
+}
