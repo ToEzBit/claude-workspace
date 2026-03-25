@@ -1,13 +1,13 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import type { ServerMessage } from '@workspace/types'
+import type { ServerMessage, SessionStatus } from '@workspace/types'
 
 interface TerminalPaneProps {
   sessionId: string
   sessionKilledRef: React.RefObject<boolean>
   onSessionNotFound?: () => void
-  onStatusChange?: (status: 'running' | 'closed') => void
+  onStatusChange?: (status: SessionStatus) => void
   onSendInput?: (send: (data: string) => void) => void
 }
 

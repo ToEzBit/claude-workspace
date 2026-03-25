@@ -1,12 +1,13 @@
 'use client'
 
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import StatusBadge from '@/components/StatusBadge'
+import type { SessionStatus } from '@workspace/types'
 
 interface SessionHeaderProps {
   sessionId: string
   cwd: string
-  status: 'running' | 'closed'
+  status: SessionStatus
   onKill: () => void
   isKilling: boolean
 }
@@ -26,21 +27,7 @@ export default function SessionHeader({
       </span>
 
       {/* Status badge */}
-      {status === 'running' ? (
-        <Badge
-          variant="outline"
-          className="text-[#4ade80] border-[#4ade80] bg-[#4ade8014] shrink-0"
-        >
-          running
-        </Badge>
-      ) : (
-        <Badge
-          variant="outline"
-          className="text-[#737373] border-[#3f3f3f] bg-transparent shrink-0"
-        >
-          closed
-        </Badge>
-      )}
+      <StatusBadge status={status} className="shrink-0" />
 
       {/* Session ID — hidden on mobile */}
       <span className="text-sm font-mono text-[#737373] hidden md:block shrink-0">

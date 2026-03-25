@@ -10,7 +10,7 @@ import { getSession, killSession } from '@/lib/api'
 export default function TerminalView({ sessionId }: { sessionId: string }) {
   const router = useRouter()
   const [cwd, setCwd] = useState('')
-  const [status, setStatus] = useState<'running' | 'closed'>('running')
+  const [status, setStatus] = useState<'idle' | 'working' | 'waiting for input' | 'closed'>('idle')
   const [isKilling, setIsKilling] = useState(false)
   const [sessionNotFound, setSessionNotFound] = useState(false)
   const sendInputRef = useRef<((data: string) => void) | null>(null)
