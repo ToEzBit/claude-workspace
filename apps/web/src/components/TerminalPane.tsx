@@ -129,6 +129,7 @@ export default function TerminalPane({
         ws.onopen = () => {
           attemptCount = 0
           setReconnectState('connected')
+          onStatusChange?.('idle')
           // Send initial terminal size after connection via onResize handler
           requestAnimationFrame(() => fitAddon.fit())
         }
@@ -138,6 +139,8 @@ export default function TerminalPane({
             const msg = JSON.parse(event.data) as ServerMessage
             if (msg.type === 'output') {
               terminal.write(msg.data)
+            } else if (msg.type === 'status') {
+              onStatusChange?.(msg.status)
             }
           } catch {
             // Ignore malformed JSON

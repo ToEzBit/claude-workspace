@@ -5,14 +5,18 @@ import { useRouter } from 'next/navigation'
 import SessionHeader from '@/components/SessionHeader'
 import TerminalPane from '@/components/TerminalPane'
 import VirtualKeyboardBar from '@/components/VirtualKeyboardBar'
+import HistoryTerminalLoader from '@/components/HistoryTerminalLoader'
 import { getSession, killSession } from '@/lib/api'
+import type { SessionStatus } from '@workspace/types'
 
 export default function TerminalView({ sessionId }: { sessionId: string }) {
   const router = useRouter()
   const [cwd, setCwd] = useState('')
-  const [status, setStatus] = useState<'idle' | 'working' | 'waiting for input' | 'closed'>('idle')
+  const [name, setName] = useState('')
+  const [status, setStatus] = useState<SessionStatus>('idle')
   const [isKilling, setIsKilling] = useState(false)
   const [sessionNotFound, setSessionNotFound] = useState(false)
+  const [showHistory, setShowHistory] = useState(false)
   const sendInputRef = useRef<((data: string) => void) | null>(null)
   const sessionKilledRef = useRef(false)
 
@@ -25,6 +29,7 @@ export default function TerminalView({ sessionId }: { sessionId: string }) {
           return
         }
         setCwd(info.cwd)
+        setName(info.name)
         setStatus(info.status)
       })
       .catch(() => {
@@ -71,9 +76,11 @@ export default function TerminalView({ sessionId }: { sessionId: string }) {
       <SessionHeader
         sessionId={sessionId}
         cwd={cwd}
+        name={name}
         status={status}
         onKill={handleKill}
         isKilling={isKilling}
+        onViewHistory={() => setShowHistory(true)}
       />
       <TerminalPane
         sessionId={sessionId}
@@ -85,6 +92,15 @@ export default function TerminalView({ sessionId }: { sessionId: string }) {
       <VirtualKeyboardBar
         onSendInput={(data) => sendInputRef.current?.(data)}
       />
+
+      {/* History overlay */}
+      {showHistory && (
+        <HistoryTerminalLoader
+          sessionId={sessionId}
+          sessionName={name}
+          onClose={() => setShowHistory(false)}
+        />
+      )}
     </div>
   )
 }
