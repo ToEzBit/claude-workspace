@@ -59,7 +59,13 @@ Plans:
   3. User reconnecting after a page reload sees the previous terminal output replayed from the scrollback buffer — no blank terminal
   4. User can view a conversation history log for any session, including sessions that have been closed
   5. User can sort the session list by status or filter it by session name
-**Plans**: TBD
+**Plans:** 5 plans
+Plans:
+- [ ] 03-01-PLAN.md — Backend: shared types, SessionManager (4-state status, naming, soft-delete), routes, hooks, WS status push
+- [ ] 03-02-PLAN.md — Frontend infra: Zustand store, API helpers, StatusBadge, dependencies (zustand, lucide-react, dialog)
+- [ ] 03-03-PLAN.md — Dashboard UI: SessionCard, FilterBar, InlineNameEditor, CreateSessionModal, SessionDashboard, page replacement
+- [ ] 03-04-PLAN.md — Terminal updates: SessionHeader 4-state, TerminalPane status messages, HistoryTerminal replay
+- [ ] 03-05-PLAN.md — Smoke test: full suite, build check, human verification of all 5 success criteria
 
 ### Phase 4: UX Polish
 **Goal**: Inline tool call approval without touching a terminal, and custom CLI flags on session creation — completing the interactive PTY workflow
@@ -73,11 +79,11 @@ Plans:
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4
+Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 3/3 | Complete   | 2026-03-24 |
-| 2. Terminal Pane | 1/2 | In Progress|  |
-| 3. Dashboard and Status | 0/TBD | Not started | - |
+| 2. Terminal Pane | 2/2 | Complete |  |
+| 3. Dashboard and Status | 0/5 | In Progress | - |
 | 4. UX Polish | 0/TBD | Not started | - |
