@@ -11,7 +11,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [x] **SESS-01**: User can create a new session by specifying a working directory path
 - [x] **SESS-02**: User can kill/close an active session from the dashboard or terminal view
-- [ ] **SESS-03**: User can set a name/label for a session (displayed in dashboard)
+- [x] **SESS-03**: User can set a name/label for a session (displayed in dashboard)
 - [ ] **SESS-04**: User can launch a session with custom claude CLI flags (e.g., `--dangerously-skip-permissions`)
 
 ### Terminal
@@ -19,18 +19,18 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **TERM-01**: User sees real-time PTY output from claude streamed into the browser via xterm.js
 - [x] **TERM-02**: User can type keyboard input in the terminal pane and have it sent to the claude process
 - [x] **TERM-03**: User can resize the terminal pane and have cols/rows forwarded to the PTY process
-- [ ] **TERM-04**: User who reconnects (page reload, WebSocket drop) sees the previous output via a scrollback ring buffer
+- [x] **TERM-04**: User who reconnects (page reload, WebSocket drop) sees the previous output via a scrollback ring buffer
 
 ### Status Tracking
 
-- [ ] **STAT-01**: User sees a session status indicator (idle / working / waiting for input / closed) on the dashboard and terminal view
+- [x] **STAT-01**: User sees a session status indicator (idle / working / waiting for input / closed) on the dashboard and terminal view
 - [ ] **STAT-02**: User can approve or deny pending tool calls from within the browser without switching to a terminal
 
 ### Dashboard
 
 - [x] **DASH-01**: User sees a dashboard listing all sessions with name, working directory, status, and last-active time
-- [ ] **DASH-02**: User can switch between sessions (click to open terminal view for that session)
-- [ ] **DASH-03**: User can view a conversation history log for any session, including closed ones
+- [x] **DASH-02**: User can switch between sessions (click to open terminal view for that session)
+- [x] **DASH-03**: User can view a conversation history log for any session, including closed ones
 - [x] **DASH-04**: User can sort sessions by status or filter by name
 
 ## v2 Requirements
@@ -72,17 +72,17 @@ Which phases cover which requirements. Updated during roadmap creation.
 |-------------|-------|--------|
 | SESS-01 | Phase 1 | Complete |
 | SESS-02 | Phase 1 | Complete |
-| SESS-03 | Phase 3 | Pending |
+| SESS-03 | Phase 3 | Complete |
 | SESS-04 | Phase 4 | Pending |
 | TERM-01 | Phase 2 | Complete |
 | TERM-02 | Phase 2 | Complete |
 | TERM-03 | Phase 2 | Complete |
-| TERM-04 | Phase 3 | Pending |
-| STAT-01 | Phase 3 | Pending |
+| TERM-04 | Phase 3 | Complete |
+| STAT-01 | Phase 3 | Complete |
 | STAT-02 | Phase 4 | Pending |
 | DASH-01 | Phase 3 | Complete |
-| DASH-02 | Phase 3 | Pending |
-| DASH-03 | Phase 3 | Pending |
+| DASH-02 | Phase 3 | Complete |
+| DASH-03 | Phase 3 | Complete |
 | DASH-04 | Phase 3 | Complete |
 
 **Coverage:**

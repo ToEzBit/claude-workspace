@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-stopped_at: Completed 03-02-PLAN.md
-last_updated: "2026-03-25T04:35:28.284Z"
+stopped_at: Completed 03-01-PLAN.md
+last_updated: "2026-03-25T04:59:59.378Z"
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 11
-  completed_plans: 7
+  completed_plans: 8
 ---
 
 # Project State
@@ -24,7 +24,7 @@ See: .planning/PROJECT.md (updated 2026-03-22)
 ## Current Position
 
 Phase: 03 (dashboard-status) — EXECUTING
-Plan: 2 of 5
+Plan: 3 of 5
 
 ## Performance Metrics
 
@@ -53,6 +53,7 @@ Plan: 2 of 5
 | Phase 02-terminal-pane P01 | 6 | 3 tasks | 19 files |
 | Phase 02-terminal-pane P02 | 60 | 3 tasks | 7 files |
 | Phase 03 P02 | 10 | 2 tasks | 10 files |
+| Phase 03-dashboard-status P01 | 6 | 3 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -84,6 +85,9 @@ Recent decisions affecting current work:
 - [Phase 02-terminal-pane]: GET /sessions/:id route was missing from backend — added during smoke test (Rule 1 auto-fix)
 - [Phase 03]: Extend packages/types with SessionStatus as Rule 3 auto-fix — Plan 02 imports SessionStatus but Plan 01 (parallel wave) had not yet run
 - [Phase 03]: STATUS_SORT_ORDER priority: waiting for input(0) > working(1) > idle(2) > closed(3) per DASH-04
+- [Phase 03-dashboard-status]: Debounce heuristic supersedes D-08 PTY logger: hooks are authoritative, debounce handles working/idle without regex
+- [Phase 03-dashboard-status]: Soft-delete on kill(): record stays in Map with status=closed for history replay
+- [Phase 03-dashboard-status]: statusListeners as Set on SessionRecord for WS status push with proper lifetime management
 
 ### Pending Todos
 
@@ -102,6 +106,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-25T04:35:28.282Z
-Stopped at: Completed 03-02-PLAN.md
+Last session: 2026-03-25T04:59:59.376Z
+Stopped at: Completed 03-01-PLAN.md
 Resume file: None
