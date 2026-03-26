@@ -1,15 +1,15 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.0
-milestone_name: MVP
-status: milestone_complete
-stopped_at: v1.0 milestone archived
+milestone: v1.1
+milestone_name: Persistence & Notifications
+status: defining_requirements
+stopped_at: Milestone v1.1 started
 last_updated: "2026-03-26T00:00:00.000Z"
 progress:
-  total_phases: 6
-  completed_phases: 6
-  total_plans: 16
-  completed_plans: 16
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
 ---
 
 # Project State
@@ -19,15 +19,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-26)
 
 **Core value:** Control any number of live Claude Code sessions from the browser, with full interactive PTY fidelity — no terminal required.
-**Current focus:** Planning next milestone (v1.1)
-
-**Core value:** Control any number of live Claude Code sessions from the browser, with full interactive PTY fidelity — no terminal required.
-**Current focus:** Phase 06 — codebase-cleanup
+**Current focus:** Milestone v1.1 — Persistence & Notifications
 
 ## Current Position
 
-Phase: 06
-Plan: Not started
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-03-26 — Milestone v1.1 started
 
 ## Performance Metrics
 

@@ -8,6 +8,15 @@ A personal web dashboard for managing multiple Claude Code CLI sessions through 
 
 You can control any number of live Claude Code sessions from the browser, with full interactive PTY fidelity — no terminal required.
 
+## Current Milestone: v1.1 Persistence & Notifications
+
+**Goal:** ใช้งานได้แบบ AFK — sessions ไม่หายหลัง server restart และรับ push notification เมื่อ Claude รอ input หรือทำงานเสร็จ
+
+**Target features:**
+- Session Persistence (survive server restart, history replay, reopen)
+- PWA installable (home screen shortcut)
+- Push Notifications (waiting for input, idle, session error — toggle on/off)
+
 ## Current State
 
 **v1.0 MVP shipped 2026-03-26** — fully functional personal dashboard.
@@ -35,9 +44,19 @@ You can control any number of live Claude Code sessions from the browser, with f
 - ✓ Session rename inline in dashboard — v1.0
 - ✓ Configurable CORS origin via ALLOWED_ORIGIN env var — v1.0
 
-### Active (v1.1 candidates)
+### Active (v1.1)
 
-- [ ] Browser notification when session transitions to "waiting for input" (AFK use case)
+- [ ] Session metadata and ring buffer persisted to disk — survives server restart
+- [ ] Persisted sessions appear in dashboard as closed with history replay available
+- [ ] Reopen a persisted session spawns new PTY with original name, cwd, and flags
+- [ ] Next.js app ships as PWA (manifest, service worker, installable)
+- [ ] Push notification sent when session transitions to "waiting for input"
+- [ ] Push notification sent when session transitions to "idle" (work complete)
+- [ ] Push notification sent when session exits unexpectedly (error/crash)
+- [ ] User can enable/disable push notifications via in-app toggle
+
+### Future (v1.2+)
+
 - [ ] Export session conversation history as Markdown or plain text
 - [ ] Multi-pane view (side-by-side sessions in one tab)
 
@@ -79,5 +98,22 @@ You can control any number of live Claude Code sessions from the browser, with f
 | ALLOWED_ORIGIN env var with localhost:3000 fallback | No breaking change when unset; configurable for non-local deploys | ✓ Good |
 | tsup onSuccess removed from config → moved to dev script | Build script was starting server process unexpectedly in CI | ✓ Good — production builds clean |
 
+## Evolution
+
+This document evolves at phase transitions and milestone boundaries.
+
+**After each phase transition** (via `/gsd:transition`):
+1. Requirements invalidated? → Move to Out of Scope with reason
+2. Requirements validated? → Move to Validated with phase reference
+3. New requirements emerged? → Add to Active
+4. Decisions to log? → Add to Key Decisions
+5. "What This Is" still accurate? → Update if drifted
+
+**After each milestone** (via `/gsd:complete-milestone`):
+1. Full review of all sections
+2. Core Value check — still the right priority?
+3. Audit Out of Scope — reasons still valid?
+4. Update Context with current state
+
 ---
-*Last updated: 2026-03-26 after v1.0 milestone*
+*Last updated: 2026-03-26 after milestone v1.1 started*
