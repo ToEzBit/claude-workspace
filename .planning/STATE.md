@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-stopped_at: Completed 03-04-PLAN.md
-last_updated: "2026-03-25T05:04:50.644Z"
+stopped_at: Completed 03-05-PLAN.md
+last_updated: "2026-03-26T09:19:39.720Z"
 progress:
   total_phases: 4
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 11
-  completed_plans: 10
+  completed_plans: 11
 ---
 
 # Project State
@@ -24,7 +24,7 @@ See: .planning/PROJECT.md (updated 2026-03-22)
 ## Current Position
 
 Phase: 03 (dashboard-status) — EXECUTING
-Plan: 5 of 5
+Plan: 2 of 5
 
 ## Performance Metrics
 
@@ -55,6 +55,7 @@ Plan: 5 of 5
 | Phase 03 P02 | 10 | 2 tasks | 10 files |
 | Phase 03-dashboard-status P01 | 6 | 3 tasks | 10 files |
 | Phase 03-dashboard-status P03 | 2 | 2 tasks | 6 files |
+| Phase 03 P05 | 15 | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -94,6 +95,8 @@ Recent decisions affecting current work:
 - [Phase 03-dashboard-status]: TerminalView.tsx is the actual logic component; TerminalViewLoader is just a dynamic wrapper and did not need changes
 - [Phase 03-dashboard-status]: onStatusChange('idle') called in ws.onopen to report initial connected state consistent with 4-state model
 - [Phase 03-dashboard-status]: HistoryTerminalLoader rendered inside TerminalView to share session info state without an extra API call
+- [Phase 03]: HistoryTerminalLoader rendered conditionally on historySession state — null closes modal, non-null opens it with session id and name
+- [Phase 03]: pty-mock vi.fn() type signatures fixed for Vitest 4.x compatibility — IPty interface requires explicit return types on all mock functions
 
 ### Pending Todos
 
@@ -112,6 +115,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-25T05:04:50.642Z
-Stopped at: Completed 03-04-PLAN.md
+Last session: 2026-03-26T09:19:39.717Z
+Stopped at: Completed 03-05-PLAN.md
 Resume file: None
