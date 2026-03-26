@@ -2,11 +2,11 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Persistence & Notifications
-status: defining_requirements
-stopped_at: Milestone v1.1 started
+status: roadmap_ready
+stopped_at: Roadmap created — ready to plan Phase 7
 last_updated: "2026-03-26T00:00:00.000Z"
 progress:
-  total_phases: 0
+  total_phases: 3
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -23,16 +23,18 @@ See: .planning/PROJECT.md (updated 2026-03-26)
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: Phase 7 (not started)
 Plan: —
-Status: Defining requirements
-Last activity: 2026-03-26 — Milestone v1.1 started
+Status: Roadmap ready — awaiting plan-phase
+Last activity: 2026-03-26 — Roadmap created for v1.1
+
+Progress: `░░░░░░░░░░` 0/3 phases complete
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 0
+- Total plans completed: 0 (v1.1)
 - Average duration: -
 - Total execution time: 0 hours
 
@@ -44,10 +46,12 @@ Last activity: 2026-03-26 — Milestone v1.1 started
 
 **Recent Trend:**
 
-- Last 5 plans: none yet
+- Last 5 plans: none yet (v1.1)
 - Trend: -
 
 *Updated after each plan completion*
+
+**v1.0 historical reference:**
 | Phase 01-foundation P01 | 3 | 2 tasks | 19 files |
 | Phase 01-foundation P02 | 2min | 2 tasks | 6 files |
 | Phase 01-foundation P03 | checkpoint-review | 2 tasks | 5 files |
@@ -115,7 +119,14 @@ Recent decisions affecting current work:
 
 ### Pending Todos
 
-None yet.
+None.
+
+### Known Risks (v1.1)
+
+- [Phase 7]: Inspect existing `outputBuffer: string[]` in session-manager.ts before writing persistence flush — if chunks are already decoded strings, base64 encoding may not be necessary; if raw Buffers, base64 is required to avoid ANSI corruption across chunk boundaries
+- [Phase 7]: Ring buffer flush on session close only (not on every onData) — history for sessions active at SIGKILL may be incomplete; document this limitation
+- [Phase 9]: VAPID keys must be generated once before writing any push code — regeneration silently breaks all subscriptions with no recovery path
+- [Phase 9]: iOS push behavior (timing, permission wording, background delivery reliability) needs empirical testing on a real device; simulators do not support push
 
 ### Quick Tasks Completed
 
@@ -124,13 +135,8 @@ None yet.
 | 260324-vhe | Add @fastify/cors to Fastify API to allow requests from localhost:3000 | 2026-03-24 | df27ebf | [260324-vhe-add-fastify-cors-to-fastify-api-to-allow](./quick/260324-vhe-add-fastify-cors-to-fastify-api-to-allow/) |
 | 260326-skm | fix red border on invalid path input in CreateSessionModal | 2026-03-26 | 8591688 | [260326-skm-fix-red-border-on-invalid-path-input-in-](./quick/260326-skm-fix-red-border-on-invalid-path-input-in-/) |
 
-### Blockers/Concerns
-
-- [Phase 1]: Validate node-pty v1.1.0 native compilation succeeds in dev environment before Phase 1 ends; fallback is @lydell/node-pty
-- [Phase 3]: Claude CLI prompt patterns for status detection must be validated empirically — exact strings for idle/working/waiting/approval states are MEDIUM confidence; plan a test harness to log raw PTY output first
-
 ## Session Continuity
 
 Last session: 2026-03-26T15:03:10.047Z
-Stopped at: Completed 06-01-PLAN.md
+Stopped at: Roadmap created for v1.1 (Phases 7–9)
 Resume file: None

@@ -91,27 +91,27 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| PERSIST-01 | — | Pending |
-| PERSIST-02 | — | Pending |
-| PERSIST-03 | — | Pending |
-| PWA-01 | — | Pending |
-| PWA-02 | — | Pending |
-| PWA-03 | — | Pending |
-| PUSH-01 | — | Pending |
-| PUSH-02 | — | Pending |
-| PUSH-03 | — | Pending |
-| PUSH-04 | — | Pending |
-| PUSH-05 | — | Pending |
-| PUSH-06 | — | Pending |
-| NOTIF-01 | — | Pending |
-| NOTIF-02 | — | Pending |
-| NOTIF-03 | — | Pending |
+| PERSIST-01 | Phase 7 | Pending |
+| PERSIST-02 | Phase 7 | Pending |
+| PERSIST-03 | Phase 7 | Pending |
+| PWA-01 | Phase 8 | Pending |
+| PWA-02 | Phase 8 | Pending |
+| PWA-03 | Phase 8 | Pending |
+| PUSH-01 | Phase 9 | Pending |
+| PUSH-02 | Phase 9 | Pending |
+| PUSH-03 | Phase 9 | Pending |
+| PUSH-04 | Phase 9 | Pending |
+| PUSH-05 | Phase 9 | Pending |
+| PUSH-06 | Phase 9 | Pending |
+| NOTIF-01 | Phase 9 | Pending |
+| NOTIF-02 | Phase 9 | Pending |
+| NOTIF-03 | Phase 9 | Pending |
 
 **Coverage:**
 - v1.1 requirements: 15 total
-- Mapped to phases: 0
-- Unmapped: 15 ⚠️
+- Mapped to phases: 15
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-03-22*
-*Last updated: 2026-03-26 after v1.1 milestone definition*
+*Last updated: 2026-03-26 after v1.1 roadmap creation*
