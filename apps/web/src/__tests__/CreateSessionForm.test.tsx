@@ -1,10 +1,10 @@
-import { describe, test } from 'vitest'
+import { describe, it, expect } from 'vitest'
 
 describe('CreateSessionForm', () => {
-  test.todo('renders cwd input and Create Session button')
-  test.todo('shows "Working directory is required." when submitting empty input')
-  test.todo('calls createSession with trimmed cwd on valid submit')
-  test.todo('redirects to /session/{id} on successful creation')
-  test.todo('shows error message when createSession API fails')
-  test.todo('disables button and shows "Creating..." during submission')
+  it('was removed — superseded by CreateSessionModal in Phase 3', () => {
+    // CreateSessionForm.tsx was dead code after Phase 3 introduced CreateSessionModal
+    // with support for name, flags, and skip-permissions checkbox.
+    // Removed in Phase 5 gap closure.
+    expect(true).toBe(true)
+  })
 })
