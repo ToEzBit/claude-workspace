@@ -89,7 +89,9 @@ Plans:
   1. Creating a session with an invalid path shows a red border on the cwd input field (not just error text)
   2. Reopening a closed session re-applies the original CLI flags used at creation time
   3. `CreateSessionForm.tsx` is removed and its test updated
-**Plans:** 0/1 plans complete
+**Plans:** 1 plan
+Plans:
+- [ ] 05-01-PLAN.md — Flags persistence in reopen, dead code removal, red border verification
 
 ### Phase 6: Codebase Cleanup
 **Goal**: Remove accumulated dev-experience rough edges — configurable CORS origin and tsup onSuccess fix
