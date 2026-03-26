@@ -74,10 +74,10 @@ Plans:
 **Success Criteria** (what must be TRUE):
   1. User sees a pulsing amber badge when claude is waiting for tool call approval, and can respond via the existing terminal pane
   2. User can specify custom claude CLI flags (such as --dangerously-skip-permissions) when creating a new session
-**Plans:** 3 plans
+**Plans:** 2/3 plans executed
 Plans:
-- [ ] 04-01-PLAN.md — Backend approval prompt detection (PTY pattern matching) + StatusBadge pulse animation
-- [ ] 04-02-PLAN.md — Custom CLI flags: backend flags param + CreateSessionModal checkbox and free-text input
+- [x] 04-01-PLAN.md — Backend approval prompt detection (PTY pattern matching) + StatusBadge pulse animation
+- [x] 04-02-PLAN.md — Custom CLI flags: backend flags param + CreateSessionModal checkbox and free-text input
 - [ ] 04-03-PLAN.md — Integration test suite, build verification, human visual verification
 
 ## Progress
@@ -90,4 +90,4 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 | 1. Foundation | 3/3 | Complete   | 2026-03-24 |
 | 2. Terminal Pane | 2/2 | Complete |  |
 | 3. Dashboard and Status | 5/5 | Complete   | 2026-03-26 |
-| 4. UX Polish | 0/3 | Planning complete | - |
+| 4. UX Polish | 2/3 | In Progress|  |

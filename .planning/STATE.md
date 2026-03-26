@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-stopped_at: Completed 03-05-PLAN.md
-last_updated: "2026-03-26T09:24:49.963Z"
+stopped_at: Completed 04-ux-polish-01-PLAN.md
+last_updated: "2026-03-26T10:36:10.167Z"
 progress:
   total_phases: 4
   completed_phases: 3
-  total_plans: 11
-  completed_plans: 11
+  total_plans: 14
+  completed_plans: 13
 ---
 
 # Project State
@@ -19,12 +19,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-22)
 
 **Core value:** Control any number of live Claude Code sessions from the browser, with full interactive PTY fidelity — no terminal required.
-**Current focus:** Phase 03 — dashboard-status
+**Current focus:** Phase 04 — ux-polish
 
 ## Current Position
 
-Phase: 4
-Plan: Not started
+Phase: 04 (ux-polish) — EXECUTING
+Plan: 3 of 3
 
 ## Performance Metrics
 
@@ -56,6 +56,8 @@ Plan: Not started
 | Phase 03-dashboard-status P01 | 6 | 3 tasks | 10 files |
 | Phase 03-dashboard-status P03 | 2 | 2 tasks | 6 files |
 | Phase 03 P05 | 15 | 2 tasks | 2 files |
+| Phase 04-ux-polish P01 | 10 | 2 tasks | 3 files |
+| Phase 04-ux-polish P02 | 2 | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -97,6 +99,8 @@ Recent decisions affecting current work:
 - [Phase 03-dashboard-status]: HistoryTerminalLoader rendered inside TerminalView to share session info state without an extra API call
 - [Phase 03]: HistoryTerminalLoader rendered conditionally on historySession state — null closes modal, non-null opens it with session id and name
 - [Phase 03]: pty-mock vi.fn() type signatures fixed for Vitest 4.x compatibility — IPty interface requires explicit return types on all mock functions
+- [Phase 04-ux-polish]: recentChunks accumulator scoped per-session (500-char ring) for multi-chunk PTY pattern matching without cross-session interference
+- [Phase 04-ux-polish]: badgeClassName in STATUS_CONFIG for badge-level animation separate from dotClassName — waiting for input pulses full badge, working pulses only dot
 
 ### Pending Todos
 
@@ -115,6 +119,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-26T09:19:39.717Z
-Stopped at: Completed 03-05-PLAN.md
+Last session: 2026-03-26T10:36:04.894Z
+Stopped at: Completed 04-ux-polish-01-PLAN.md
 Resume file: None
