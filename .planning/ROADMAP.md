@@ -80,10 +80,31 @@ Plans:
 - [x] 04-02-PLAN.md — Custom CLI flags: backend flags param + CreateSessionModal checkbox and free-text input
 - [ ] 04-03-PLAN.md — Integration test suite, build verification, human visual verification
 
+### Phase 5: UX Fixes
+**Goal**: Close integration gaps found in milestone audit — red border feedback on invalid session path, flags persistence through session reopen, and dead code removal
+**Depends on**: Phase 4
+**Requirements**: SESS-01, SESS-04
+**Gap Closure:** Closes gaps from v1.0 audit
+**Success Criteria** (what must be TRUE):
+  1. Creating a session with an invalid path shows a red border on the cwd input field (not just error text)
+  2. Reopening a closed session re-applies the original CLI flags used at creation time
+  3. `CreateSessionForm.tsx` is removed and its test updated
+**Plans:** 0/1 plans complete
+
+### Phase 6: Codebase Cleanup
+**Goal**: Remove accumulated dev-experience rough edges — configurable CORS origin and tsup onSuccess fix
+**Depends on**: Phase 5
+**Requirements**: (none — dev experience only)
+**Gap Closure:** Closes tech debt items from v1.0 audit
+**Success Criteria** (what must be TRUE):
+  1. CORS origin is read from env var (e.g. `ALLOWED_ORIGIN`) instead of hardcoded to `http://localhost:3000`
+  2. `pnpm turbo build` succeeds cleanly even when port 3001 is already occupied
+**Plans:** 0/1 plans complete
+
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 -> 2 -> 3 -> 4
+Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
@@ -91,3 +112,5 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 | 2. Terminal Pane | 2/2 | Complete |  |
 | 3. Dashboard and Status | 5/5 | Complete   | 2026-03-26 |
 | 4. UX Polish | 2/3 | In Progress|  |
+| 5. UX Fixes | 0/1 | Not Started | |
+| 6. Codebase Cleanup | 0/1 | Not Started | |
