@@ -18,10 +18,10 @@ You can control any number of live Claude Code sessions from the browser, with f
 
 ### Active
 
-- [ ] View a dashboard listing all active/idle/closed sessions with status indicators
-- [ ] Select a session and chat with it (send input, stream output in real-time)
-- [ ] Close/kill an individual session
-- [ ] Session status tracking: idle, working (tool running), waiting for input, closed
+- [x] View a dashboard listing all active/idle/closed sessions with status indicators — Validated in Phase 03: dashboard-status
+- [x] Select a session and chat with it (send input, stream output in real-time) — Validated in Phase 02: terminal-pane
+- [x] Close/kill an individual session — Validated in Phase 03: dashboard-status
+- [x] Session status tracking: idle, working (tool running), waiting for input, closed — Validated in Phase 04: ux-polish
 
 ### Out of Scope
 
@@ -71,4 +71,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-03-24 — Phase 01 (foundation) gap closure complete: hard-delete on kill(), ring buffer for buffered WebSocket output, WebSocket disconnect preserves PTY. All 32 tests pass.*
+*Last updated: 2026-03-26 — Phase 04 (ux-polish) complete: tool approval detection with pulsing StatusBadge, custom CLI flags support (--dangerously-skip-permissions checkbox + free-text flags) in CreateSessionModal. All 85 API + 12 web tests pass.*
