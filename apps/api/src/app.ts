@@ -13,7 +13,7 @@ export async function buildApp() {
   app.decorate('sessions', sessions)
 
   await app.register(cors, {
-    origin: 'http://localhost:3000',
+    origin: process.env.ALLOWED_ORIGIN ?? 'http://localhost:3000',
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
   })
   await app.register(websocket)
