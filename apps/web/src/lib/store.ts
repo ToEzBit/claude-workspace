@@ -23,13 +23,12 @@ const useSessionStore = create(
     },
     (set, get) => ({
       setSessions: (sessions: SessionInfo[]) => {
-        // Merge strategy: preserve 4-state status from store when poll returns
-        // a session that is still alive (per RESEARCH.md Pitfall 3)
+        // Merge strategy: trust API poll for all statuses except 'waiting for input',
+        // which is set by the hook endpoint and may not be reflected in the poll yet.
         const current = get().sessions
         const merged = sessions.map((polled) => {
           const existing = current.find((s) => s.id === polled.id)
-          if (existing && polled.status !== 'closed' && existing.status !== 'closed') {
-            // Keep the more specific status from store (working/waiting) over generic
+          if (existing && existing.status === 'waiting for input' && polled.status !== 'closed') {
             return { ...polled, status: existing.status }
           }
           return polled
@@ -50,6 +49,8 @@ const useSessionStore = create(
         })),
       addSession: (session: SessionInfo) =>
         set((s) => ({ sessions: [...s.sessions, session] })),
+      removeSession: (id: string) =>
+        set((s) => ({ sessions: s.sessions.filter((sess) => sess.id !== id) })),
       setFilterStatus: (filterStatus: FilterStatus) => set({ filterStatus }),
       setFilterName: (filterName: string) => set({ filterName }),
       setSortBy: (sortBy: SortBy) => set({ sortBy }),  // per DASH-04

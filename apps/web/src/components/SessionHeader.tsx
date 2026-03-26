@@ -1,5 +1,7 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
+import { ChevronLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import StatusBadge from '@/components/StatusBadge'
 import type { SessionStatus } from '@workspace/types'
@@ -23,8 +25,20 @@ export default function SessionHeader({
   isKilling,
   onViewHistory,
 }: SessionHeaderProps) {
+  const router = useRouter()
+
   return (
     <div className="flex items-center h-12 px-4 gap-4 bg-[#262626] border-b border-[#3f3f3f]">
+      {/* Back to dashboard */}
+      <button
+        onClick={() => router.push('/')}
+        className="shrink-0 p-1 text-[oklch(0.708_0_0)] hover:text-[#d4d4d4] transition-colors"
+        aria-label="Back to dashboard"
+        title="Back to dashboard"
+      >
+        <ChevronLeft size={18} />
+      </button>
+
       {/* Session name */}
       <span className="text-sm font-semibold text-[#d4d4d4] shrink-0">
         {name}
