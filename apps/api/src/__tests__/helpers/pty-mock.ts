@@ -1,19 +1,51 @@
-import { vi } from 'vitest'
+import { vi, type Mock } from 'vitest'
+import type { IPty } from 'node-pty'
 
 // State shared across mock instances — reset via resetMockPty()
 // Supports multiple onData and onExit listeners (separate sessions and listeners per session)
 let onDataCallbacks: Array<(data: string) => void> = []
 let onExitCallbacks: Array<(e: { exitCode: number; signal?: number }) => void> = []
 
-export const mockPtyInstance = {
+type MockPtyInstance = {
+  pid: number
+  process: string
+  cols: number
+  rows: number
+  handleFlowControl: boolean
+  write: Mock<(data: string) => void>
+  resize: Mock<(cols: number, rows: number) => void>
+  kill: Mock<(signal?: string) => void>
+  pause: Mock<() => void>
+  resume: Mock<() => void>
+  onData: Mock<(callback: (data: string) => void) => { dispose: () => void }>
+  onExit: Mock<(callback: (e: { exitCode: number; signal?: number }) => void) => { dispose: () => void }>
+  on: Mock<() => void>
+  off: Mock<() => void>
+  emit: Mock<() => void>
+  addListener: Mock<() => void>
+  removeListener: Mock<() => void>
+  removeAllListeners: Mock<() => void>
+  listeners: Mock<() => unknown[]>
+  rawListeners: Mock<() => unknown[]>
+  listenerCount: Mock<() => number>
+  eventNames: Mock<() => unknown[]>
+  getMaxListeners: Mock<() => number>
+  setMaxListeners: Mock<() => void>
+  once: Mock<() => void>
+  prependListener: Mock<() => void>
+  prependOnceListener: Mock<() => void>
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const mockPtyInstance: MockPtyInstance = {
   pid: 12345,
   process: 'claude',
   cols: 80,
   rows: 24,
   handleFlowControl: false,
-  write: vi.fn<[string], void>(),
-  resize: vi.fn<[number, number], void>(),
-  kill: vi.fn<[string?], void>((signal?: string) => {
+  write: vi.fn<(data: string) => void>(),
+  resize: vi.fn<(cols: number, rows: number) => void>(),
+  kill: vi.fn<(signal?: string) => void>((signal?: string) => {
     // Trigger all onExit callbacks when kill is called
     for (const cb of onExitCallbacks) {
       cb({ exitCode: 0, signal: signal === 'SIGKILL' ? 9 : 15 })
@@ -21,14 +53,14 @@ export const mockPtyInstance = {
   }),
   pause: vi.fn(),
   resume: vi.fn(),
-  onData: vi.fn<[(data: string) => void], { dispose: () => void }>((callback) => {
+  onData: vi.fn<(callback: (data: string) => void) => { dispose: () => void }>((callback) => {
     onDataCallbacks.push(callback)
     const dispose = vi.fn(() => {
       onDataCallbacks = onDataCallbacks.filter((cb) => cb !== callback)
     })
     return { dispose }
   }),
-  onExit: vi.fn<[(e: { exitCode: number; signal?: number }) => void], { dispose: () => void }>((callback) => {
+  onExit: vi.fn<(callback: (e: { exitCode: number; signal?: number }) => void) => { dispose: () => void }>((callback) => {
     onExitCallbacks.push(callback)
     const dispose = vi.fn(() => {
       onExitCallbacks = onExitCallbacks.filter((cb) => cb !== callback)
@@ -50,7 +82,7 @@ export const mockPtyInstance = {
   once: vi.fn(),
   prependListener: vi.fn(),
   prependOnceListener: vi.fn(),
-}
+} satisfies Partial<IPty> & MockPtyInstance as MockPtyInstance
 
 // Helper: simulate PTY producing output — fires all registered data listeners
 export function simulateOutput(data: string): void {
@@ -96,6 +128,6 @@ export function resetMockPty(): void {
 }
 
 // The mock factory for vi.mock('node-pty')
-export const nodePtyMock = {
+export const nodePtyMock: { spawn: Mock<() => MockPtyInstance> } = {
   spawn: vi.fn(() => mockPtyInstance),
 }
