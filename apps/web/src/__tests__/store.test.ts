@@ -146,15 +146,26 @@ describe('Session Store', () => {
   })
 
   describe('setSessions merge', () => {
-    it('preserves working status when poll returns non-closed session', () => {
+    it('trusts polled status for working/idle (real-time updates)', () => {
       useSessionStore.setState({
         sessions: [mockSession({ id: '1', status: 'working' })],
       })
       useSessionStore.getState().setSessions([
         mockSession({ id: '1', status: 'idle' }),
       ])
-      // Store should keep 'working' over polled 'idle'
-      expect(useSessionStore.getState().sessions[0].status).toBe('working')
+      // Poll result is trusted for working/idle — enables real-time status
+      expect(useSessionStore.getState().sessions[0].status).toBe('idle')
+    })
+
+    it('preserves waiting for input status over polled idle', () => {
+      useSessionStore.setState({
+        sessions: [mockSession({ id: '1', status: 'waiting for input' })],
+      })
+      useSessionStore.getState().setSessions([
+        mockSession({ id: '1', status: 'idle' }),
+      ])
+      // 'waiting for input' comes from hook endpoint — preserve it over poll
+      expect(useSessionStore.getState().sessions[0].status).toBe('waiting for input')
     })
   })
 })
