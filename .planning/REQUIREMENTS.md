@@ -1,68 +1,89 @@
 # Requirements: Claude Code Web Manager
 
 **Defined:** 2026-03-22
-**Core Value:** Control any number of live Claude Code sessions from the browser, with full interactive PTY fidelity — no terminal required.
+**Updated:** 2026-03-26 (v1.1 Persistence & Notifications)
+**Core Value:** You can control any number of live Claude Code sessions from the browser, with full interactive PTY fidelity — no terminal required.
 
-## v1 Requirements
+## v1.0 Requirements (Validated)
 
-Requirements for initial release. Each maps to roadmap phases.
+### Core Sessions
 
-### Session Lifecycle
+- [x] **SESS-01**: User can create a new Claude Code session bound to a working directory
+- [x] **SESS-02**: User can view all sessions in a multi-session dashboard with name, cwd, status badge, last-active time
+- [x] **SESS-03**: User can select a session and chat with it in real-time (send input, stream PTY output)
+- [x] **SESS-04**: User can close/kill an individual session
+- [x] **SESS-05**: User can rename a session inline in the dashboard
+- [x] **SESS-06**: User can filter sessions by name and sort by status
 
-- [x] **SESS-01**: User can create a new session by specifying a working directory path
-- [x] **SESS-02**: User can kill/close an active session from the dashboard or terminal view
-- [x] **SESS-03**: User can set a name/label for a session (displayed in dashboard)
-- [x] **SESS-04**: User can launch a session with custom claude CLI flags (e.g., `--dangerously-skip-permissions`)
+### PTY & Streaming
 
-### Terminal
+- [x] **PTY-01**: Real-time PTY output streaming via WebSocket with ANSI fidelity (xterm.js)
+- [x] **PTY-02**: Interactive PTY mode — user can approve/deny tool calls inline
+- [x] **PTY-03**: Scrollback ring buffer replayed on WebSocket reconnect
+- [x] **PTY-04**: Session status tracked: idle / working / waiting for input / closed
+- [x] **PTY-05**: Tool call approval detection with pulsing amber badge
 
-- [x] **TERM-01**: User sees real-time PTY output from claude streamed into the browser via xterm.js
-- [x] **TERM-02**: User can type keyboard input in the terminal pane and have it sent to the claude process
-- [x] **TERM-03**: User can resize the terminal pane and have cols/rows forwarded to the PTY process
-- [x] **TERM-04**: User who reconnects (page reload, WebSocket drop) sees the previous output via a scrollback ring buffer
+### UX & Config
 
-### Status Tracking
+- [x] **UX-01**: User can view conversation history for any session including closed ones
+- [x] **UX-02**: User can set custom CLI flags (e.g. --dangerously-skip-permissions) on session creation
+- [x] **UX-03**: Configurable CORS origin via ALLOWED_ORIGIN env var
 
-- [x] **STAT-01**: User sees a session status indicator (idle / working / waiting for input / closed) on the dashboard and terminal view
-- [x] **STAT-02**: User can approve or deny pending tool calls from within the browser without switching to a terminal
+## v1.1 Requirements
 
-### Dashboard
+Requirements for v1.1 release. Each maps to roadmap phases.
 
-- [x] **DASH-01**: User sees a dashboard listing all sessions with name, working directory, status, and last-active time
-- [x] **DASH-02**: User can switch between sessions (click to open terminal view for that session)
-- [x] **DASH-03**: User can view a conversation history log for any session, including closed ones
-- [x] **DASH-04**: User can sort sessions by status or filter by name
+### Session Persistence
 
-## v2 Requirements
+- [ ] **PERSIST-01**: Session metadata (id, name, cwd, flags, status, timestamps) ถูก persist ลง SQLite ทุกครั้งที่ state เปลี่ยน — รอดจาก server restart
+- [ ] **PERSIST-02**: Sessions ที่ persist ไว้ปรากฏใน dashboard เป็น "closed" หลัง server restart
+- [ ] **PERSIST-03**: User สามารถ Reopen persisted session ได้ — spawn PTY ใหม่ด้วย cwd และ flags เดิม
 
-Deferred to future release. Tracked but not in current roadmap.
+### PWA
 
-### Notifications
+- [ ] **PWA-01**: App มี PWA manifest (name, icons 192+512, display: standalone) — ผ่าน browser installability check
+- [ ] **PWA-02**: Service worker ลงทะเบียนและ active อยู่ — จัดการ push events ได้
+- [ ] **PWA-03**: User สามารถติดตั้ง app ไว้ที่ Home Screen ผ่าน Chrome/Safari/iOS ได้
 
-- **NOTF-01**: User receives a browser notification when a session transitions to "waiting for input" (AFK use case)
-- **NOTF-02**: User can configure which status transitions trigger notifications
+### Push Notifications
 
-### Multi-Pane
+- [ ] **PUSH-01**: VAPID key pair ถูก generate และ push subscription เก็บใน SQLite — รอดจาก server restart
+- [ ] **PUSH-02**: User ได้รับ push notification เมื่อ session เปลี่ยนเป็น "waiting for input"
+- [ ] **PUSH-03**: User ได้รับ push notification เมื่อ session เปลี่ยนเป็น "idle" (งานเสร็จ)
+- [ ] **PUSH-04**: User ได้รับ push notification เมื่อ session exit โดยไม่คาดหมาย (crash/error)
+- [ ] **PUSH-05**: User สามารถ enable/disable push notifications ผ่าน in-app toggle — มี soft permission prompt ก่อน browser dialog
+- [ ] **PUSH-06**: Stale subscriptions ถูกลบอัตโนมัติเมื่อ browser revoke permission (410/404 handler)
 
-- **PANE-01**: User can view multiple terminal panes side-by-side in a single browser tab
-- **PANE-02**: User can drag to resize panes
+### In-App Notifications
 
-### Export
+- [ ] **NOTIF-01**: Dashboard แสดง notification bell icon พร้อม unread count badge
+- [ ] **NOTIF-02**: User สามารถเปิด notification log เพื่อดูประวัติ status changes (session name, event, timestamp)
+- [ ] **NOTIF-03**: User สามารถ clear notification history ได้
 
-- **EXPO-01**: User can export a session's conversation history as Markdown or plain text
+## Future Requirements (v1.2+)
+
+### Content
+
+- **CONT-01**: User สามารถ export session conversation history เป็น Markdown หรือ plain text ได้
+- **CONT-02**: Multi-pane view — ดู sessions แบบ side-by-side ในแท็บเดียว
+
+### Push (deferred)
+
+- **PUSH-07**: Notification click navigates to the relevant session in the dashboard
+- **PUSH-08**: Per-notification-type toggles (waiting / idle / error independently)
 
 ## Out of Scope
 
-Explicitly excluded. Documented to prevent scope creep.
-
 | Feature | Reason |
 |---------|--------|
-| Authentication / multi-user | Personal tool — single user, no auth needed |
-| File browser / code editor | Not part of session management; separate concern |
-| Mobile-optimized UI | Desktop web only for v1; PTY terminal UX doesn't translate to mobile |
-| Cost analytics (API spend tracking) | Useful but out of core value; monitor via Anthropic console |
-| OAuth / SSO | No auth at all for v1 |
-| Multiplexed WebSocket (many sessions per socket) | Over-engineering; one WS per terminal pane is simpler and debuggable |
+| Ring buffer history persistence | User selected: survive restart + reopen only — history replay on disk deferred |
+| Offline support (PWA caching) | Requires Serwist + webpack, conflicts with Turbopack — defer to v1.2 |
+| External push relay (Firebase/OneSignal) | Self-hosted VAPID is correct for a personal tool; no external dependency needed |
+| Automatic session restart on crash | Context is lost on PTY exit; manual reopen is the correct UX |
+| Authentication / multi-user | Personal tool, single user, no auth needed |
+| File browser or editor | Not part of session management scope |
+| Mobile-optimized UI | Desktop web only; PTY terminal UX doesn't translate to mobile |
+| Cost analytics | Use Anthropic console directly |
 
 ## Traceability
 
@@ -70,26 +91,27 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SESS-01 | Phase 1 | Complete |
-| SESS-02 | Phase 1 | Complete |
-| SESS-03 | Phase 3 | Complete |
-| SESS-04 | Phase 4 | Complete |
-| TERM-01 | Phase 2 | Complete |
-| TERM-02 | Phase 2 | Complete |
-| TERM-03 | Phase 2 | Complete |
-| TERM-04 | Phase 3 | Complete |
-| STAT-01 | Phase 3 | Complete |
-| STAT-02 | Phase 4 | Complete |
-| DASH-01 | Phase 3 | Complete |
-| DASH-02 | Phase 3 | Complete |
-| DASH-03 | Phase 3 | Complete |
-| DASH-04 | Phase 3 | Complete |
+| PERSIST-01 | — | Pending |
+| PERSIST-02 | — | Pending |
+| PERSIST-03 | — | Pending |
+| PWA-01 | — | Pending |
+| PWA-02 | — | Pending |
+| PWA-03 | — | Pending |
+| PUSH-01 | — | Pending |
+| PUSH-02 | — | Pending |
+| PUSH-03 | — | Pending |
+| PUSH-04 | — | Pending |
+| PUSH-05 | — | Pending |
+| PUSH-06 | — | Pending |
+| NOTIF-01 | — | Pending |
+| NOTIF-02 | — | Pending |
+| NOTIF-03 | — | Pending |
 
 **Coverage:**
-- v1 requirements: 14 total
-- Mapped to phases: 14
-- Unmapped: 0
+- v1.1 requirements: 15 total
+- Mapped to phases: 0
+- Unmapped: 15 ⚠️
 
 ---
 *Requirements defined: 2026-03-22*
-*Last updated: 2026-03-22 after roadmap creation*
+*Last updated: 2026-03-26 after v1.1 milestone definition*
