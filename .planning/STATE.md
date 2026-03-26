@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-stopped_at: Completed 04-ux-polish-01-PLAN.md
-last_updated: "2026-03-26T10:36:10.167Z"
+stopped_at: Completed 04-02-PLAN.md
+last_updated: "2026-03-26T10:36:18.401Z"
 progress:
   total_phases: 4
   completed_phases: 3
@@ -101,6 +101,9 @@ Recent decisions affecting current work:
 - [Phase 03]: pty-mock vi.fn() type signatures fixed for Vitest 4.x compatibility — IPty interface requires explicit return types on all mock functions
 - [Phase 04-ux-polish]: recentChunks accumulator scoped per-session (500-char ring) for multi-chunk PTY pattern matching without cross-session interference
 - [Phase 04-ux-polish]: badgeClassName in STATUS_CONFIG for badge-level animation separate from dotClassName — waiting for input pulses full badge, working pulses only dot
+- [Phase 04-ux-polish]: flags ?? [] default in pty.spawn preserves backward compatibility when create() called without flags
+- [Phase 04-ux-polish]: onOpenChange handler resets all CreateSessionModal form state on every open — not just on submit
+- [Phase 04-ux-polish]: No client-side validation on additional flags — invalid flags surface as PTY error output
 
 ### Pending Todos
 
@@ -119,6 +122,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-26T10:36:04.894Z
-Stopped at: Completed 04-ux-polish-01-PLAN.md
+Last session: 2026-03-26T10:36:18.398Z
+Stopped at: Completed 04-02-PLAN.md
 Resume file: None
