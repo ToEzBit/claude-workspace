@@ -114,6 +114,7 @@ None yet.
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
 | 260324-vhe | Add @fastify/cors to Fastify API to allow requests from localhost:3000 | 2026-03-24 | df27ebf | [260324-vhe-add-fastify-cors-to-fastify-api-to-allow](./quick/260324-vhe-add-fastify-cors-to-fastify-api-to-allow/) |
+| 260326-skm | fix red border on invalid path input in CreateSessionModal | 2026-03-26 | 8591688 | [260326-skm-fix-red-border-on-invalid-path-input-in-](./quick/260326-skm-fix-red-border-on-invalid-path-input-in-/) |
 
 ### Blockers/Concerns
 
