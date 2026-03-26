@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-stopped_at: Completed 05-01-PLAN.md
-last_updated: "2026-03-26T14:51:53.008Z"
+stopped_at: Completed 06-01-PLAN.md
+last_updated: "2026-03-26T15:03:10.050Z"
 progress:
   total_phases: 6
-  completed_phases: 5
-  total_plans: 15
-  completed_plans: 15
+  completed_phases: 6
+  total_plans: 16
+  completed_plans: 16
 ---
 
 # Project State
@@ -19,12 +19,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-22)
 
 **Core value:** Control any number of live Claude Code sessions from the browser, with full interactive PTY fidelity — no terminal required.
-**Current focus:** Phase 05 — ux-fixes
+**Current focus:** Phase 06 — codebase-cleanup
 
 ## Current Position
 
-Phase: 06
-Plan: Not started
+Phase: 06 (codebase-cleanup) — EXECUTING
+Plan: 1 of 1
 
 ## Performance Metrics
 
@@ -59,6 +59,7 @@ Plan: Not started
 | Phase 04-ux-polish P01 | 10 | 2 tasks | 3 files |
 | Phase 04-ux-polish P02 | 2 | 2 tasks | 7 files |
 | Phase 05-ux-fixes P01 | 3 | 2 tasks | 4 files |
+| Phase 06 P01 | 1 | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -107,6 +108,8 @@ Recent decisions affecting current work:
 - [Phase 04-ux-polish]: No client-side validation on additional flags — invalid flags surface as PTY error output
 - [Phase 05-ux-fixes]: flags stored on SessionRecord at create() so reopen() replays original spawn flags exactly
 - [Phase 05-ux-fixes]: CreateSessionForm.tsx deleted — dead code since Phase 3 introduced CreateSessionModal with flags support
+- [Phase 06]: ALLOWED_ORIGIN env var with ?? fallback to http://localhost:3000 — no breaking change when unset
+- [Phase 06]: tsup onSuccess removed from config and added as CLI flag in dev script only — build script exits cleanly
 
 ### Pending Todos
 
@@ -126,6 +129,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-26T14:49:22.047Z
-Stopped at: Completed 05-01-PLAN.md
+Last session: 2026-03-26T15:03:10.047Z
+Stopped at: Completed 06-01-PLAN.md
 Resume file: None

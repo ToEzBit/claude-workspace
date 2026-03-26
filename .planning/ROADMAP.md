@@ -101,9 +101,9 @@ Plans:
 **Success Criteria** (what must be TRUE):
   1. CORS origin is read from env var (e.g. `ALLOWED_ORIGIN`) instead of hardcoded to `http://localhost:3000`
   2. `pnpm turbo build` succeeds cleanly even when port 3001 is already occupied
-**Plans:** 1 plan
+**Plans:** 1/1 plans complete
 Plans:
-- [ ] 06-01-PLAN.md — Configurable CORS origin via env var, tsup onSuccess moved to dev script only
+- [x] 06-01-PLAN.md — Configurable CORS origin via env var, tsup onSuccess moved to dev script only
 
 ## Progress
 
@@ -117,4 +117,4 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6
 | 3. Dashboard and Status | 5/5 | Complete   | 2026-03-26 |
 | 4. UX Polish | 2/3 | In Progress|  |
 | 5. UX Fixes | 1/1 | Complete   | 2026-03-26 |
-| 6. Codebase Cleanup | 0/1 | Not Started | |
+| 6. Codebase Cleanup | 1/1 | Complete   | 2026-03-26 |
