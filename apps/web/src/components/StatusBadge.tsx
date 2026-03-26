@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import type { SessionStatus } from '@workspace/types'
 
-const STATUS_CONFIG: Record<SessionStatus, { label: string; className: string; dotClassName?: string }> = {
+const STATUS_CONFIG: Record<SessionStatus, { label: string; className: string; dotClassName?: string; badgeClassName?: string }> = {
   idle: {
     label: 'Idle',
     className: 'text-[oklch(0.708_0_0)] border-[oklch(0.3_0_0)] bg-transparent',
@@ -17,6 +17,8 @@ const STATUS_CONFIG: Record<SessionStatus, { label: string; className: string; d
   'waiting for input': {
     label: 'Waiting',
     className: 'text-[oklch(0.769_0.188_70.08)] border-[oklch(0.769_0.188_70.08)] bg-[oklch(0.769_0.188_70.08_/_0.08)]',
+    dotClassName: 'animate-pulse',
+    badgeClassName: 'animate-pulse',
   },
   closed: {
     label: 'Closed',
@@ -34,7 +36,7 @@ export default function StatusBadge({ status, className }: StatusBadgeProps) {
   return (
     <Badge
       variant="outline"
-      className={cn('gap-1.5 text-xs', config.className, className)}
+      className={cn('gap-1.5 text-xs', config.className, config.badgeClassName, className)}
     >
       <span
         className={cn(
