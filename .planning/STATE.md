@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-stopped_at: Completed 04-02-PLAN.md
-last_updated: "2026-03-26T10:50:02.793Z"
+stopped_at: Completed 05-01-PLAN.md
+last_updated: "2026-03-26T14:49:22.050Z"
 progress:
-  total_phases: 4
-  completed_phases: 4
-  total_plans: 14
-  completed_plans: 14
+  total_phases: 6
+  completed_phases: 5
+  total_plans: 15
+  completed_plans: 15
 ---
 
 # Project State
@@ -19,12 +19,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-22)
 
 **Core value:** Control any number of live Claude Code sessions from the browser, with full interactive PTY fidelity — no terminal required.
-**Current focus:** Phase 04 — ux-polish
+**Current focus:** Phase 05 — ux-fixes
 
 ## Current Position
 
-Phase: 04
-Plan: Not started
+Phase: 05 (ux-fixes) — EXECUTING
+Plan: 1 of 1
 
 ## Performance Metrics
 
@@ -58,6 +58,7 @@ Plan: Not started
 | Phase 03 P05 | 15 | 2 tasks | 2 files |
 | Phase 04-ux-polish P01 | 10 | 2 tasks | 3 files |
 | Phase 04-ux-polish P02 | 2 | 2 tasks | 7 files |
+| Phase 05-ux-fixes P01 | 3 | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -104,6 +105,8 @@ Recent decisions affecting current work:
 - [Phase 04-ux-polish]: flags ?? [] default in pty.spawn preserves backward compatibility when create() called without flags
 - [Phase 04-ux-polish]: onOpenChange handler resets all CreateSessionModal form state on every open — not just on submit
 - [Phase 04-ux-polish]: No client-side validation on additional flags — invalid flags surface as PTY error output
+- [Phase 05-ux-fixes]: flags stored on SessionRecord at create() so reopen() replays original spawn flags exactly
+- [Phase 05-ux-fixes]: CreateSessionForm.tsx deleted — dead code since Phase 3 introduced CreateSessionModal with flags support
 
 ### Pending Todos
 
@@ -123,6 +126,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-26T10:36:18.398Z
-Stopped at: Completed 04-02-PLAN.md
+Last session: 2026-03-26T14:49:22.047Z
+Stopped at: Completed 05-01-PLAN.md
 Resume file: None
