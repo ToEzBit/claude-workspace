@@ -79,7 +79,7 @@ export default function CreateSessionModal() {
               value={cwd}
               onChange={(e) => setCwd(e.target.value)}
               placeholder="Working directory path (e.g. /Users/you/project)"
-              required
+              aria-invalid={!!error}
               autoFocus
             />
           </div>
