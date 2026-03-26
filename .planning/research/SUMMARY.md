@@ -1,197 +1,231 @@
 # Project Research Summary
 
 **Project:** Claude Code Web Manager
-**Domain:** Web-based PTY terminal session manager / AI CLI orchestrator
-**Researched:** 2026-03-22
+**Domain:** Browser-based PTY session manager — v1.1 Session Persistence + PWA + Push Notifications
+**Researched:** 2026-03-26 (v1.1 update; v1.0 original: 2026-03-22)
 **Confidence:** HIGH
 
 ## Executive Summary
 
-Claude Code Web Manager is a personal web dashboard for managing multiple Claude Code CLI sessions through a browser. This is a well-understood domain — tools like ttyd, wetty, and GoTTY establish the core architectural pattern: a long-lived Node.js backend spawns PTY processes, pipes their output over WebSocket connections, and a browser-side xterm.js instance renders the result with full ANSI fidelity. The recommended stack (Next.js 16 + Fastify 5 + node-pty 1.1.0 + @xterm/xterm 5.5) maps directly onto this pattern with excellent TypeScript support throughout. The monorepo approach (pnpm workspaces + Turborepo) with a shared `packages/types` package is both pragmatic and directly serves the project: shared discriminated union types for WebSocket messages eliminate a class of runtime bugs between frontend and backend.
+Claude Code Web Manager is a personal web dashboard for managing multiple Claude Code CLI sessions through a browser. v1.0 shipped the core capability: real-time PTY streaming via WebSocket (Fastify 5 + node-pty 1.1.0 + @xterm/xterm), multi-session dashboard with status badges, tool call approval detection, and in-memory history replay. The architecture is established and working. v1.1 extends it with three new capabilities: sessions that survive server restart (SQLite persistence via better-sqlite3), PWA installability (manifest + service worker), and push notifications when Claude needs attention while the user is away (VAPID + web-push from Fastify backend).
 
-The key architectural insight is that the PTY process lifecycle must be completely decoupled from the WebSocket connection lifecycle from day one. This single design decision determines whether the product is usable or not: if PTY processes are killed on WebSocket disconnect, every browser tab reload destroys active Claude Code sessions. This is not a retrofit — it must be the foundation. Similarly, the ring buffer for scrollback replay, WebSocket heartbeats for zombie process prevention, and the Fastify `preClose` shutdown hook are not polish items; they are correctness requirements that become expensive to add retroactively.
+The recommended implementation sequence for v1.1 is strictly sequential: persistence first, PWA second, push third. Persistence is the foundational dependency — the PWA dashboard is most valuable when it shows historical sessions, and push notifications exist precisely because the user is away while Claude works, meaning they need to come back to recoverable state. Skipping this sequence will create integration debugging pain. The stack additions are minimal: `better-sqlite3` on the backend and a manual `public/sw.js` + `app/manifest.ts` on the frontend — no new build tooling, no webpack plugins, no PWA libraries. The existing Fastify + Next.js 16 monorepo handles all new code without changes to the build pipeline.
 
-The most significant implementation risk is the Claude CLI's hard requirement for a true PTY. Claude CLI uses Ink for terminal rendering and will hang indefinitely when spawned via `child_process.spawn()` without a PTY — this is documented upstream as "not planned" to fix. The entire project therefore depends on node-pty as a non-negotiable transport, which in turn requires native compilation and restricts the backend to a Node.js (non-edge, non-serverless) runtime. This constraint is already correctly reflected in the project's architecture decision to run a separate Fastify process rather than using Next.js API routes. With that constraint accepted, the project has a clear implementation path with well-documented patterns and high-confidence tooling.
+The highest-risk area is push notifications, specifically VAPID key management and permission UX. VAPID keys accidentally regenerated on redeploy silently break all subscriptions with no programmatic recovery — every user must re-subscribe. Notification permission requested on page load rather than behind a soft in-app toggle results in permanent browser-level denial. Both are one-way doors with no recovery path. Generate VAPID keys once before writing any push code, document their persistence requirement, and build the double-permission UX pattern before wiring any status-change triggers to the notification delivery path.
+
+---
 
 ## Key Findings
 
 ### Recommended Stack
 
-The stack is TypeScript end-to-end across a pnpm + Turborepo monorepo with two apps (`apps/web` for Next.js, `apps/server` for Fastify) and a shared `packages/types` package. This layout is not arbitrary — it enforces the correct separation between the long-lived backend PTY server and the stateless frontend UI, which cannot share a process. All version pins have hard compatibility requirements: `@fastify/websocket@^11` requires `fastify@^5`; Fastify 5 requires Node 20+; node-pty 1.1.0 prebuilts cover Node 16+ on common platforms. Node.js 22 LTS is the recommended runtime for maximum ABI stability with node-pty's native module.
+The v1.0 stack (Fastify 5, Next.js 16, node-pty 1.1.0, @xterm/xterm 5.5, TypeScript 5, Node.js 22 LTS, pnpm 9, Turborepo 2) requires no changes for v1.1. Two backend libraries are added. `better-sqlite3` provides SQLite persistence with a synchronous API that matches the existing single-threaded SessionManager pattern; Node 22 prebuilts are available; it is production-ready in contrast to the experimental `node:sqlite` built-in. `web-push` provides VAPID key management and encrypted push payload delivery from Fastify; it is pure JavaScript with no native compilation; it is the library referenced in the official Next.js 16 PWA guide.
 
-**Core technologies:**
-- **Next.js 16** — frontend framework with App Router + React 19; xterm.js requires `dynamic(() => ..., { ssr: false })` because it accesses `window`
-- **Fastify 5** — backend HTTP + WebSocket server; the only correct choice for long-lived PTY connections that Next.js API routes cannot host
-- **node-pty 1.1.0** — PTY process spawning; Microsoft-maintained; powers VS Code terminal; non-negotiable for Claude CLI compatibility
-- **@xterm/xterm 5.5** — browser terminal emulator; use `@xterm/` scoped packages only (unscoped `xterm` deprecated since v5.4.0)
-- **@fastify/websocket 11** — WebSocket routes in Fastify; must be v11 for Fastify v5 compatibility
-- **zustand 5** — frontend session state (session list, connection status); 3 KB, no boilerplate
-- **packages/types** — shared TypeScript discriminated unions for WebSocket messages; makes frontend/backend message mismatches compile errors
+**New technologies for v1.1:**
+- `better-sqlite3` ^12.8.0 — SQLite persistence on Fastify backend; synchronous write-through matches existing SessionManager pattern; preferred over `node:sqlite` (experimental/RC in Node 22 as of March 2026)
+- `web-push` ^3.6.7 — VAPID key management and push payload delivery from Fastify; pure JS; referenced in official Next.js PWA guide
+- `app/manifest.ts` (Next.js built-in) — App Router file convention for PWA manifest; no external library; automatic correct `Content-Type`
+- `public/sw.js` (static file) — service worker for push event handling; no build tool integration; Turbopack-compatible
+- `@types/better-sqlite3` ^7.6.x, `@types/web-push` ^3.6.4 — TypeScript types (devDependencies in apps/api)
+
+**Critical constraint:** Do NOT use `@serwist/next` or `next-pwa` for v1.1. Both require webpack and conflict with Next.js 16's Turbopack default dev server. Offline support is not a v1.1 requirement. The 30-line manual `public/sw.js` handles push events without any PWA library.
+
+See `.planning/research/STACK.md` for full version compatibility matrix, alternatives considered, and v1.0 stack details.
 
 ### Expected Features
 
-The feature set is derived from analysis of 8+ real-world implementations (vultuk/claude-code-web, sugyan/claude-code-webui, octoally, KyleAMathews/claude-code-ui, and others). The boundary between must-have and nice-to-have is clear.
+v1.0 already shipped: multi-session dashboard with status badges (idle / working / waiting / closed), real-time PTY streaming via WebSocket, tool call approval detection with inline approve/deny, session rename and filter, in-memory history replay via ring buffer, custom CLI flags on session creation. v1.1 adds three feature areas.
 
-**Must have (table stakes — v1):**
-- Real-time PTY output streaming via WebSocket + xterm.js — the core premise; unusable without it
-- Send input to active session — without this it's a read-only log viewer
-- Multi-session dashboard listing all sessions with status badges — the primary value proposition
-- Create session bound to a working directory — the entry point to everything
-- Kill / close a session — sessions accumulate; cleanup is mandatory
-- PTY lifecycle decoupled from WebSocket — session survives tab reload; design-time decision, not a feature
-- Output ring buffer (5000+ lines) with replay on reconnect — no blank terminal on reconnect
-- Terminal resize sync (FitAddon → pty.resize()) — garbled output otherwise
-- Smart status detection (idle / working / waiting for input / waiting for approval) — removes the need to watch terminals
+**Must have (table stakes — P1):**
+- Session metadata (id, name, cwd, flags, status, timestamps) persisted to SQLite on every mutation — survives `kill && npm start`
+- Ring buffer contents flushed to SQLite on session close — history replay works after restart
+- Persisted closed sessions visible in dashboard after server restart — same visual treatment as live-closed sessions
+- Reopen button on closed sessions — spawns new PTY with stored cwd + flags; ring buffer cleared for fresh start
+- `app/manifest.ts` with name, icons (192x192, 512x512), `display: standalone` — passes browser installability check
+- Service worker (`public/sw.js`) registered — handles push events and notificationclick
+- VAPID key pair generated, stored in `.env` (never committed), one-time setup
+- Push subscription endpoint on Fastify — stores subscription in SQLite so it survives server restart
+- Push notification when session transitions to `waiting` (needs input) or `idle` (work complete) or exits unexpectedly
+- Soft permission prompt (in-app toggle with value explanation) before native browser permission dialog
+- In-app enable/disable toggle for all notification types
 
-**Should have (differentiators — v1.x):**
-- Tool call approval UI — inline approve/deny buttons when approval prompt detected; the biggest UX win after core works
-- Session naming / label — distinguishes sessions when managing 5+
-- Session list sorted by status priority (waiting-for-input bubbles to top)
-- Last activity timestamp — surfaces stale sessions
-- Keyboard shortcuts for session switching
+**Should have (differentiators — P2, add after P1 pipeline is confirmed working end-to-end):**
+- Per-notification-type toggles (waiting / idle / error independently)
+- Notification click navigates to the correct session in the dashboard
+- Atomic disk writes via `write-file-atomic` if using JSON file; SQLite transactions are inherently atomic
 
-**Defer (v2+):**
-- Session persistence across server restarts — requires process supervision or tmux backing; complex
-- Per-session scrollback search
-- "Recent directories" list for session creation
-- Cost/token analytics
+**Defer (v1.2+):**
+- Export session history as Markdown
+- Multi-pane side-by-side view
+- Notification history log in-app ("you missed 3 notifications")
+- Offline support (requires Serwist + webpack build; revisit for v1.2)
 
-**Explicit anti-features (never build):**
-- Authentication — personal local tool; use SSH tunnel or Tailscale if remote access needed
-- File browser / editor — scope creep; already have IDE
-- Mobile-optimized UI — PTY interaction on mobile is poor UX; desktop-first
-- Multi-user / team sessions — requires auth, RBAC, tenancy — different product
+**Anti-features — explicitly excluded:**
+- Unlimited history persistence (ring buffer cap applies to disk, same as memory)
+- External push relay such as Firebase or OneSignal (self-hosted VAPID is correct for a personal tool)
+- Automatic session restart on crash (context is lost on PTY exit; manual reopen is correct)
+- Background sync for offline input queue (PTY sessions expire; queued input arrives at a dead session)
+
+See `.planning/research/FEATURES.md` for full feature dependency graph, prioritization matrix, notification payload design, and UX behavior specifications.
 
 ### Architecture Approach
 
-The architecture follows the established web terminal pattern (ttyd/wetty/GoTTY) adapted for a personal multi-session manager: one `IPty` instance per session stored in a `Map<sessionId, SessionRecord>` singleton on the Fastify backend, one WebSocket connection per open terminal pane, and a JSON envelope (`{ type: 'output' | 'input' | 'resize' | 'status', ... }`) for all WebSocket messages. The shared `packages/types` package defines these message shapes as TypeScript discriminated unions that both apps import. The build order maps directly to development phases: types first (no dependencies), then backend (testable with curl/wscat before frontend exists), then frontend.
+The v1.0 architecture is extended with two new backend services injected into the existing `SessionManager`. `PersistenceStore` wraps `better-sqlite3` and is called synchronously after every `SessionManager` mutation — no queuing, no async gaps, no risk of a crash between an in-memory update and a scheduled disk write. `PushService` wraps `web-push` and is called from `SessionManager.setStatus()` on relevant status transitions. Both services are instantiated in `buildApp()` and passed to `SessionManager`; nothing else writes to SQLite or triggers push. This keeps the integration centralized and independently testable.
 
 **Major components:**
-1. **Session Manager** (`apps/server/src/session-manager.ts`) — `Map<string, SessionRecord>` registry; `create()`, `get()`, `list()`, `close()` methods; in-process singleton, no external store
-2. **PTY Layer** (`apps/server/src/pty/spawn.ts`) — node-pty spawn wrapper; `onData` → WebSocket broadcast; `onExit` → session status update; ring buffer write-through
-3. **WebSocket Route** (`apps/server/src/routes/terminal-ws.ts`) — `/sessions/:id/ws`; bridges browser to PTY instance; one connection per terminal pane
-4. **REST Routes** (`apps/server/src/routes/sessions.ts`) — `POST/GET/DELETE /sessions`; session CRUD
-5. **Terminal Pane** (`apps/web/components/TerminalPane.tsx`) — xterm.js + FitAddon; SSR-disabled dynamic import; `useEffect`-based lifecycle; `terminal.dispose()` on unmount
-6. **Session List UI** (`apps/web/app/page.tsx`) — dashboard; zustand store for session state; status badge per session
-7. **Shared Types** (`packages/types`) — `WsMessage` union; `Session`, `SessionStatus`, `SessionRecord` interfaces
+
+1. `PersistenceStore` (`apps/api/src/persistence-store.ts`) — `better-sqlite3` wrapper; owns schema creation, session CRUD, ring buffer flush on close, push subscription storage; called only from `SessionManager`
+2. `PushService` (`apps/api/src/push-service.ts`) — `web-push` wrapper; VAPID config at startup; `subscribe()`, `unsubscribe()`, `notify(title, body)`; subscription persisted via `PersistenceStore`; called only from `SessionManager` on status transitions
+3. `SessionManager` (modified) — gains `loadPersistedSessions()` at startup; calls `store.saveSession()` after every mutation; calls `store.saveOutputBuffer()` on session close; calls `pushService.notify()` on target status transitions
+4. Push routes (`apps/api/src/routes/push.ts`) — `GET /push/vapid-public-key`, `POST /push/subscribe`, `DELETE /push/unsubscribe`
+5. `app/manifest.ts` (`apps/web`) — Next.js built-in App Router manifest; name, icons, `display: standalone`
+6. `public/sw.js` (`apps/web`) — static service worker; `push` event → `showNotification()`; `notificationclick` → `clients.openWindow('/')` or focus existing tab
+7. `NotificationToggle` component (`apps/web`) — manages SW registration, push subscription, soft permission UX, user preference in localStorage
+
+**SQLite schema (3 tables):** `sessions` (metadata), `output_chunks` (ring buffer chunks, seq-indexed, ON DELETE CASCADE), `push_subscription` (single row enforced via `CHECK (id = 1)`).
+
+**Key architectural decision — push lives in Fastify, not Next.js:** The Next.js PWA guide demonstrates `web-push` in Server Actions, which are browser-initiated. Status transitions are triggered by PTY events and hook routes inside Fastify — server-initiated events. `web-push` must live in `apps/api`. Only `NEXT_PUBLIC_VAPID_PUBLIC_KEY` crosses the boundary (the public key is safe to expose by VAPID design; the private key stays in `apps/api/.env` only).
+
+See `.planning/research/ARCHITECTURE.md` for full system diagram, data flow traces, file structure changes, build order, and anti-patterns.
 
 ### Critical Pitfalls
 
-1. **Claude CLI hangs without a true PTY** — always spawn via node-pty, never `child_process.spawn()`; set `TERM=xterm-256color` and `COLORTERM=truecolor` in spawn env; validate in the very first prototype before anything else is built
-2. **PTY zombie processes on WebSocket disconnect** — implement server-side heartbeat (ping every 25–30s, terminate on 2 missed pongs); register `preClose` Fastify hook to kill all PTYs on shutdown; never rely on WebSocket `close` event alone (doesn't fire for network drops or tab crashes)
-3. **Fastify WebSocket server never shuts down cleanly** — documented issue (`fastify/fastify-websocket#45`); `fastify.close()` hangs when active WebSocket connections exist; fix with `preClose` hook that explicitly closes all clients + process signal handlers with a hard 5-second exit timeout
-4. **Binary/text WebSocket frame corruption for PTY data** — PTY output contains raw ANSI bytes that may be split mid-sequence across chunks; send as `Buffer` (binary frames); receive as `ArrayBuffer` on xterm.js side; never use `ws.send(data.toString())`
-5. **xterm.js initialized against hidden DOM element** — `terminal.open()` silently fails if the container has zero dimensions; guard with `offsetWidth > 0` check; defer with `requestAnimationFrame` if needed; always call `terminal.dispose()` in `useEffect` cleanup
+1. **ANSI escape sequences corrupt JSON-serialized ring buffer** — Raw PTY output chunks contain `\x1b` escape bytes. Storing them as plain strings risks split multi-byte sequences at chunk boundaries and silent mangling on reload. Encode each chunk as base64 on write (`chunk.toString('base64')`); decode on replay (`Buffer.from(s, 'base64')`). Never stringify the full session object — only explicitly listed plain fields. Validate by restarting mid-active-session and verifying ANSI colors intact on replay.
+
+2. **Non-atomic disk writes corrupt sessions file on crash** — `fs.writeFile` truncates before writing; a crash between truncation and completion leaves a zero-byte file with no recovery. SQLite via `better-sqlite3` with transactions is inherently atomic and sidesteps this entirely. If using a JSON file approach, use `write-file-atomic` or the write-to-`.tmp`-then-`fs.rename()` pattern from the first commit.
+
+3. **Ring buffer grows unboundedly on disk** — The in-memory ring buffer is bounded; the disk representation must enforce the same bound. Flush the current buffer snapshot (not a delta). Enforce the same max chunk count on the SQLite `output_chunks` table as on the in-memory buffer. Validate with a 10,000-event stress test.
+
+4. **VAPID keys regenerated after users subscribe — all subscriptions silently broken** — VAPID keys are embedded in the push subscription endpoint negotiated with the browser. Changing them invalidates all stored subscriptions; `sendNotification()` returns HTTP 403 silently. Generate VAPID keys exactly once, commit the public key to the env example file, and document that the private key must be preserved across all deploys. Never treat VAPID keys as rotatable.
+
+5. **Push permission requested on page load — permanently blocked** — `Notification.requestPermission()` called in a `useEffect` on mount results in browser-level denial that cannot be recovered programmatically. Always use the double-permission pattern: in-app toggle explains the value proposition, user clicks Enable, then trigger the native browser prompt. Check `Notification.permission === 'denied'` and show help text rather than a retry button.
+
+6. **Stale push subscriptions accumulate when 410 errors are not handled** — Subscriptions become invalid when users revoke permission or clear browser data. `sendNotification()` returns HTTP 410. Without handling this, the invalid subscription stays in storage and every future push attempt throws, eventually causing unhandled rejections. Always wrap `sendNotification()` in try/catch; check `error.statusCode`; delete subscription on 410/404; use `Promise.allSettled()` not `Promise.all()` for any batch sends.
+
+See `.planning/research/PITFALLS.md` for all 9 pitfall analyses, technical debt patterns, performance traps, security mistakes, UX pitfalls, and the "Looks Done But Isn't" verification checklist.
+
+---
 
 ## Implications for Roadmap
 
-The architecture's build order (types → backend → frontend) and the pitfall-to-phase mapping from PITFALLS.md converge on a clear 4-phase structure. The most critical correctness properties (PTY lifecycle independence, shutdown safety, binary framing) must all land in Phase 1 — they cannot be retrofitted without rewrites. The feature progression follows the dependency graph from FEATURES.md: session creation before session management, streaming before status detection, status detection before approval UI.
+Based on combined research, v1.1 is correctly structured as three sequential phases. The architecture research explicitly documents the build order constraint: Phase 1 (persistence) must come first; Phase 3 (push) depends on Phase 2 (PWA/service worker). Each phase is independently deployable and delivers standalone value.
 
-### Phase 1: Foundation — Monorepo, Types, and Core Backend
+### Phase 1: Session Persistence
 
-**Rationale:** The shared types package and Fastify backend are prerequisites for everything else. The architecture's build order is explicit: types first, backend second, frontend last. Every critical pitfall related to correctness (zombie processes, shutdown hang, binary framing, Claude CLI PTY requirement) belongs here because they are architectural — fixing them later requires rewrites.
+**Rationale:** Everything in v1.1 depends on sessions surviving restart. The PWA dashboard is most useful when it shows historical sessions. Push notifications gain value because the user is away — they need to come back to a recoverable state. Persistence is the foundation; build and stress-test it in isolation before building on top of it. Data integrity risks (ANSI corruption, unbounded growth, non-atomic writes) are easiest to catch and fix when persistence is the only new moving part.
 
-**Delivers:** A working Fastify server that can spawn `claude` CLI via node-pty, maintain a session registry, expose REST CRUD for sessions, stream PTY output over WebSocket with correct binary framing, and shut down cleanly. Testable with `curl` and `wscat` before any frontend exists.
+**Delivers:** Sessions (metadata + ring buffer) survive `kill && npm start`. Closed sessions appear in dashboard after restart with full history replay. Reopen button spawns new PTY with stored cwd and flags.
 
-**Addresses:** Create session, kill session, real-time PTY output (backend side), PTY lifecycle decoupled from WebSocket
+**Addresses:** Session metadata persistence, ring buffer persistence, closed sessions visible after restart, reopen persisted session.
 
-**Avoids:**
-- Claude CLI PTY requirement (use node-pty from the start)
-- PTY zombie processes (heartbeat + preClose hook in this phase)
-- Fastify WebSocket shutdown hang (preClose hook wired before any session management built on top)
-- Binary/text frame corruption (binary frames from the first implementation)
+**Avoids:** ANSI escape corruption (base64 encode chunks); non-atomic writes (better-sqlite3 transactions are inherently atomic); unbounded ring buffer growth (cap `output_chunks` table; flush snapshot not delta; batch flush on close not on every `onData` event).
 
-### Phase 2: Terminal Pane — xterm.js Frontend + WebSocket Integration
+**Stack additions:** `better-sqlite3` ^12.8.0 + `@types/better-sqlite3` in `apps/api`. Add `better-sqlite3` to `onlyBuiltDependencies` in root `package.json` (same pattern as `node-pty`).
 
-**Rationale:** Backend can be tested independently; frontend requires the backend to function. xterm.js initialization pitfalls (hidden DOM, dispose on unmount) must be addressed before multi-session UI is built on top, since multi-session switching will trigger exactly those edge cases.
+**Research flag:** Standard patterns — synchronous SQLite write-through is well-documented. Schema is fully specified in ARCHITECTURE.md. No additional research needed.
 
-**Delivers:** A browser page that opens a WebSocket to a specific session, renders PTY output in xterm.js with correct ANSI rendering, accepts keyboard input and forwards it to PTY stdin, and syncs terminal dimensions on resize.
+### Phase 2: PWA Installability
 
-**Addresses:** Real-time PTY output streaming (browser side), send input to session, terminal resize sync
+**Rationale:** PWA installability is a prerequisite for iOS push notifications — iOS 16.4+ only supports Web Push for PWAs added to the home screen via Safari. Phase 2 must complete before Phase 3 to ensure the full push pipeline can be tested on iOS. PWA implementation is self-contained frontend work with no backend changes and no dependency on Phase 1 (though Phase 1 should be stable first).
 
-**Avoids:**
-- xterm.js on hidden DOM (guard with `offsetWidth` check before multi-session panel switching is added)
-- Missing `terminal.dispose()` (wire cleanup before lifecycle becomes complex)
+**Delivers:** App installable via "Add to Home Screen" on Chrome (desktop/Android) and Safari (iOS). Service worker registered, active, and handling push events with skeleton handler. Lighthouse PWA audit passes with score 100.
 
-### Phase 3: Session Dashboard + Status Detection
+**Addresses:** PWA manifest + installable, service worker registration.
 
-**Rationale:** Multi-session management requires a working single-session terminal pane to build on. Status detection is the core UX differentiator and must precede the approval UI (which depends on the status detector identifying the "waiting for approval" state).
+**Avoids:** Serwist/Turbopack conflict (use `app/manifest.ts` built-in + `public/sw.js` static file — no webpack plugin); manifest scope/start_url mismatch (serve from `app/manifest.ts` for automatic correct Content-Type); service worker caching Fastify API responses (add `Cache-Control: no-cache` for `/sw.js` in `next.config.ts`; do not register any runtime caching strategy for the Fastify backend API).
 
-**Delivers:** Full session dashboard with status badges, session creation form (working directory input), multi-session switching, output ring buffer with reconnect replay, and smart status detection parsing PTY output for Claude-specific prompt patterns.
+**Stack additions:** No new npm packages. `app/manifest.ts`, `public/sw.js`, two PNG icons in `public/`, `next.config.ts` header update.
 
-**Addresses:** Multi-session dashboard, session status indicators, working directory display, output scrollback, reconnect without losing session, smart status detection
+**Research flag:** Standard patterns — Next.js 16 official docs provide exact implementation with code examples. No ambiguity.
 
-**Avoids:**
-- No scrollback on reconnect (ring buffer and replay wired in this phase, not as an afterthought)
-- Status shown as "idle" while Claude is active (output-pattern-based detection, not polling)
+### Phase 3: Web Push Notifications
 
-### Phase 4: UX Polish — Approval UI and Power User Features
+**Rationale:** Push depends on the service worker from Phase 2. Push completes the AFK loop: user walks away, Claude works, session completes or needs input, user is notified on their device, user returns to a dashboard with full history available (from Phase 1). All three v1.1 capabilities combine into a coherent value proposition in this phase.
 
-**Rationale:** Tool call approval is the most impactful UX feature after core works, but depends entirely on Phase 3's status detection correctly identifying the "waiting for approval" state. Power user features (keyboard shortcuts, session sorting, labels) add polish without architectural risk.
+**Delivers:** Push notifications on `waiting_for_input`, `idle`, and session crash transitions. In-app enable/disable toggle with soft permission prompt. VAPID subscription persisted to SQLite (survives server restart). Stale subscriptions (410 Gone) automatically cleaned from storage.
 
-**Delivers:** Inline approve/deny UI when Claude's tool approval prompt is detected, session naming and labels, status-priority sorting (waiting-for-input bubbles to top), last activity timestamps, keyboard shortcuts for session switching.
+**Addresses:** VAPID key pair + subscription endpoint, all three notification types, soft permission prompt, in-app notification toggle.
 
-**Addresses:** Tool call approval affordance, session naming, session list sort priority, last activity timestamp, keyboard shortcuts
+**Avoids:** VAPID key rotation breaking subscriptions (generate once, document persistence requirement, generate before writing any code); push permission requested on page load (double-permission pattern: in-app toggle first); stale subscriptions accumulating (try/catch + delete on 410/404); `Promise.all()` for sends (use `Promise.allSettled()` or sequential sends); VAPID private key in Next.js environment (keep in `apps/api/.env` only; `NEXT_PUBLIC_VAPID_PUBLIC_KEY` in `apps/web/.env`).
 
-**Avoids:** (no new architectural risks — builds on stable foundation)
+**Stack additions:** `web-push` ^3.6.7 + `@types/web-push` ^3.6.4 in `apps/api`. VAPID key generation: `npx web-push generate-vapid-keys` (one-time).
+
+**Research flag:** Moderate complexity — push notification error handling is documented but iOS push behavior at install time needs empirical validation on a real device (simulators do not support push). The `notificationclick` → session navigation flow needs integration testing across browser/OS combinations.
 
 ### Phase Ordering Rationale
 
-- **Types and backend before frontend:** Build order mandated by the dependency graph; backend is independently testable, which accelerates validation of the hardest parts (PTY lifecycle, binary framing)
-- **Correctness requirements in Phase 1:** Zombie prevention, shutdown safety, and binary framing are architectural constraints that become rewrites if deferred — they are not features to add later
-- **Status detection before approval UI:** The approval affordance depends on status detection having already classified the PTY output stream state; they cannot be built in the same phase without one blocking the other
-- **Ring buffer planned from Phase 1, implemented in Phase 3:** The `SessionRecord` data model should include a `buffer` field from the start (Phase 1) even if replay is not wired until Phase 3 — avoids a data model migration mid-project
+- Persistence first because it carries the only irreversible data integrity risk in v1.1. If persistence is built last, there is pressure to ship without thorough validation. Build it in isolation and stress-test it before anything depends on it.
+- PWA before push because iOS push requires an installed PWA. Testing push without Phase 2 complete means testing on Android/desktop only — missing the iOS use case entirely.
+- Push last because it integrates with both prior phases (service worker from Phase 2, PersistenceStore subscription storage from Phase 1) plus the existing Fastify status hook infrastructure. Having both foundations stable makes Phase 3 integration testing tractable.
+- Each phase delivers standalone user value: Phase 1 alone fixes the "blank dashboard after restart" problem; Phase 1+2 gives an installable app; Phase 1+2+3 delivers the full AFK notification loop.
 
 ### Research Flags
 
-Phases likely needing deeper research during planning:
-- **Phase 3 (status detection):** Claude Code CLI does not expose a structured status API. Status must be inferred from PTY output via ANSI-stripped pattern matching. The exact prompt strings, spinner sequences, and approval prompt patterns need empirical validation against the actual Claude CLI version in use. This is documented as MEDIUM confidence in ARCHITECTURE.md.
+Needs empirical validation during implementation:
+- **Phase 3 (iOS push behavior):** iOS 16.4+ Web Push requires the PWA to be added to the home screen first. The exact install → subscribe → receive push notification flow needs manual testing on a real iOS device. Exact timing of when the service worker becomes push-eligible after install is not reliably documented.
+- **Phase 3 (notification click navigation):** The `clients.openWindow('/?session=<id>')` flow in the service worker behaves differently depending on whether the app tab is closed, backgrounded, or foregrounded. Cross-browser behavior (Chrome, Safari, Firefox) needs empirical testing.
 
-Phases with standard patterns (skip research):
-- **Phase 1 (backend foundation):** Fastify + node-pty + WebSocket pattern is well-documented; ttyd, wetty, and GoTTY serve as reference implementations. No novel patterns.
-- **Phase 2 (xterm.js frontend):** xterm.js + React + Next.js integration is thoroughly documented in official xterm.js docs and the Next.js community. The `ssr: false` dynamic import pattern is confirmed via official Next.js discussions.
-- **Phase 4 (UX polish):** All features are additive enhancements to stable components; no novel integration patterns.
+Standard patterns (skip research-phase):
+- **Phase 1:** `better-sqlite3` synchronous write-through with schema creation on startup is a well-documented pattern. Full schema and file structure specified in ARCHITECTURE.md.
+- **Phase 2:** Next.js 16 App Router manifest (`app/manifest.ts`) and static service worker (`public/sw.js`) covered in official Next.js docs with exact code. No ambiguity.
+
+---
 
 ## Confidence Assessment
 
 | Area | Confidence | Notes |
 |------|------------|-------|
-| Stack | HIGH | All version numbers verified against official GitHub releases and npm; version compatibility constraints confirmed from source (Fastify v5/WS v11 hard coupling, etc.) |
-| Features | HIGH | Based on direct analysis of 8+ real-world implementations in the same domain; feature boundaries are well-established |
-| Architecture | HIGH | Core patterns (one WS per pane, session manager as Map singleton, JSON envelope) corroborated by ttyd, wetty, GoTTY source analysis and node-pty + @fastify/websocket official docs |
-| Pitfalls | HIGH | All critical pitfalls verified against specific GitHub issues (node-pty#382, claude-code#9026, fastify-websocket#45, xterm.js#1158, etc.) |
+| Stack | HIGH | All version numbers verified from official GitHub releases and npm. `better-sqlite3` Node 22 support confirmed by maintainer discussion. `web-push` referenced in official Next.js 16 PWA guide (2026-03-25). `@serwist/next` exclusion confirmed by Serwist GitHub issue tracker. `node:sqlite` experimental status confirmed from Node.js v22 docs. |
+| Features | HIGH | Feature set derived from official Next.js PWA guide, MDN Web Push API, Claude Code hooks documentation, and real-world AI workflow notification implementations. Feature dependency graph validated against architectural constraints. Anti-features reasoned from project scope (personal single-user tool). |
+| Architecture | HIGH | Patterns verified against existing v1.0 codebase (examined directly). Data flow for all three new capability areas traced end-to-end. Schema design matches better-sqlite3 synchronous API constraints. Push-in-Fastify-not-Next.js decision is well-reasoned from framework architecture differences. |
+| Pitfalls | HIGH (PWA/push) / MEDIUM (ring buffer ANSI) | PWA and push pitfalls sourced from official Chrome docs, MDN, Pushpad error documentation, and the npm/write-file-atomic maintainer. Ring buffer ANSI serialization pitfall is derived from node-pty behavior analysis — plausible but empirical validation during Phase 1 testing is recommended. |
 
 **Overall confidence:** HIGH
 
 ### Gaps to Address
 
-- **Claude CLI prompt patterns for status detection:** The exact strings, ANSI sequences, and timing of Claude Code's "waiting for input", "working", and "approval prompt" states must be validated empirically during Phase 3. Approach: build a test harness that logs raw PTY output during a real Claude Code session, then derive regex patterns from observation. The feature request to expose structured status (anthropics/claude-code#13024) should be monitored — if merged, it would eliminate this gap entirely.
-- **node-pty native compilation in target environment:** node-pty v1.1.0 ships prebuilts for common platforms/Node versions but falls back to compilation on others. Validate `pnpm rebuild node-pty` succeeds in the development environment before Phase 1 ends. If it fails, the fallback is `@lydell/node-pty` (drop-in API replacement with broader prebuilt coverage).
+- **Ring buffer storage format:** Research recommends base64 encoding for chunk safety across chunk boundaries. Whether the existing `outputBuffer: string[]` in v1.0 already stores strings (not raw Buffers) affects this decision. Inspect `apps/api/src/session-manager.ts` before writing the persistence flush path. If chunks are already decoded strings, plain UTF-8 storage may be sufficient with a full-buffer atomic flush.
+- **iOS push empirical behavior:** iOS 16.4+ Web Push requirement is documented but real-device testing will surface nuances — notification timing, permission prompt wording, background delivery reliability — that cannot be predicted from documentation alone. Plan for an empirical testing checkpoint in Phase 3.
+- **Lazy buffer flush trade-off:** Architecture recommends flushing the ring buffer only on session close (not on every `onData` event). If the server is `SIGKILL`-ed mid-session, the active session's buffer for that session is lost (metadata survives; only buffer is lost). This is acceptable for a personal tool — document this limitation clearly, e.g., "History for sessions active at shutdown may be incomplete."
+
+---
 
 ## Sources
 
 ### Primary (HIGH confidence)
-- https://github.com/microsoft/node-pty — v1.1.0 stable; TypeScript types; not thread-safe warning; PTY lifecycle patterns
-- https://github.com/xtermjs/xterm.js — `@xterm/xterm` canonical package (unscoped deprecated); FitAddon, AttachAddon; DOM initialization requirements
-- https://github.com/fastify/fastify-websocket — v11 for Fastify 5; `preClose` shutdown pattern; WebSocket connection lifecycle
-- https://nextjs.org/blog/next-16-2 — Next.js 16.2.1; Turbopack stable; `ssr: false` dynamic import for browser-only modules
-- https://github.com/anthropics/claude-code/issues/9026 — Claude CLI hangs without PTY; "not planned" upstream fix confirmed
-- https://github.com/fastify/fastify-websocket/issues/45 — Fastify WebSocket shutdown hang; documented known issue
-- https://tsl0922.github.io/ttyd/ — ttyd architecture reference (xterm.js + WebSocket relay pattern)
-- https://github.com/sorenisanerd/gotty — GoTTY architecture reference (WebSocket relay pattern)
+- https://nextjs.org/docs/app/guides/progressive-web-apps — Next.js 16 official PWA guide (verified 2026-03-25); `app/manifest.ts`, `public/sw.js`, `web-push`, VAPID setup
+- https://github.com/microsoft/node-pty — v1.1.0 stable; built-in TypeScript types; thread-safety constraint; PTY lifecycle patterns
+- https://github.com/xtermjs/xterm.js/releases — `@xterm/xterm` canonical (unscoped `xterm` deprecated v5.4.0+); v5.5.0 latest
+- https://github.com/fastify/fastify-websocket/releases — @fastify/websocket v11.2.0 for Fastify v5 (hard requirement)
+- https://github.com/WiseLibs/better-sqlite3 — Node 22 support confirmed; production-ready
+- https://github.com/WiseLibs/better-sqlite3/discussions/1245 — `node:sqlite` experimental/RC status in Node 22 vs better-sqlite3 production recommendation
+- https://nodejs.org/api/sqlite.html — Node.js built-in sqlite experimental status confirmed
+- https://www.npmjs.com/package/web-push — v3.6.7; stable; used in official Next.js PWA guide
+- https://developer.mozilla.org/en-US/docs/Web/API/Push_API/Best_Practices — soft prompt rationale; permission timing
+- https://web.dev/articles/push-notifications-permissions-ux — double-permission pattern (official Google guidance)
+- https://web.dev/articles/push-notifications-common-notification-patterns — tag deduplication, notificationclick, payload structure
+- https://pushpad.xyz/blog/web-push-errors-explained-with-http-status-codes — 410/404/429/5xx error handling patterns
+- https://pushpad.xyz/blog/web-push-error-410-the-push-subscription-has-expired-or-the-user-has-unsubscribed — delete-on-410 pattern
+- https://serwist.pages.dev/docs/next/getting-started — webpack requirement confirmed; Turbopack dev support status
+- https://github.com/npm/write-file-atomic — atomic write-then-rename pattern; concurrent write serialization
+- https://github.com/nodejs/help/issues/2346 — `fs.writeFile` race condition on high-frequency writes
+- https://developer.chrome.com/docs/lighthouse/pwa/installable-manifest — installability criteria; Content-Type; scope rules
+- https://github.com/anthropics/claude-code/issues/9026 — Claude CLI hangs without PTY; "not planned" fix (v1.0 context)
+- https://github.com/fastify/fastify-websocket/issues/45 — Fastify WebSocket shutdown hang; preClose hook fix (v1.0 context)
 
 ### Secondary (MEDIUM confidence)
-- https://nimbalyst.com/blog/best-session-managers-for-claude-code-and-codex/ — feature landscape analysis across existing tools
-- https://github.com/vultuk/claude-code-web — multi-session, reconnect, output buffering implementation reference
-- https://github.com/KyleAMathews/claude-code-ui — 4-state session status machine, kanban approach
-- https://www.ksred.com/managing-multiple-claude-code-sessions-building-a-real-time-dashboard/ — observation-first MVP rationale
-- https://clauderc.com/blog/2026-02-28-tmux-architecture-and-session-persistence/ — PTY session persistence architecture, ring buffer design
-- https://medium.com/@deysouvik700/efficient-and-scalable-usage-of-node-js-pty-with-socket-io-for-multiple-users-402851075c4a — session manager Map pattern
-- WebSearch consensus: Turborepo preferred over Nx for <15 package monorepos; zustand as standard React client state in 2025-2026
+- https://www.clauderc.com/blog/2026-02-28-push-notifications-for-ai-coding-workflows/ — real-world AI workflow notification trigger events; single practitioner source but directly relevant domain
+- https://dev.to/aureus_c_b3ba7f87cc34d74d49/persistence-patterns-for-ai-agents-that-survive-restarts-59ck — handoff protocol; file-based storage patterns; atomic write concerns
+- https://medium.com/@deysouvik700/efficient-and-scalable-usage-of-node-js-pty-with-socket-io-for-multiple-users-402851075c4a — session manager Map pattern; thread-safety warning
+- https://pqvst.com/2023/11/21/web-push-notifications/ — subscription persistence; VAPID for Chrome/Safari; expirationTime field
+- https://blog.logrocket.com/nextjs-16-pwa-offline-support/ — Serwist + Turbopack/webpack bundler split
+- Community consensus: Turborepo preferred over Nx for monorepos under 15 packages; zustand as standard for React client state in 2025-2026
+- https://nimbalyst.com/blog/best-session-managers-for-claude-code-and-codex/ — feature landscape across existing Claude CLI web UIs (v1.0 context)
 
-### Tertiary (LOW confidence)
-- https://github.com/anthropics/claude-code/issues/13024 — feature request for structured "waiting for input" signal from Claude CLI; not merged; monitor for updates
+### Tertiary (LOW confidence — validate during implementation)
+- rewindtty GitHub Issue #1 — ANSI byte serialization when recording PTY streams; informs base64 encoding recommendation; needs local validation against actual v1.0 outputBuffer format
+- https://github.com/anthropics/claude-code/issues/13024 — feature request for structured "waiting for input" signal from Claude CLI; not merged; monitor for updates (v1.0 context)
 
 ---
-*Research completed: 2026-03-22*
+*Research completed: 2026-03-26*
 *Ready for roadmap: yes*
