@@ -12,7 +12,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **SESS-01**: User can create a new session by specifying a working directory path
 - [x] **SESS-02**: User can kill/close an active session from the dashboard or terminal view
 - [x] **SESS-03**: User can set a name/label for a session (displayed in dashboard)
-- [ ] **SESS-04**: User can launch a session with custom claude CLI flags (e.g., `--dangerously-skip-permissions`)
+- [x] **SESS-04**: User can launch a session with custom claude CLI flags (e.g., `--dangerously-skip-permissions`)
 
 ### Terminal
 
@@ -24,7 +24,7 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Status Tracking
 
 - [x] **STAT-01**: User sees a session status indicator (idle / working / waiting for input / closed) on the dashboard and terminal view
-- [ ] **STAT-02**: User can approve or deny pending tool calls from within the browser without switching to a terminal
+- [x] **STAT-02**: User can approve or deny pending tool calls from within the browser without switching to a terminal
 
 ### Dashboard
 
@@ -73,13 +73,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SESS-01 | Phase 1 | Complete |
 | SESS-02 | Phase 1 | Complete |
 | SESS-03 | Phase 3 | Complete |
-| SESS-04 | Phase 4 | Pending |
+| SESS-04 | Phase 4 | Complete |
 | TERM-01 | Phase 2 | Complete |
 | TERM-02 | Phase 2 | Complete |
 | TERM-03 | Phase 2 | Complete |
 | TERM-04 | Phase 3 | Complete |
 | STAT-01 | Phase 3 | Complete |
-| STAT-02 | Phase 4 | Pending |
+| STAT-02 | Phase 4 | Complete |
 | DASH-01 | Phase 3 | Complete |
 | DASH-02 | Phase 3 | Complete |
 | DASH-03 | Phase 3 | Complete |
