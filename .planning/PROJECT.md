@@ -71,4 +71,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-03-26 — Phase 04 (ux-polish) complete: tool approval detection with pulsing StatusBadge, custom CLI flags support (--dangerously-skip-permissions checkbox + free-text flags) in CreateSessionModal. All 85 API + 12 web tests pass.*
+*Last updated: 2026-03-26 — Phase 06 (codebase-cleanup) complete: CORS origin configurable via ALLOWED_ORIGIN env var; tsup onSuccess moved from config to dev script so production builds complete cleanly. All 101 tests pass.*
