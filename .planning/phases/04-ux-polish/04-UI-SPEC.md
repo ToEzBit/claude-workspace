@@ -33,7 +33,7 @@ Declared values (must be multiples of 4):
 
 | Token | Value | Usage |
 |-------|-------|-------|
-| xs | 4px | Icon gaps, inline badge dot spacing (`gap-1.5` = 6px used in StatusBadge — tolerated exception) |
+| xs | 4px | Icon gaps, inline badge dot spacing |
 | sm | 8px | Compact element spacing, button padding |
 | md | 16px | Default element spacing, form field gaps, card padding |
 | lg | 24px | Section padding, modal form spacing |
@@ -42,7 +42,6 @@ Declared values (must be multiples of 4):
 | 3xl | 64px | Page-level spacing |
 
 Exceptions:
-- `gap-1.5` (6px) on StatusBadge dot — existing pattern carried from Phase 03, do not change
 - Touch target minimum 44px height on checkbox label in CreateSessionModal (accessibility)
 - Modal max-width `sm:max-w-md` — existing pattern, do not change
 
@@ -105,6 +104,14 @@ Source: `apps/web/src/components/StatusBadge.tsx`, `apps/web/src/app/globals.css
 **No card-level animation:** D-3.2 from CONTEXT.md — no additional card highlight or border flash. Pulse on badge is sufficient.
 
 Source: CONTEXT.md D-3.1, D-3.2, D-3.3
+
+---
+
+## Visual Hierarchy
+
+Primary visual anchor on the dashboard: the session card list. On state change, the primary focal element is the StatusBadge pulse — the amber `animate-pulse` on `waiting for input` sessions draws attention before the user navigates to the terminal pane.
+
+**Icon-only delete action:** The delete button in SessionCard renders a lucide-react trash icon with no visible label. The existing component must carry `aria-label="Delete session"` (or equivalent) on the button element to satisfy accessibility requirements. Verify this is present in `SessionCard.tsx` before closing Phase 4; add it if absent.
 
 ---
 
@@ -180,7 +187,7 @@ Phase 4 adds only the `Checkbox` component from the shadcn official registry. No
 
 | Component | Change Type | Description |
 |-----------|-------------|-------------|
-| `StatusBadge.tsx` | Modify | Add `animate-pulse` to Badge wrapper when `status === 'waiting for input'` |
+| `StatusBadge.tsx` | Modify | Add `animate-pulse` to Badge wrapper when `status === 'waiting for input'`. Implementation note: existing component uses `gap-1.5` Tailwind class (6px) for dot-to-label spacing — this is a pre-existing implementation class from Phase 03, not a design system spacing token; do not change it. |
 | `CreateSessionModal.tsx` | Modify | Add Checkbox + flags Input below Name field; wire to createSession flags param |
 | `@/components/ui/checkbox` | Add (new shadcn component) | Install via `npx shadcn add checkbox` in apps/web |
 
