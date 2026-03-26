@@ -1,10 +1,10 @@
 ---
 gsd_state_version: 1.0
 milestone: v1.0
-milestone_name: milestone
-status: unknown
-stopped_at: Completed 06-01-PLAN.md
-last_updated: "2026-03-26T15:05:26.290Z"
+milestone_name: MVP
+status: milestone_complete
+stopped_at: v1.0 milestone archived
+last_updated: "2026-03-26T00:00:00.000Z"
 progress:
   total_phases: 6
   completed_phases: 6
@@ -16,7 +16,10 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-03-22)
+See: .planning/PROJECT.md (updated 2026-03-26)
+
+**Core value:** Control any number of live Claude Code sessions from the browser, with full interactive PTY fidelity — no terminal required.
+**Current focus:** Planning next milestone (v1.1)
 
 **Core value:** Control any number of live Claude Code sessions from the browser, with full interactive PTY fidelity — no terminal required.
 **Current focus:** Phase 06 — codebase-cleanup
