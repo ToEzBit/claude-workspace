@@ -8,11 +8,11 @@ export async function listSessions(): Promise<SessionInfo[]> {
   return res.json()
 }
 
-export async function createSession(cwd: string, name?: string): Promise<SessionInfo> {
+export async function createSession(cwd: string, name?: string, flags?: string[]): Promise<SessionInfo> {
   const res = await fetch(`${API_URL}/sessions`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ cwd, ...(name ? { name } : {}) }),
+    body: JSON.stringify({ cwd, ...(name ? { name } : {}), ...(flags?.length ? { flags } : {}) }),
   })
   if (!res.ok) {
     throw new Error(`Failed to create session: ${res.status}`)
@@ -34,6 +34,13 @@ export async function killSession(id: string): Promise<void> {
   }
 }
 
+export async function deleteSession(id: string): Promise<void> {
+  const res = await fetch(`${API_URL}/sessions/${id}?purge=true`, { method: 'DELETE' })
+  if (!res.ok && res.status !== 404) {
+    throw new Error(`Failed to delete session: ${res.status}`)
+  }
+}
+
 export async function updateSessionName(id: string, name: string): Promise<SessionInfo> {
   const res = await fetch(`${API_URL}/sessions/${id}/name`, {
     method: 'PATCH',
@@ -41,6 +48,12 @@ export async function updateSessionName(id: string, name: string): Promise<Sessi
     body: JSON.stringify({ name }),
   })
   if (!res.ok) throw new Error(`Failed to update session name: ${res.status}`)
+  return res.json()
+}
+
+export async function reopenSession(id: string): Promise<SessionInfo> {
+  const res = await fetch(`${API_URL}/sessions/${id}/reopen`, { method: 'POST' })
+  if (!res.ok) throw new Error(`Failed to reopen session: ${res.status}`)
   return res.json()
 }
 

@@ -21,10 +21,10 @@ export interface SessionRecord {
 export class SessionManager {
   private sessions = new Map<string, SessionRecord>()
 
-  create(cwd: string, name?: string): SessionRecord {
+  create(cwd: string, name?: string, flags?: string[]): SessionRecord {
     const id = randomUUID()
     const defaultName = cwd.split('/').filter(Boolean).pop() ?? cwd
-    const ptyProcess = pty.spawn('claude', [], {
+    const ptyProcess = pty.spawn('claude', flags ?? [], {
       name: 'xterm-256color',
       cols: 80,
       rows: 24,
@@ -45,6 +45,7 @@ export class SessionManager {
     }
 
     let idleTimer: ReturnType<typeof setTimeout> | null = null
+    let recentChunks = ''
 
     // Ring buffer + status state machine
     ptyProcess.onData((data) => {
@@ -54,14 +55,25 @@ export class SessionManager {
         record.outputBuffer.shift()
       }
 
-      // Transition to working on any data (unless closed or already working)
-      if (record.status !== 'closed') {
-        this.setStatus(record, 'working')
+      if (record.status === 'closed') return
+
+      // Accumulate recent chunks for multi-chunk pattern matching (last 500 chars)
+      recentChunks = (recentChunks + data).slice(-500)
+
+      // Detect tool call approval prompt: ╭ + ❯ Yes in recent output
+      if (recentChunks.includes('╭') && recentChunks.includes('❯ Yes')) {
+        this.setStatus(record, 'waiting for input')
         if (idleTimer) clearTimeout(idleTimer)
-        idleTimer = setTimeout(() => {
-          if (record.status === 'working') this.setStatus(record, 'idle')
-        }, IDLE_DEBOUNCE_MS)
+        recentChunks = '' // Clear to avoid re-triggering on the same prompt
+        return
       }
+
+      // Transition to working on any data
+      this.setStatus(record, 'working')
+      if (idleTimer) clearTimeout(idleTimer)
+      idleTimer = setTimeout(() => {
+        if (record.status === 'working') this.setStatus(record, 'idle')
+      }, IDLE_DEBOUNCE_MS)
     })
 
     ptyProcess.onExit(() => {
@@ -87,6 +99,71 @@ export class SessionManager {
     record.status = status
     record.lastActiveAt = new Date().toISOString()
     record.statusListeners.forEach((fn) => fn(status))
+  }
+
+  reopen(id: string): SessionRecord | null {
+    const record = this.sessions.get(id)
+    if (!record || record.status !== 'closed') return null
+
+    const ptyProcess = pty.spawn('claude', [], {
+      name: 'xterm-256color',
+      cols: 80,
+      rows: 24,
+      cwd: record.cwd,
+      env: process.env as Record<string, string>,
+    })
+
+    record.pty = ptyProcess
+    record.status = 'idle'
+    record.outputBuffer = []
+    record.lastActiveAt = new Date().toISOString()
+    record.statusListeners = new Set()
+
+    let idleTimer: ReturnType<typeof setTimeout> | null = null
+    let recentChunks = ''
+
+    ptyProcess.onData((data) => {
+      record.lastActiveAt = new Date().toISOString()
+      record.outputBuffer.push(data)
+      if (record.outputBuffer.length > OUTPUT_BUFFER_MAX) {
+        record.outputBuffer.shift()
+      }
+
+      if (record.status === 'closed') return
+
+      // Accumulate recent chunks for multi-chunk pattern matching (last 500 chars)
+      recentChunks = (recentChunks + data).slice(-500)
+
+      // Detect tool call approval prompt: ╭ + ❯ Yes in recent output
+      if (recentChunks.includes('╭') && recentChunks.includes('❯ Yes')) {
+        this.setStatus(record, 'waiting for input')
+        if (idleTimer) clearTimeout(idleTimer)
+        recentChunks = '' // Clear to avoid re-triggering on the same prompt
+        return
+      }
+
+      // Transition to working on any data
+      this.setStatus(record, 'working')
+      if (idleTimer) clearTimeout(idleTimer)
+      idleTimer = setTimeout(() => {
+        if (record.status === 'working') this.setStatus(record, 'idle')
+      }, IDLE_DEBOUNCE_MS)
+    })
+
+    ptyProcess.onExit(() => {
+      if (idleTimer) clearTimeout(idleTimer)
+      this.setStatus(record, 'closed')
+    })
+
+    return record
+  }
+
+  remove(id: string): boolean {
+    const record = this.sessions.get(id)
+    if (!record) return false
+    try { record.pty.kill('SIGTERM') } catch { /* already dead */ }
+    this.sessions.delete(id)
+    return true
   }
 
   kill(id: string): boolean {

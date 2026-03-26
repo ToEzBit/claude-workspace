@@ -4,6 +4,7 @@ import type { FastifyPluginAsync } from 'fastify'
 interface PostSessionBody {
   cwd: string
   name?: string
+  flags?: string[]
 }
 
 interface PatchNameBody {
@@ -26,6 +27,7 @@ export const sessionRoutes: FastifyPluginAsync = async (app) => {
           properties: {
             cwd: { type: 'string', minLength: 1 },
             name: { type: 'string' },
+            flags: { type: 'array', items: { type: 'string' } },
           },
         },
       },
@@ -35,7 +37,7 @@ export const sessionRoutes: FastifyPluginAsync = async (app) => {
         reply.code(400).send({ error: 'Directory not found', code: 'INVALID_CWD' })
         return
       }
-      const record = app.sessions.create(req.body.cwd, req.body.name)
+      const record = app.sessions.create(req.body.cwd, req.body.name, req.body.flags)
       reply.code(201).send(app.sessions.toInfo(record))
     }
   )
@@ -82,16 +84,32 @@ export const sessionRoutes: FastifyPluginAsync = async (app) => {
     }
   )
 
-  // DELETE /sessions/:id — soft-kill session (per D-11 for errors, D-12 for soft-delete)
-  app.delete<{ Params: SessionParams }>(
+  // DELETE /sessions/:id — soft-kill (default) or hard-remove (?purge=true)
+  app.delete<{ Params: SessionParams; Querystring: { purge?: string } }>(
     '/sessions/:id',
     async (req, reply) => {
-      const killed = app.sessions.kill(req.params.id)
-      if (!killed) {
+      const purge = req.query.purge === 'true'
+      const ok = purge
+        ? app.sessions.remove(req.params.id)
+        : app.sessions.kill(req.params.id)
+      if (!ok) {
         reply.code(404).send({ error: 'Session not found', code: 'SESSION_NOT_FOUND' })
         return
       }
       reply.code(204).send()
+    }
+  )
+
+  // POST /sessions/:id/reopen — restart a closed session with a fresh PTY
+  app.post<{ Params: SessionParams }>(
+    '/sessions/:id/reopen',
+    async (req, reply) => {
+      const record = app.sessions.reopen(req.params.id)
+      if (!record) {
+        reply.code(404).send({ error: 'Session not found or not closed', code: 'SESSION_NOT_FOUND' })
+        return
+      }
+      reply.send(app.sessions.toInfo(record))
     }
   )
 
