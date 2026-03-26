@@ -11,6 +11,7 @@ export interface SessionRecord {
   pty: IPty
   cwd: string
   name: string                                          // per D-15/D-16
+  flags: string[]                                       // CLI flags used at creation time; preserved for reopen()
   status: SessionStatus                                 // per D-07
   createdAt: string
   lastActiveAt: string                                  // per D-17
@@ -37,6 +38,7 @@ export class SessionManager {
       pty: ptyProcess,
       cwd,
       name: name ?? defaultName,
+      flags: flags ?? [],
       status: 'idle',
       createdAt: new Date().toISOString(),
       lastActiveAt: new Date().toISOString(),
@@ -105,7 +107,7 @@ export class SessionManager {
     const record = this.sessions.get(id)
     if (!record || record.status !== 'closed') return null
 
-    const ptyProcess = pty.spawn('claude', [], {
+    const ptyProcess = pty.spawn('claude', record.flags, {
       name: 'xterm-256color',
       cols: 80,
       rows: 24,

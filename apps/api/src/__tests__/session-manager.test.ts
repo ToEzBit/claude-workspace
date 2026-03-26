@@ -130,6 +130,32 @@ describe('SessionManager', () => {
     })
   })
 
+  describe('flags persistence', () => {
+    it('stores flags on SessionRecord when provided', () => {
+      const record = manager.create('/tmp', undefined, ['--dangerously-skip-permissions'])
+      expect(record.flags).toEqual(['--dangerously-skip-permissions'])
+    })
+
+    it('defaults flags to empty array when not provided', () => {
+      const record = manager.create('/tmp')
+      expect(record.flags).toEqual([])
+    })
+
+    it('reopen() preserves original flags', () => {
+      const flags = ['--dangerously-skip-permissions', '--verbose']
+      const record = manager.create('/tmp', undefined, flags)
+      manager.kill(record.id)
+      // Clear mock call history to isolate reopen's spawn call
+      nodePtyMock.spawn.mockClear()
+      manager.reopen(record.id)
+      expect(nodePtyMock.spawn).toHaveBeenCalledWith(
+        'claude',
+        flags,
+        expect.objectContaining({ cwd: '/tmp' })
+      )
+    })
+  })
+
   describe('toInfo()', () => {
     it('returns SessionInfo without the pty property', () => {
       const record = manager.create('/tmp')
