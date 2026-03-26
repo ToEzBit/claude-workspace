@@ -11,6 +11,8 @@ import {
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Label } from '@/components/ui/label'
 import { Plus } from 'lucide-react'
 import { createSession } from '@/lib/api'
 import useSessionStore from '@/lib/store'
@@ -19,6 +21,8 @@ export default function CreateSessionModal() {
   const [open, setOpen] = useState(false)
   const [cwd, setCwd] = useState('')
   const [name, setName] = useState('')
+  const [skipPermissions, setSkipPermissions] = useState(false)
+  const [additionalFlags, setAdditionalFlags] = useState('')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const router = useRouter()
@@ -29,12 +33,17 @@ export default function CreateSessionModal() {
     if (!cwd.trim()) return
     setError('')
     setSubmitting(true)
+
+    const flags: string[] = []
+    if (skipPermissions) flags.push('--dangerously-skip-permissions')
+    if (additionalFlags.trim()) {
+      flags.push(...additionalFlags.trim().split(/\s+/))
+    }
+
     try {
-      const session = await createSession(cwd.trim(), name.trim() || undefined)
+      const session = await createSession(cwd.trim(), name.trim() || undefined, flags.length > 0 ? flags : undefined)
       addSession(session)
       setOpen(false)
-      setCwd('')
-      setName('')
       router.push(`/session/${session.id}`)
     } catch {
       setError('Could not create session. Check that the path exists and try again.')
@@ -44,7 +53,16 @@ export default function CreateSessionModal() {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(isOpen) => {
+      setOpen(isOpen)
+      if (isOpen) {
+        setCwd('')
+        setName('')
+        setSkipPermissions(false)
+        setAdditionalFlags('')
+        setError('')
+      }
+    }}>
       <DialogTrigger asChild>
         <Button className="gap-1.5">
           <Plus size={16} />
@@ -70,6 +88,23 @@ export default function CreateSessionModal() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Name (optional — defaults to folder name)"
+            />
+          </div>
+          <div className="flex items-center space-x-2 min-h-[44px]">
+            <Checkbox
+              id="skip-permissions"
+              checked={skipPermissions}
+              onCheckedChange={(checked) => setSkipPermissions(checked === true)}
+            />
+            <Label htmlFor="skip-permissions" className="text-sm text-foreground cursor-pointer">
+              Skip permissions (--dangerously-skip-permissions)
+            </Label>
+          </div>
+          <div>
+            <Input
+              value={additionalFlags}
+              onChange={(e) => setAdditionalFlags(e.target.value)}
+              placeholder="Additional flags (e.g. --verbose --model claude-opus-4-5)"
             />
           </div>
           {error && (
