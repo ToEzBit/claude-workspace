@@ -2,6 +2,8 @@ import * as pty from 'node-pty'
 import type { IPty } from 'node-pty'
 import { randomUUID } from 'crypto'
 import type { SessionInfo, SessionStatus } from '@workspace/types'
+import { SessionStore } from './session-store.js'
+import type { SessionUpsertData } from './session-store.js'
 
 const OUTPUT_BUFFER_MAX = 2000
 const IDLE_DEBOUNCE_MS = 1500
@@ -12,6 +14,7 @@ export interface SessionRecord {
   cwd: string
   name: string                                          // per D-15/D-16
   flags: string[]                                       // CLI flags used at creation time; preserved for reopen()
+  conversationId?: string                               // Phase 7: Claude CLI session ID
   status: SessionStatus                                 // per D-07
   createdAt: string
   lastActiveAt: string                                  // per D-17
@@ -22,10 +25,29 @@ export interface SessionRecord {
 export class SessionManager {
   private sessions = new Map<string, SessionRecord>()
 
+  constructor(private store?: SessionStore) {}
+
+  private upsertRecord(record: SessionRecord): void {
+    if (!this.store) return
+    const data: SessionUpsertData = {
+      id: record.id,
+      name: record.name,
+      cwd: record.cwd,
+      flags: JSON.stringify(record.flags),
+      status: record.status,
+      conversationId: record.conversationId ?? null,
+      createdAt: record.createdAt,
+      lastActiveAt: record.lastActiveAt,
+    }
+    this.store.upsert(data)
+  }
+
   create(cwd: string, name?: string, flags?: string[]): SessionRecord {
     const id = randomUUID()
+    const conversationId = randomUUID()
     const defaultName = cwd.split('/').filter(Boolean).pop() ?? cwd
-    const ptyProcess = pty.spawn('claude', flags ?? [], {
+    const spawnArgs = ['--session-id', conversationId, ...(flags ?? [])]
+    const ptyProcess = pty.spawn('claude', spawnArgs, {
       name: 'xterm-256color',
       cols: 80,
       rows: 24,
@@ -39,6 +61,7 @@ export class SessionManager {
       cwd,
       name: name ?? defaultName,
       flags: flags ?? [],
+      conversationId,
       status: 'idle',
       createdAt: new Date().toISOString(),
       lastActiveAt: new Date().toISOString(),
@@ -81,9 +104,13 @@ export class SessionManager {
     ptyProcess.onExit(() => {
       if (idleTimer) clearTimeout(idleTimer)
       this.setStatus(record, 'closed')
+      this.upsertRecord(record)
+      this.store?.flushChunks(record.id, [...record.outputBuffer])
     })
 
     this.sessions.set(id, record)
+    this.upsertRecord(record)
+    this.store?.prune()
     return record
   }
 
@@ -101,13 +128,16 @@ export class SessionManager {
     record.status = status
     record.lastActiveAt = new Date().toISOString()
     record.statusListeners.forEach((fn) => fn(status))
+    this.upsertRecord(record)
   }
 
   reopen(id: string): SessionRecord | null {
     const record = this.sessions.get(id)
     if (!record || record.status !== 'closed') return null
 
-    const ptyProcess = pty.spawn('claude', record.flags, {
+    const newConversationId = randomUUID()
+    const spawnArgs = ['--resume', record.conversationId ?? '', '--session-id', newConversationId, ...record.flags]
+    const ptyProcess = pty.spawn('claude', spawnArgs, {
       name: 'xterm-256color',
       cols: 80,
       rows: 24,
@@ -116,6 +146,7 @@ export class SessionManager {
     })
 
     record.pty = ptyProcess
+    record.conversationId = newConversationId
     record.status = 'idle'
     record.outputBuffer = []
     record.lastActiveAt = new Date().toISOString()
@@ -155,8 +186,11 @@ export class SessionManager {
     ptyProcess.onExit(() => {
       if (idleTimer) clearTimeout(idleTimer)
       this.setStatus(record, 'closed')
+      this.upsertRecord(record)
+      this.store?.flushChunks(record.id, [...record.outputBuffer])
     })
 
+    this.upsertRecord(record)
     return record
   }
 
@@ -177,11 +211,21 @@ export class SessionManager {
       try { record.pty.kill('SIGKILL') } catch { /* already dead */ }
     }
     this.setStatus(record, 'closed')
+    this.store?.flushChunks(record.id, [...record.outputBuffer])
     // Soft-delete: keep in Map for history replay (D-12)
     return true
   }
 
+  flushAll(): void {
+    for (const record of this.sessions.values()) {
+      if (record.status !== 'closed') {
+        this.store?.flushChunks(record.id, [...record.outputBuffer])
+      }
+    }
+  }
+
   killAll(): void {
+    this.flushAll() // Flush before hard-delete so history is not lost (Pitfall 5)
     // Snapshot keys before iterating — avoid mutating Map during for..of
     const ids = Array.from(this.sessions.keys())
     for (const id of ids) {
@@ -201,6 +245,7 @@ export class SessionManager {
     const record = this.sessions.get(id)
     if (!record) return false
     record.name = name
+    this.upsertRecord(record)
     return true
   }
 
@@ -212,6 +257,7 @@ export class SessionManager {
       status: record.status,
       createdAt: record.createdAt,
       lastActiveAt: record.lastActiveAt,
+      conversationId: record.conversationId,
     }
   }
 }

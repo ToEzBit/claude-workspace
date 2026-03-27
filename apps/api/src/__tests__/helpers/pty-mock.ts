@@ -34,7 +34,13 @@ type MockPtyInstance = {
   once: Mock<() => void>
   prependListener: Mock<() => void>
   prependOnceListener: Mock<() => void>
+  simulateExit: (exitCode?: number) => void
 }
+
+// spawnArgs captures the most recent args passed to pty.spawn() — reset in resetMockPty()
+// Access via getSpawnArgs() to get the current value (avoids ESM live-binding issues in Vitest)
+let _spawnArgs: string[] = []
+export function getSpawnArgs(): string[] { return _spawnArgs }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const mockPtyInstance: MockPtyInstance = {
@@ -43,6 +49,11 @@ export const mockPtyInstance: MockPtyInstance = {
   cols: 80,
   rows: 24,
   handleFlowControl: false,
+  simulateExit: (exitCode = 0) => {
+    for (const cb of onExitCallbacks) {
+      cb({ exitCode })
+    }
+  },
   write: vi.fn<(data: string) => void>(),
   resize: vi.fn<(cols: number, rows: number) => void>(),
   kill: vi.fn<(signal?: string) => void>((signal?: string) => {
@@ -102,6 +113,7 @@ export function simulateExit(exitCode: number): void {
 export function resetMockPty(): void {
   onDataCallbacks = []
   onExitCallbacks = []
+  _spawnArgs = []
   vi.clearAllMocks()
   // Re-set kill to trigger all callbacks after clear
   mockPtyInstance.kill.mockImplementation((signal?: string) => {
@@ -125,9 +137,17 @@ export function resetMockPty(): void {
     })
     return { dispose }
   })
+  // Re-set spawn to capture args
+  nodePtyMock.spawn.mockImplementation((_cmd: string, args: string[]) => {
+    _spawnArgs = args
+    return mockPtyInstance
+  })
 }
 
 // The mock factory for vi.mock('node-pty')
-export const nodePtyMock: { spawn: Mock<() => MockPtyInstance> } = {
-  spawn: vi.fn(() => mockPtyInstance),
+export const nodePtyMock: { spawn: Mock<(cmd: string, args: string[], opts: unknown) => MockPtyInstance> } = {
+  spawn: vi.fn((_cmd: string, args: string[]) => {
+    _spawnArgs = args
+    return mockPtyInstance
+  }),
 }

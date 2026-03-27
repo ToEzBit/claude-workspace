@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { nodePtyMock, mockPtyInstance, resetMockPty, simulateOutput } from './helpers/pty-mock.js'
+import { nodePtyMock, mockPtyInstance, resetMockPty, simulateOutput, getSpawnArgs } from './helpers/pty-mock.js'
 
 // Mock node-pty before importing SessionManager
 vi.mock('node-pty', () => nodePtyMock)
@@ -141,16 +141,17 @@ describe('SessionManager', () => {
       expect(record.flags).toEqual([])
     })
 
-    it('reopen() preserves original flags', () => {
+    it('reopen() preserves original flags (included after --resume and --session-id)', () => {
       const flags = ['--dangerously-skip-permissions', '--verbose']
       const record = manager.create('/tmp', undefined, flags)
       manager.kill(record.id)
       // Clear mock call history to isolate reopen's spawn call
       nodePtyMock.spawn.mockClear()
       manager.reopen(record.id)
+      // reopen() now prepends --resume <conversationId> --session-id <newId> before user flags
       expect(nodePtyMock.spawn).toHaveBeenCalledWith(
         'claude',
-        flags,
+        expect.arrayContaining(['--resume', '--dangerously-skip-permissions', '--verbose']),
         expect.objectContaining({ cwd: '/tmp' })
       )
     })
@@ -176,5 +177,100 @@ describe('SessionManager', () => {
       const info = manager.toInfo(record)
       expect(info).not.toHaveProperty('outputBuffer')
     })
+  })
+})
+
+describe('SessionManager with SessionStore', () => {
+  let manager: InstanceType<typeof SessionManager>
+  let mockStore: {
+    upsert: ReturnType<typeof vi.fn>
+    flushChunks: ReturnType<typeof vi.fn>
+    prune: ReturnType<typeof vi.fn>
+    loadAll: ReturnType<typeof vi.fn>
+    loadChunks: ReturnType<typeof vi.fn>
+  }
+
+  beforeEach(() => {
+    resetMockPty()
+    mockStore = {
+      upsert: vi.fn(),
+      flushChunks: vi.fn(),
+      prune: vi.fn(),
+      loadAll: vi.fn().mockReturnValue([]),
+      loadChunks: vi.fn().mockReturnValue([]),
+    }
+    manager = new SessionManager(mockStore as any)
+  })
+
+  it('create() passes --session-id <uuid> as first two spawn args', () => {
+    manager.create('/tmp')
+    const args = getSpawnArgs()
+    expect(args[0]).toBe('--session-id')
+    expect(args[1]).toMatch(/^[0-9a-f-]{36}$/)
+  })
+
+  it('create() stores conversationId on the returned record', () => {
+    const record = manager.create('/tmp')
+    expect(record.conversationId).toMatch(/^[0-9a-f-]{36}$/)
+  })
+
+  it('create() calls store.upsert() after creating session', () => {
+    manager.create('/tmp')
+    expect(mockStore.upsert).toHaveBeenCalledOnce()
+    expect(mockStore.upsert.mock.calls[0][0]).toMatchObject({ status: 'idle' })
+  })
+
+  it('create() calls store.prune() after upsert', () => {
+    manager.create('/tmp')
+    expect(mockStore.prune).toHaveBeenCalledOnce()
+  })
+
+  it('onExit calls flushChunks with outputBuffer contents', async () => {
+    const record = manager.create('/tmp')
+    simulateOutput('some output')
+    await new Promise(r => setTimeout(r, 10))
+    mockPtyInstance.simulateExit()
+    await new Promise(r => setTimeout(r, 10))
+    expect(mockStore.flushChunks).toHaveBeenCalledWith(record.id, expect.arrayContaining(['some output']))
+  })
+
+  it('kill() calls flushChunks', () => {
+    const record = manager.create('/tmp')
+    simulateOutput('data')
+    manager.kill(record.id)
+    expect(mockStore.flushChunks).toHaveBeenCalledWith(record.id, expect.any(Array))
+  })
+
+  it('updateName() calls store.upsert with new name', () => {
+    const record = manager.create('/tmp')
+    mockStore.upsert.mockClear()
+    manager.updateName(record.id, 'new name')
+    expect(mockStore.upsert.mock.calls[0][0]).toMatchObject({ name: 'new name' })
+  })
+
+  it('reopen() passes --resume <conversationId> as first two args to pty.spawn', () => {
+    const record = manager.create('/tmp')
+    const originalConvId = record.conversationId!
+    manager.kill(record.id)
+    resetMockPty()
+    manager.reopen(record.id)
+    const args = getSpawnArgs()
+    expect(args[0]).toBe('--resume')
+    expect(args[1]).toBe(originalConvId)
+  })
+
+  it('flushAll() calls flushChunks for active (non-closed) sessions', () => {
+    manager.create('/tmp/a')
+    manager.create('/tmp/b')
+    mockStore.flushChunks.mockClear()
+    manager.flushAll()
+    expect(mockStore.flushChunks).toHaveBeenCalledTimes(2)
+  })
+
+  it('killAll() calls flushAll before deleting sessions', () => {
+    manager.create('/tmp/a')
+    mockStore.flushChunks.mockClear()
+    manager.killAll()
+    expect(mockStore.flushChunks).toHaveBeenCalled()
   })
 })
