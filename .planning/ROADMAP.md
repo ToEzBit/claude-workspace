@@ -54,7 +54,11 @@ Plans:
   2. Safari on iOS shows "Add to Home Screen" and the installed app opens in standalone mode (no browser chrome)
   3. Lighthouse PWA audit reports the app as installable with a passing score
   4. Service worker is registered, active, and visible in Chrome DevTools > Application > Service Workers
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+- [ ] 08-01-PLAN.md — Create PWA manifest, service worker, icons, SW registration, and next.config.ts headers
+- [ ] 08-02-PLAN.md — Create Install button (Chrome/Edge), iOS install banner, and wire into dashboard
 
 ### Phase 9: Push and In-App Notifications
 **Goal**: User is notified on their device when Claude needs attention while they are away from the dashboard; all notification events are also logged in-app
@@ -81,5 +85,5 @@ Plans:
 | 5. UX Fixes | v1.0 | 1/1 | Complete | 2026-03-26 |
 | 6. Codebase Cleanup | v1.0 | 1/1 | Complete | 2026-03-26 |
 | 7. Session Persistence | v1.1 | 3/3 | Complete   | 2026-03-27 |
-| 8. PWA Installability | v1.1 | 0/? | Not started | - |
+| 8. PWA Installability | v1.1 | 0/2 | Planning | - |
 | 9. Push and In-App Notifications | v1.1 | 0/? | Not started | - |
