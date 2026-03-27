@@ -58,7 +58,7 @@ Plans:
 
 Plans:
 - [x] 08-01-PLAN.md — Create PWA manifest, service worker, icons, SW registration, and next.config.ts headers
-- [ ] 08-02-PLAN.md — Create Install button (Chrome/Edge), iOS install banner, and wire into dashboard
+- [x] 08-02-PLAN.md — Create Install button (Chrome/Edge), iOS install banner, and wire into dashboard
 
 ### Phase 9: Push and In-App Notifications
 **Goal**: User is notified on their device when Claude needs attention while they are away from the dashboard; all notification events are also logged in-app

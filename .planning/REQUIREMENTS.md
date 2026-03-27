@@ -41,9 +41,9 @@ Requirements for v1.1 release. Each maps to roadmap phases.
 
 ### PWA
 
-- [ ] **PWA-01**: App มี PWA manifest (name, icons 192+512, display: standalone) — ผ่าน browser installability check
-- [ ] **PWA-02**: Service worker ลงทะเบียนและ active อยู่ — จัดการ push events ได้
-- [ ] **PWA-03**: User สามารถติดตั้ง app ไว้ที่ Home Screen ผ่าน Chrome/Safari/iOS ได้
+- [x] **PWA-01**: App มี PWA manifest (name, icons 192+512, display: standalone) — ผ่าน browser installability check
+- [x] **PWA-02**: Service worker ลงทะเบียนและ active อยู่ — จัดการ push events ได้
+- [x] **PWA-03**: User สามารถติดตั้ง app ไว้ที่ Home Screen ผ่าน Chrome/Safari/iOS ได้
 
 ### Push Notifications
 
@@ -94,9 +94,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PERSIST-01 | Phase 7 | Complete |
 | PERSIST-02 | Phase 7 | Complete |
 | PERSIST-03 | Phase 7 | Complete |
-| PWA-01 | Phase 8 | Pending |
-| PWA-02 | Phase 8 | Pending |
-| PWA-03 | Phase 8 | Pending |
+| PWA-01 | Phase 8 | Complete |
+| PWA-02 | Phase 8 | Complete |
+| PWA-03 | Phase 8 | Complete |
 | PUSH-01 | Phase 9 | Pending |
 | PUSH-02 | Phase 9 | Pending |
 | PUSH-03 | Phase 9 | Pending |
