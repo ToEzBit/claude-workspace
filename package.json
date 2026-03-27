@@ -13,6 +13,6 @@
   },
   "packageManager": "pnpm@10.32.1",
   "pnpm": {
-    "onlyBuiltDependencies": ["esbuild", "node-pty", "sharp"]
+    "onlyBuiltDependencies": ["esbuild", "node-pty", "sharp", "better-sqlite3"]
   }
 }
