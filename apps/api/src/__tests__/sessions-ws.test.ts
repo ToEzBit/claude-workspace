@@ -7,6 +7,12 @@ import WebSocket from 'ws'
 // Mock node-pty before importing app
 vi.mock('node-pty', () => nodePtyMock)
 
+// Mock db.js to use a fresh in-memory SQLite database per buildApp() call
+vi.mock('../db.js', async (importOriginal) => {
+  const orig = await importOriginal<typeof import('../db.js')>()
+  return { ...orig, getDb: () => orig.openDb(':memory:') }
+})
+
 const { buildApp } = await import('../app.js')
 
 // Helper: open a WebSocket and wait for it to connect

@@ -5,6 +5,13 @@ import type { FastifyInstance } from 'fastify'
 // Mock node-pty before importing app
 vi.mock('node-pty', () => nodePtyMock)
 
+// Mock db.js to use a fresh in-memory SQLite database per buildApp() call
+// This prevents sessions written to DB in one test from appearing in another test's startup load
+vi.mock('../db.js', async (importOriginal) => {
+  const orig = await importOriginal<typeof import('../db.js')>()
+  return { ...orig, getDb: () => orig.openDb(':memory:') }
+})
+
 const { buildApp } = await import('../app.js')
 
 describe('REST routes — /sessions', () => {

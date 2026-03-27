@@ -241,6 +241,18 @@ export class SessionManager {
     }
   }
 
+  loadRecord(record: SessionRecord): void {
+    this.sessions.set(record.id, record)
+  }
+
+  ensureOutputBuffer(id: string): void {
+    const record = this.sessions.get(id)
+    if (!record) return
+    if (record.status === 'closed' && record.outputBuffer.length === 0 && this.store) {
+      record.outputBuffer = this.store.loadChunks(id)
+    }
+  }
+
   updateName(id: string, name: string): boolean {
     const record = this.sessions.get(id)
     if (!record) return false

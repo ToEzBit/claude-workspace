@@ -273,4 +273,99 @@ describe('SessionManager with SessionStore', () => {
     manager.killAll()
     expect(mockStore.flushChunks).toHaveBeenCalled()
   })
+
+  describe('loadRecord()', () => {
+    it('adds a closed session to the Map so get(id) returns it', () => {
+      const record = {
+        id: 'loaded-id-1',
+        name: 'loaded session',
+        cwd: '/tmp',
+        flags: [],
+        conversationId: 'conv-abc',
+        status: 'closed' as const,
+        createdAt: new Date().toISOString(),
+        lastActiveAt: new Date().toISOString(),
+        pty: null as any,
+        outputBuffer: [],
+        statusListeners: new Set<(s: any) => void>(),
+      }
+      manager.loadRecord(record)
+      expect(manager.get('loaded-id-1')).toBeDefined()
+      expect(manager.get('loaded-id-1')?.status).toBe('closed')
+    })
+
+    it('loaded session appears in list()', () => {
+      const record = {
+        id: 'loaded-id-2',
+        name: 'loaded session 2',
+        cwd: '/var/tmp',
+        flags: ['--dangerously-skip-permissions'],
+        conversationId: undefined,
+        status: 'closed' as const,
+        createdAt: new Date().toISOString(),
+        lastActiveAt: new Date().toISOString(),
+        pty: null as any,
+        outputBuffer: [],
+        statusListeners: new Set<(s: any) => void>(),
+      }
+      manager.loadRecord(record)
+      const all = manager.list()
+      expect(all.find(r => r.id === 'loaded-id-2')).toBeDefined()
+    })
+
+    it('does not call store.upsert() (load-only, no DB write)', () => {
+      const record = {
+        id: 'loaded-id-3',
+        name: 'loaded session 3',
+        cwd: '/tmp',
+        flags: [],
+        conversationId: undefined,
+        status: 'closed' as const,
+        createdAt: new Date().toISOString(),
+        lastActiveAt: new Date().toISOString(),
+        pty: null as any,
+        outputBuffer: [],
+        statusListeners: new Set<(s: any) => void>(),
+      }
+      mockStore.upsert.mockClear()
+      manager.loadRecord(record)
+      expect(mockStore.upsert).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('ensureOutputBuffer()', () => {
+    it('calls store.loadChunks when record is closed and outputBuffer is empty', () => {
+      mockStore.loadChunks.mockReturnValue(['chunk1', 'chunk2'])
+      const record = {
+        id: 'closed-sess-1',
+        name: 'closed',
+        cwd: '/tmp',
+        flags: [],
+        conversationId: undefined,
+        status: 'closed' as const,
+        createdAt: new Date().toISOString(),
+        lastActiveAt: new Date().toISOString(),
+        pty: null as any,
+        outputBuffer: [],
+        statusListeners: new Set<(s: any) => void>(),
+      }
+      manager.loadRecord(record)
+      manager.ensureOutputBuffer('closed-sess-1')
+      expect(mockStore.loadChunks).toHaveBeenCalledWith('closed-sess-1')
+      expect(manager.get('closed-sess-1')?.outputBuffer).toEqual(['chunk1', 'chunk2'])
+    })
+
+    it('does NOT call store.loadChunks when outputBuffer is already populated', () => {
+      const liveRecord = manager.create('/tmp')
+      liveRecord.outputBuffer = ['existing-chunk']
+      mockStore.loadChunks.mockClear()
+      manager.ensureOutputBuffer(liveRecord.id)
+      expect(mockStore.loadChunks).not.toHaveBeenCalled()
+    })
+
+    it('does nothing when id is not in the Map', () => {
+      // Should not throw
+      expect(() => manager.ensureOutputBuffer('nonexistent-id')).not.toThrow()
+    })
+  })
 })
