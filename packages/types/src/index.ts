@@ -8,6 +8,7 @@ export interface SessionInfo {
   status: SessionStatus  // per D-07; replaces 'running' | 'closed'
   createdAt: string      // ISO8601
   lastActiveAt: string   // per D-17; ISO8601
+  conversationId?: string // Phase 7: Claude CLI session ID for --resume on reopen
 }
 
 // Server -> Client WebSocket messages
