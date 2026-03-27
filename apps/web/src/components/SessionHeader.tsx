@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { ChevronLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import StatusBadge from '@/components/StatusBadge'
+import InstallButton from '@/components/InstallButton'
 import type { SessionStatus } from '@workspace/types'
 
 interface SessionHeaderProps {
@@ -48,6 +49,9 @@ export default function SessionHeader({
       <span className="text-sm text-[oklch(0.708_0_0)] truncate flex-1 min-w-0">
         {cwd}
       </span>
+
+      {/* Install PWA button — renders null when not installable */}
+      <InstallButton />
 
       {/* Status badge — 4-state (per D-10) */}
       <StatusBadge status={status} className="shrink-0" />

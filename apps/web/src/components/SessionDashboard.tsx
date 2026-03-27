@@ -7,6 +7,7 @@ import SessionCard from '@/components/SessionCard'
 import FilterBar from '@/components/FilterBar'
 import CreateSessionModal from '@/components/CreateSessionModal'
 import HistoryTerminalLoader from '@/components/HistoryTerminalLoader'
+import IOSInstallBanner from '@/components/IOSInstallBanner'
 import type { SessionInfo } from '@workspace/types'
 
 export default function SessionDashboard() {
@@ -34,6 +35,9 @@ export default function SessionDashboard() {
           <h1 className="text-2xl font-semibold text-[#d4d4d4]">Sessions</h1>
           <CreateSessionModal />
         </div>
+
+        {/* iOS install banner — shown only on iOS Safari, dismissible */}
+        <IOSInstallBanner />
 
         {/* Filter bar */}
         {sessions.length > 0 && (
