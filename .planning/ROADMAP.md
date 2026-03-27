@@ -57,7 +57,7 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 08-01-PLAN.md — Create PWA manifest, service worker, icons, SW registration, and next.config.ts headers
+- [x] 08-01-PLAN.md — Create PWA manifest, service worker, icons, SW registration, and next.config.ts headers
 - [ ] 08-02-PLAN.md — Create Install button (Chrome/Edge), iOS install banner, and wire into dashboard
 
 ### Phase 9: Push and In-App Notifications
@@ -85,5 +85,5 @@ Plans:
 | 5. UX Fixes | v1.0 | 1/1 | Complete | 2026-03-26 |
 | 6. Codebase Cleanup | v1.0 | 1/1 | Complete | 2026-03-26 |
 | 7. Session Persistence | v1.1 | 3/3 | Complete   | 2026-03-27 |
-| 8. PWA Installability | v1.1 | 0/2 | Planning | - |
+| 8. PWA Installability | v1.1 | 1/2 | In Progress|  |
 | 9. Push and In-App Notifications | v1.1 | 0/? | Not started | - |

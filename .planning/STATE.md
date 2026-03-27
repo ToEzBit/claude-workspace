@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Persistence & Notifications
 status: unknown
-stopped_at: Completed 07-03-PLAN.md
-last_updated: "2026-03-27T13:59:01.929Z"
+stopped_at: Completed 08-01-PLAN.md
+last_updated: "2026-03-27T15:02:02.451Z"
 progress:
   total_phases: 3
   completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
+  total_plans: 5
+  completed_plans: 4
 ---
 
 # Project State
@@ -19,12 +19,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-26)
 
 **Core value:** Control any number of live Claude Code sessions from the browser, with full interactive PTY fidelity — no terminal required.
-**Current focus:** Phase 07 — session-persistence
+**Current focus:** Phase 08 — pwa-installability
 
 ## Current Position
 
-Phase: 8
-Plan: Not started
+Phase: 08 (pwa-installability) — EXECUTING
+Plan: 2 of 2
 
 ## Performance Metrics
 
@@ -65,6 +65,7 @@ Plan: Not started
 | Phase 07-session-persistence P01 | 3 | 3 tasks | 7 files |
 | Phase 07-session-persistence P02 | 5 | 2 tasks | 5 files |
 | Phase 07-session-persistence P03 | 5 | 2 tasks | 9 files |
+| Phase 08-pwa-installability P01 | 5 | 3 tasks | 13 files |
 
 ## Accumulated Context
 
@@ -124,6 +125,9 @@ Recent decisions affecting current work:
 - [Phase 07-session-persistence]: In-memory DB mock per buildApp() call: vi.mock returns fresh openDb(':memory:') each getDb() call — prevents cross-test session bleed in startup load
 - [Phase 07-session-persistence]: loadRecord() is read-only (no store.upsert) — startup population skips redundant DB writes for data already in SQLite
 - [Phase 07-session-persistence]: ensureOutputBuffer() lazy-loads SQLite only when status=closed AND outputBuffer.length=0 — live sessions skip DB read
+- [Phase 08-pwa-installability]: manifest.ts at apps/web/app/ (App Router root) — Next.js only auto-serves manifest from app directory root, not src/app/
+- [Phase 08-pwa-installability]: generate-icons.ts uses fileURLToPath(import.meta.url) — tsx runs in CJS mode where import.meta.dirname is undefined
+- [Phase 08-pwa-installability]: purpose: 'maskable' cast with 'as any' — MetadataRoute.Manifest type does not include 'maskable' as valid purpose value
 
 ### Pending Todos
 
@@ -145,6 +149,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-27T13:55:20.306Z
-Stopped at: Completed 07-03-PLAN.md
+Last session: 2026-03-27T15:02:02.449Z
+Stopped at: Completed 08-01-PLAN.md
 Resume file: None
