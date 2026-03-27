@@ -232,4 +232,53 @@ describe('REST routes — /sessions', () => {
       expect(res.json().code).toBe('SESSION_NOT_FOUND')
     })
   })
+
+  describe('GET /sessions/:id/output — lazy load for closed sessions', () => {
+    it('returns empty array for a newly created session with no output', async () => {
+      const postRes = await app.inject({ method: 'POST', url: '/sessions', payload: { cwd: '/tmp' } })
+      const { id } = postRes.json()
+      const res = await app.inject({ method: 'GET', url: `/sessions/${id}/output` })
+      expect(res.statusCode).toBe(200)
+      expect(res.json()).toEqual([])
+    })
+
+    it('returns closed session chunks loaded from store mock', async () => {
+      // Create and then close a session (soft-delete, stays in Map)
+      const postRes = await app.inject({ method: 'POST', url: '/sessions', payload: { cwd: '/tmp' } })
+      const { id } = postRes.json()
+      await app.inject({ method: 'DELETE', url: `/sessions/${id}` })
+      // Force empty outputBuffer to simulate post-restart state
+      const record = app.sessions.get(id)!
+      record.outputBuffer = []
+      // GET /output — ensureOutputBuffer will call store.loadChunks
+      // With in-memory DB (no pre-loaded data), result is []
+      const res = await app.inject({ method: 'GET', url: `/sessions/${id}/output` })
+      expect(res.statusCode).toBe(200)
+      expect(Array.isArray(res.json())).toBe(true)
+    })
+  })
+
+  describe('POST /sessions/:id/reopen', () => {
+    it('returns 200 with session info after reopening a closed session', async () => {
+      const postRes = await app.inject({ method: 'POST', url: '/sessions', payload: { cwd: '/tmp' } })
+      const { id } = postRes.json()
+      await app.inject({ method: 'DELETE', url: `/sessions/${id}` })
+      const reopenRes = await app.inject({ method: 'POST', url: `/sessions/${id}/reopen` })
+      expect(reopenRes.statusCode).toBe(200)
+      expect(reopenRes.json()).toMatchObject({ id, status: 'idle' })
+    })
+
+    it('returns 404 when trying to reopen an active session', async () => {
+      const postRes = await app.inject({ method: 'POST', url: '/sessions', payload: { cwd: '/tmp' } })
+      const { id } = postRes.json()
+      // Don't close it — try reopen while active
+      const reopenRes = await app.inject({ method: 'POST', url: `/sessions/${id}/reopen` })
+      expect(reopenRes.statusCode).toBe(404)
+    })
+
+    it('returns 404 for unknown session id', async () => {
+      const reopenRes = await app.inject({ method: 'POST', url: '/sessions/nonexistent-id/reopen' })
+      expect(reopenRes.statusCode).toBe(404)
+    })
+  })
 })

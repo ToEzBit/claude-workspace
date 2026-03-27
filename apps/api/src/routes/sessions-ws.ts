@@ -29,8 +29,9 @@ export const sessionWsRoutes: FastifyPluginAsync = async (app) => {
         socket.send(JSON.stringify({ type: 'status', status: record.status }))
       }
 
-      // For closed sessions: only flush buffer, no live listeners needed
-      if (record.status === 'closed') {
+      // Phase 7: For post-restart closed sessions, PTY is null — flush buffer and exit.
+      // Writing to a null PTY would crash the server (Pitfall 3 from RESEARCH.md).
+      if (record.status === 'closed' || !record.pty) {
         return
       }
 

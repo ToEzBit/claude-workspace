@@ -122,6 +122,8 @@ export const sessionRoutes: FastifyPluginAsync = async (app) => {
         reply.code(404).send({ error: 'Session not found', code: 'SESSION_NOT_FOUND' })
         return
       }
+      // Phase 7: For post-restart closed sessions, outputBuffer is empty — lazy load from SQLite
+      app.sessions.ensureOutputBuffer(req.params.id)
       reply.send(record.outputBuffer)
     }
   )
