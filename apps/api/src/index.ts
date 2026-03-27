@@ -25,5 +25,5 @@ app.addHook('onClose', async () => {
   closeListeners.uninstall()
 })
 
-await app.listen({ port: 3001, host: '127.0.0.1' })
-app.log.info('Server listening on http://127.0.0.1:3001')
+await app.listen({ port: 3001, host: '0.0.0.0' })
+app.log.info('Server listening on http://0.0.0.0:3001')

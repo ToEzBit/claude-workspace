@@ -122,7 +122,9 @@ export default function TerminalPane({
       function connect() {
         if (disposed) return
 
-        const wsUrl = `${process.env.NEXT_PUBLIC_WS_URL ?? 'ws://localhost:3001'}/sessions/${sessionId}/ws`
+        const wsBase = process.env.NEXT_PUBLIC_WS_URL ||
+          `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.hostname}:3001`
+        const wsUrl = `${wsBase}/sessions/${sessionId}/ws`
         const ws = new WebSocket(wsUrl)
         wsRef.current = ws
 

@@ -1,6 +1,11 @@
 import type { SessionInfo } from '@workspace/types'
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'
+function getApiUrl(): string {
+  if (typeof window === 'undefined') return 'http://localhost:3001'
+  return `${window.location.protocol}//${window.location.hostname}:3001`
+}
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || getApiUrl()
 
 export async function listSessions(): Promise<SessionInfo[]> {
   const res = await fetch(`${API_URL}/sessions`)
