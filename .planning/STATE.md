@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Persistence & Notifications
 status: unknown
-stopped_at: Completed 07-02-PLAN.md
-last_updated: "2026-03-27T13:47:37.446Z"
+stopped_at: Completed 07-03-PLAN.md
+last_updated: "2026-03-27T13:55:20.310Z"
 progress:
   total_phases: 3
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 3
-  completed_plans: 2
+  completed_plans: 3
 ---
 
 # Project State
@@ -64,6 +64,7 @@ Plan: 3 of 3
 | Phase 06 P01 | 1 | 2 tasks | 3 files |
 | Phase 07-session-persistence P01 | 3 | 3 tasks | 7 files |
 | Phase 07-session-persistence P02 | 5 | 2 tasks | 5 files |
+| Phase 07-session-persistence P03 | 5 | 2 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -120,6 +121,9 @@ Recent decisions affecting current work:
 - [Phase 07-session-persistence]: SessionStore injected via optional constructor param — no store = no-op, enables backward-compatible SessionManager use without SQLite
 - [Phase 07-session-persistence]: upsertRecord() private helper centralizes all store.upsert() calls — setStatus, updateName, create, reopen all persist immediately
 - [Phase 07-session-persistence]: killAll() calls flushAll() before hard-delete — preserves outputBuffer history on graceful server shutdown (Pitfall 5)
+- [Phase 07-session-persistence]: In-memory DB mock per buildApp() call: vi.mock returns fresh openDb(':memory:') each getDb() call — prevents cross-test session bleed in startup load
+- [Phase 07-session-persistence]: loadRecord() is read-only (no store.upsert) — startup population skips redundant DB writes for data already in SQLite
+- [Phase 07-session-persistence]: ensureOutputBuffer() lazy-loads SQLite only when status=closed AND outputBuffer.length=0 — live sessions skip DB read
 
 ### Pending Todos
 
@@ -141,6 +145,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-27T13:47:37.443Z
-Stopped at: Completed 07-02-PLAN.md
+Last session: 2026-03-27T13:55:20.306Z
+Stopped at: Completed 07-03-PLAN.md
 Resume file: None

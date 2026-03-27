@@ -23,7 +23,7 @@ Full details: `.planning/milestones/v1.0-ROADMAP.md`
 
 ### v1.1 Persistence & Notifications
 
-- [ ] **Phase 7: Session Persistence** — Sessions survive server restart; history replay and reopen after restart
+- [x] **Phase 7: Session Persistence** — Sessions survive server restart; history replay and reopen after restart (completed 2026-03-27)
 - [ ] **Phase 8: PWA Installability** — App installable to home screen; service worker active and push-ready
 - [ ] **Phase 9: Push and In-App Notifications** — Push notifications on status transitions; in-app notification log and toggle
 
@@ -43,7 +43,7 @@ Full details: `.planning/milestones/v1.0-ROADMAP.md`
 Plans:
 - [x] 07-01-PLAN.md — Install better-sqlite3, create db.ts singleton and SessionStore data-access layer with unit tests
 - [x] 07-02-PLAN.md — Integrate SessionStore into SessionManager: conversationId, upsert on state changes, flush on close, --resume on reopen
-- [ ] 07-03-PLAN.md — Wire startup load, SIGTERM flush, and lazy output route into app.ts / index.ts / sessions.ts
+- [x] 07-03-PLAN.md — Wire startup load, SIGTERM flush, and lazy output route into app.ts / index.ts / sessions.ts
 
 ### Phase 8: PWA Installability
 **Goal**: App is installable to the device home screen with an active service worker ready for push
@@ -80,6 +80,6 @@ Plans:
 | 4. UX Polish | v1.0 | 3/3 | Complete | 2026-03-26 |
 | 5. UX Fixes | v1.0 | 1/1 | Complete | 2026-03-26 |
 | 6. Codebase Cleanup | v1.0 | 1/1 | Complete | 2026-03-26 |
-| 7. Session Persistence | v1.1 | 2/3 | In Progress|  |
+| 7. Session Persistence | v1.1 | 3/3 | Complete   | 2026-03-27 |
 | 8. PWA Installability | v1.1 | 0/? | Not started | - |
 | 9. Push and In-App Notifications | v1.1 | 0/? | Not started | - |
