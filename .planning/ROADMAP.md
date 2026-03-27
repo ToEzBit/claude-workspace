@@ -24,7 +24,7 @@ Full details: `.planning/milestones/v1.0-ROADMAP.md`
 ### v1.1 Persistence & Notifications
 
 - [x] **Phase 7: Session Persistence** — Sessions survive server restart; history replay and reopen after restart (completed 2026-03-27)
-- [ ] **Phase 8: PWA Installability** — App installable to home screen; service worker active and push-ready
+- [x] **Phase 8: PWA Installability** — App installable to home screen; service worker active and push-ready (completed 2026-03-27)
 - [ ] **Phase 9: Push and In-App Notifications** — Push notifications on status transitions; in-app notification log and toggle
 
 ## Phase Details
@@ -85,5 +85,5 @@ Plans:
 | 5. UX Fixes | v1.0 | 1/1 | Complete | 2026-03-26 |
 | 6. Codebase Cleanup | v1.0 | 1/1 | Complete | 2026-03-26 |
 | 7. Session Persistence | v1.1 | 3/3 | Complete   | 2026-03-27 |
-| 8. PWA Installability | v1.1 | 1/2 | In Progress|  |
+| 8. PWA Installability | v1.1 | 2/2 | Complete   | 2026-03-27 |
 | 9. Push and In-App Notifications | v1.1 | 0/? | Not started | - |
