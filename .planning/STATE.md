@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Persistence & Notifications
-status: roadmap_ready
-stopped_at: Roadmap created — ready to plan Phase 7
-last_updated: "2026-03-26T00:00:00.000Z"
+status: unknown
+stopped_at: Completed 07-01-PLAN.md
+last_updated: "2026-03-27T13:40:43.010Z"
 progress:
   total_phases: 3
   completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
+  total_plans: 3
+  completed_plans: 1
 ---
 
 # Project State
@@ -19,16 +19,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-26)
 
 **Core value:** Control any number of live Claude Code sessions from the browser, with full interactive PTY fidelity — no terminal required.
-**Current focus:** Milestone v1.1 — Persistence & Notifications
+**Current focus:** Phase 07 — session-persistence
 
 ## Current Position
 
-Phase: Phase 7 (not started)
-Plan: —
-Status: Roadmap ready — awaiting plan-phase
-Last activity: 2026-03-26 — Roadmap created for v1.1
-
-Progress: `░░░░░░░░░░` 0/3 phases complete
+Phase: 07 (session-persistence) — EXECUTING
+Plan: 2 of 3
 
 ## Performance Metrics
 
@@ -66,6 +62,7 @@ Progress: `░░░░░░░░░░` 0/3 phases complete
 | Phase 04-ux-polish P02 | 2 | 2 tasks | 7 files |
 | Phase 05-ux-fixes P01 | 3 | 2 tasks | 4 files |
 | Phase 06 P01 | 1 | 2 tasks | 3 files |
+| Phase 07-session-persistence P01 | 3 | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -116,6 +113,9 @@ Recent decisions affecting current work:
 - [Phase 05-ux-fixes]: CreateSessionForm.tsx deleted — dead code since Phase 3 introduced CreateSessionModal with flags support
 - [Phase 06]: ALLOWED_ORIGIN env var with ?? fallback to http://localhost:3000 — no breaking change when unset
 - [Phase 06]: tsup onSuccess removed from config and added as CLI flag in dev script only — build script exits cleanly
+- [Phase 07-session-persistence]: better-sqlite3 externalized in tsup config — native .node binding cannot be bundled by esbuild
+- [Phase 07-session-persistence]: openDb() accepts path string to enable in-memory DB for unit tests without touching file system
+- [Phase 07-session-persistence]: SessionStore uses DELETE+re-INSERT transaction for flushChunks idempotency; pre-compiled statements in constructor
 
 ### Pending Todos
 
@@ -137,6 +137,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-26T15:03:10.047Z
-Stopped at: Roadmap created for v1.1 (Phases 7–9)
+Last session: 2026-03-27T13:40:43.008Z
+Stopped at: Completed 07-01-PLAN.md
 Resume file: None
