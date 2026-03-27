@@ -37,7 +37,7 @@ Requirements for v1.1 release. Each maps to roadmap phases.
 
 - [x] **PERSIST-01**: Session metadata (id, name, cwd, flags, status, timestamps) ถูก persist ลง SQLite ทุกครั้งที่ state เปลี่ยน — รอดจาก server restart
 - [ ] **PERSIST-02**: Sessions ที่ persist ไว้ปรากฏใน dashboard เป็น "closed" หลัง server restart
-- [ ] **PERSIST-03**: User สามารถ Reopen persisted session ได้ — spawn PTY ใหม่ด้วย cwd และ flags เดิม
+- [x] **PERSIST-03**: User สามารถ Reopen persisted session ได้ — spawn PTY ใหม่ด้วย cwd และ flags เดิม
 
 ### PWA
 
@@ -93,7 +93,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 |-------------|-------|--------|
 | PERSIST-01 | Phase 7 | Complete |
 | PERSIST-02 | Phase 7 | Pending |
-| PERSIST-03 | Phase 7 | Pending |
+| PERSIST-03 | Phase 7 | Complete |
 | PWA-01 | Phase 8 | Pending |
 | PWA-02 | Phase 8 | Pending |
 | PWA-03 | Phase 8 | Pending |

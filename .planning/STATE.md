@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Persistence & Notifications
 status: unknown
-stopped_at: Completed 07-01-PLAN.md
-last_updated: "2026-03-27T13:40:43.010Z"
+stopped_at: Completed 07-02-PLAN.md
+last_updated: "2026-03-27T13:47:37.446Z"
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 3
-  completed_plans: 1
+  completed_plans: 2
 ---
 
 # Project State
@@ -24,7 +24,7 @@ See: .planning/PROJECT.md (updated 2026-03-26)
 ## Current Position
 
 Phase: 07 (session-persistence) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 
 ## Performance Metrics
 
@@ -63,6 +63,7 @@ Plan: 2 of 3
 | Phase 05-ux-fixes P01 | 3 | 2 tasks | 4 files |
 | Phase 06 P01 | 1 | 2 tasks | 3 files |
 | Phase 07-session-persistence P01 | 3 | 3 tasks | 7 files |
+| Phase 07-session-persistence P02 | 5 | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -116,6 +117,9 @@ Recent decisions affecting current work:
 - [Phase 07-session-persistence]: better-sqlite3 externalized in tsup config — native .node binding cannot be bundled by esbuild
 - [Phase 07-session-persistence]: openDb() accepts path string to enable in-memory DB for unit tests without touching file system
 - [Phase 07-session-persistence]: SessionStore uses DELETE+re-INSERT transaction for flushChunks idempotency; pre-compiled statements in constructor
+- [Phase 07-session-persistence]: SessionStore injected via optional constructor param — no store = no-op, enables backward-compatible SessionManager use without SQLite
+- [Phase 07-session-persistence]: upsertRecord() private helper centralizes all store.upsert() calls — setStatus, updateName, create, reopen all persist immediately
+- [Phase 07-session-persistence]: killAll() calls flushAll() before hard-delete — preserves outputBuffer history on graceful server shutdown (Pitfall 5)
 
 ### Pending Todos
 
@@ -137,6 +141,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-27T13:40:43.008Z
-Stopped at: Completed 07-01-PLAN.md
+Last session: 2026-03-27T13:47:37.443Z
+Stopped at: Completed 07-02-PLAN.md
 Resume file: None
