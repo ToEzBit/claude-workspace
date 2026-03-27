@@ -38,7 +38,12 @@ Full details: `.planning/milestones/v1.0-ROADMAP.md`
   2. User can click a closed session and replay its terminal history exactly as it appeared before restart
   3. User can click "Reopen" on a closed persisted session and a new live PTY session spawns with the same name, cwd, and CLI flags
   4. Server restart does not corrupt session data — ANSI escape sequences render correctly in history replay after restart
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+- [ ] 07-01-PLAN.md — Install better-sqlite3, create db.ts singleton and SessionStore data-access layer with unit tests
+- [ ] 07-02-PLAN.md — Integrate SessionStore into SessionManager: conversationId, upsert on state changes, flush on close, --resume on reopen
+- [ ] 07-03-PLAN.md — Wire startup load, SIGTERM flush, and lazy output route into app.ts / index.ts / sessions.ts
 
 ### Phase 8: PWA Installability
 **Goal**: App is installable to the device home screen with an active service worker ready for push
@@ -75,6 +80,6 @@ Full details: `.planning/milestones/v1.0-ROADMAP.md`
 | 4. UX Polish | v1.0 | 3/3 | Complete | 2026-03-26 |
 | 5. UX Fixes | v1.0 | 1/1 | Complete | 2026-03-26 |
 | 6. Codebase Cleanup | v1.0 | 1/1 | Complete | 2026-03-26 |
-| 7. Session Persistence | v1.1 | 0/? | Not started | - |
+| 7. Session Persistence | v1.1 | 0/3 | Not started | - |
 | 8. PWA Installability | v1.1 | 0/? | Not started | - |
 | 9. Push and In-App Notifications | v1.1 | 0/? | Not started | - |
