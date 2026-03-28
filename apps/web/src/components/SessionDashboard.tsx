@@ -9,6 +9,7 @@ import CreateSessionModal from '@/components/CreateSessionModal'
 import HistoryTerminalLoader from '@/components/HistoryTerminalLoader'
 import IOSInstallBanner from '@/components/IOSInstallBanner'
 import NotificationBell from '@/components/NotificationBell'
+import PushToggle from '@/components/PushToggle'
 import { useNotificationLog } from '@/hooks/useNotificationLog'
 import type { SessionInfo, SessionStatus } from '@workspace/types'
 
@@ -72,6 +73,7 @@ export default function SessionDashboard() {
         <div className="flex items-center justify-between mb-8">
           <h1 className="text-2xl font-semibold text-[#d4d4d4]">Sessions</h1>
           <div className="flex items-center gap-3">
+            <PushToggle />
             <NotificationBell />
             <CreateSessionModal />
           </div>
