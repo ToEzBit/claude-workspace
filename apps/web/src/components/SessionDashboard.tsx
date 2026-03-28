@@ -44,7 +44,7 @@ export default function SessionDashboard() {
             event: 'waiting',
             eventLabel: 'Waiting for input',
           })
-        } else if (session.status === 'idle' && prev === 'waiting for input') {
+        } else if (session.status === 'idle' && (prev === 'waiting for input' || prev === 'working')) {
           addNotificationEntry({
             sessionId: session.id,
             sessionName: session.name,
