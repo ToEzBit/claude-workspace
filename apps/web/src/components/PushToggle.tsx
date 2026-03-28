@@ -1,12 +1,19 @@
 'use client'
 
+import { useState, useEffect } from 'react'
 import { usePushSubscription } from '@/hooks/usePushSubscription'
 
 export default function PushToggle() {
+  const [mounted, setMounted] = useState(false)
   const { isSubscribed, permissionState, isLoading, subscribe, unsubscribe } = usePushSubscription()
 
-  // Hide entirely if browser doesn't support notifications
-  if (typeof window === 'undefined' || !('Notification' in window) || !('serviceWorker' in navigator)) {
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  // Return null until mounted to avoid SSR/client hydration mismatch.
+  // Also hide if browser doesn't support notifications.
+  if (!mounted || !('Notification' in window) || !('serviceWorker' in navigator)) {
     return null
   }
 
