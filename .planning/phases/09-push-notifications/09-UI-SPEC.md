@@ -1,7 +1,8 @@
 ---
 phase: 9
 slug: push-notifications
-status: draft
+status: approved
+reviewed_at: 2026-03-28
 shadcn_initialized: true
 preset: zinc-dark-teal
 created: 2026-03-28
