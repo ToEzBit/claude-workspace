@@ -72,7 +72,12 @@ Plans:
   5. User can disable notifications via the same toggle; disabling stops all future push deliveries
   6. Revoking browser notification permission automatically removes the stale subscription from storage — no accumulation of dead subscriptions
   7. Dashboard shows a notification bell icon with an unread count; user can open the notification log, review past status change events, and clear the history
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+- [ ] 09-01-PLAN.md — Backend push infrastructure: VAPID keys, subscription store, PushService, push routes, SessionManager integration
+- [ ] 09-02-PLAN.md — In-app notification bell UI: useNotificationLog hook, NotificationBell component, transition detection in SessionDashboard
+- [ ] 09-03-PLAN.md — Frontend push toggle + SW handler: sw.js push handler, usePushSubscription hook, PushToggle component, end-to-end verification
 
 ## Progress
 
@@ -86,4 +91,4 @@ Plans:
 | 6. Codebase Cleanup | v1.0 | 1/1 | Complete | 2026-03-26 |
 | 7. Session Persistence | v1.1 | 3/3 | Complete   | 2026-03-27 |
 | 8. PWA Installability | v1.1 | 2/2 | Complete   | 2026-03-27 |
-| 9. Push and In-App Notifications | v1.1 | 0/? | Not started | - |
+| 9. Push and In-App Notifications | v1.1 | 0/3 | Planned | - |
