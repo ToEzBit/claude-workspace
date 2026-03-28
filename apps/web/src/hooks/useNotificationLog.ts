@@ -35,6 +35,24 @@ function saveToStorage(entries: NotificationEntry[]): void {
   } catch { /* quota exceeded -- silent fail */ }
 }
 
+function playNotificationSound(): void {
+  try {
+    const ctx = new AudioContext()
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.connect(gain)
+    gain.connect(ctx.destination)
+    osc.type = 'sine'
+    osc.frequency.setValueAtTime(880, ctx.currentTime)
+    osc.frequency.exponentialRampToValueAtTime(660, ctx.currentTime + 0.15)
+    gain.gain.setValueAtTime(0.3, ctx.currentTime)
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4)
+    osc.start(ctx.currentTime)
+    osc.stop(ctx.currentTime + 0.4)
+    osc.onended = () => ctx.close()
+  } catch { /* AudioContext unavailable -- silent fail */ }
+}
+
 export const useNotificationLog = create<NotificationLogState>((set) => ({
   entries: typeof window !== 'undefined' ? loadFromStorage() : [],
   unreadCount: 0,  // unread count resets on page load (acceptable for personal tool)
@@ -45,6 +63,7 @@ export const useNotificationLog = create<NotificationLogState>((set) => ({
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       timestamp: new Date().toISOString(),
     }
+    playNotificationSound()
     set((state) => {
       const updated = [entry, ...state.entries].slice(0, MAX_ENTRIES)
       saveToStorage(updated)
