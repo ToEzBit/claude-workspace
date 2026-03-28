@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import useSessionStore from '@/lib/store'
 import { listSessions } from '@/lib/api'
 import SessionCard from '@/components/SessionCard'
@@ -8,13 +8,17 @@ import FilterBar from '@/components/FilterBar'
 import CreateSessionModal from '@/components/CreateSessionModal'
 import HistoryTerminalLoader from '@/components/HistoryTerminalLoader'
 import IOSInstallBanner from '@/components/IOSInstallBanner'
-import type { SessionInfo } from '@workspace/types'
+import NotificationBell from '@/components/NotificationBell'
+import { useNotificationLog } from '@/hooks/useNotificationLog'
+import type { SessionInfo, SessionStatus } from '@workspace/types'
 
 export default function SessionDashboard() {
   const setSessions = useSessionStore((s) => s.setSessions)
   const getFilteredSorted = useSessionStore((s) => s.getFilteredSorted)
   const sessions = useSessionStore((s) => s.sessions)
   const [historySession, setHistorySession] = useState<SessionInfo | null>(null)
+  const addNotificationEntry = useNotificationLog((s) => s.addEntry)
+  const previousStatusesRef = useRef<Map<string, SessionStatus>>(new Map())
 
   // Poll for session list every 2 seconds (per RESEARCH.md Pattern 5)
   useEffect(() => {
@@ -25,6 +29,40 @@ export default function SessionDashboard() {
     return () => clearInterval(interval)
   }, [setSessions])
 
+  // Detect session status transitions and append notification log entries (D-17)
+  useEffect(() => {
+    const prevMap = previousStatusesRef.current
+    for (const session of sessions) {
+      const prev = prevMap.get(session.id)
+      if (prev && prev !== session.status) {
+        // Log loggable transitions only: waiting for input, idle-after-waiting, closed
+        if (session.status === 'waiting for input') {
+          addNotificationEntry({
+            sessionId: session.id,
+            sessionName: session.name,
+            event: 'waiting',
+            eventLabel: 'Waiting for input',
+          })
+        } else if (session.status === 'idle' && prev === 'waiting for input') {
+          addNotificationEntry({
+            sessionId: session.id,
+            sessionName: session.name,
+            event: 'idle',
+            eventLabel: 'Task complete',
+          })
+        } else if (session.status === 'closed' && prev !== 'closed') {
+          addNotificationEntry({
+            sessionId: session.id,
+            sessionName: session.name,
+            event: 'closed',
+            eventLabel: 'Session closed',
+          })
+        }
+      }
+      prevMap.set(session.id, session.status)
+    }
+  }, [sessions, addNotificationEntry])
+
   const filtered = getFilteredSorted()
 
   return (
@@ -33,7 +71,10 @@ export default function SessionDashboard() {
       <div className="px-4 sm:px-6 lg:px-8 pt-16 pb-8">
         <div className="flex items-center justify-between mb-8">
           <h1 className="text-2xl font-semibold text-[#d4d4d4]">Sessions</h1>
-          <CreateSessionModal />
+          <div className="flex items-center gap-3">
+            <NotificationBell />
+            <CreateSessionModal />
+          </div>
         </div>
 
         {/* iOS install banner — shown only on iOS Safari, dismissible */}
