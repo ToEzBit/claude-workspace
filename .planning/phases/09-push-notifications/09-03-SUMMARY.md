@@ -57,11 +57,11 @@ completed: 2026-03-28
 
 ## Performance
 
-- **Duration:** 2 min
+- **Duration:** ~30 min (including testing and bug-fix cycle)
 - **Started:** 2026-03-28T15:18:26Z
-- **Completed:** 2026-03-28T15:20:20Z
-- **Tasks:** 2 of 3 (Task 3 is human-verify checkpoint)
-- **Files modified:** 5
+- **Completed:** 2026-03-28T15:50:00Z
+- **Tasks:** 3 of 3 (Task 3 human-verify approved)
+- **Files modified:** 7 (5 plan files + 2 additional bug-fix files in 09-02)
 
 ## Accomplishments
 
@@ -75,7 +75,13 @@ completed: 2026-03-28
 
 1. **Task 1: Fill sw.js push handler and create usePushSubscription hook with API helpers** - `6b45768` (feat)
 2. **Task 2: Create PushToggle component and wire into SessionDashboard header** - `75428db` (feat)
-3. **Task 3: Verify end-to-end push notification flow** - checkpoint (awaiting human verification)
+3. **Task 3: Verify end-to-end push notification flow** - human-verify checkpoint, approved by user
+
+**Additional bug fixes discovered during end-to-end testing:**
+- `20ac07d` fix(09-03): fix PushToggle SSR hydration mismatch using mounted state
+- `0ac6c19` fix(09-02): fix setState-in-render error in NotificationBell toggle
+- `7fad8a8` fix(09-02): fire notification on working→idle transition, not only waiting→idle
+- `14195df` feat(09-02): add notification sound via Web Audio API
 
 ## Files Created/Modified
 
@@ -104,14 +110,48 @@ completed: 2026-03-28
 - **Verification:** `pnpm --filter @workspace/web build` exits 0
 - **Committed in:** `75428db` (Task 2 commit)
 
+**2. [Rule 1 - Bug] Fixed PushToggle SSR hydration mismatch**
+
+- **Found during:** Task 3 (end-to-end testing)
+- **Issue:** PushToggle checked `typeof window === 'undefined'` at render time causing server HTML to differ from client, triggering React hydration error
+- **Fix:** Added `mounted` state via `useState(false)` + `useEffect(() => setMounted(true))`. Component returns null until mounted
+- **Files modified:** `apps/web/src/components/PushToggle.tsx`
+- **Verification:** No hydration warnings; toggle renders correctly post-mount
+- **Committed in:** `20ac07d` (fix commit)
+
+**3. [Rule 1 - Bug] Fixed setState-in-render error in NotificationBell toggle**
+
+- **Found during:** Task 3 (end-to-end testing) — in 09-02 component
+- **Issue:** NotificationBell was calling setState during the render phase, triggering React warning and unstable behavior
+- **Fix:** Moved state update out of render path into proper event handler
+- **Files modified:** `apps/web/src/components/NotificationBell.tsx`
+- **Committed in:** `0ac6c19` (fix commit)
+
+**4. [Rule 1 - Bug] Fixed missing notification on working→idle transition**
+
+- **Found during:** Task 3 (end-to-end testing) — in 09-02 hook
+- **Issue:** useNotifications only fired on waiting→idle; the working→idle transition (Claude finishes a task) was not triggering any notification
+- **Fix:** Extended transition detection to also handle working→idle as a notification-worthy event
+- **Files modified:** `apps/web/src/hooks/useNotifications.ts`
+- **Committed in:** `7fad8a8` (fix commit)
+
+**5. [Rule 2 - Enhancement] Added Web Audio API notification sound**
+
+- **Found during:** Task 3 (end-to-end testing) — in 09-02 hook
+- **Issue:** Silent notifications were easy to miss when the tab was backgrounded
+- **Fix:** Added subtle notification tone via Web Audio API oscillator (no external audio files required)
+- **Files modified:** `apps/web/src/hooks/useNotifications.ts`
+- **Committed in:** `14195df` (feat commit)
+
 ---
 
-**Total deviations:** 1 auto-fixed (Rule 1 — type bug)
-**Impact on plan:** Necessary for correctness — TypeScript strict type compatibility. No scope creep.
+**Total deviations:** 5 (4 auto-fixed bugs + 1 enhancement, all discovered during end-to-end testing)
+**Impact on plan:** All fixes required for correct operation. Audio enhancement improves usability for the primary use case (background tab monitoring). No scope creep.
 
 ## Issues Encountered
 
-None beyond the auto-fixed TypeScript type incompatibility.
+- SSR hydration: any Next.js App Router component reading browser APIs at render time needs a mounted guard. Applied `useState(false)` + `useEffect` pattern as the lightweight solution (vs `dynamic` with `ssr: false`).
+- Notification transitions: initial 09-02 logic only covered waiting→idle; real-world testing showed working→idle is the more common "Claude finished" signal and needed inclusion.
 
 ## User Setup Required
 
@@ -119,15 +159,12 @@ None — no external service configuration required for this plan. VAPID keys we
 
 ## Next Phase Readiness
 
-- All frontend push notification components are complete
-- Task 3 (human-verify checkpoint) requires manual end-to-end verification:
-  1. Start `pnpm turbo dev`
-  2. Open http://localhost:3000
-  3. Click Notifications toggle — browser permission dialog should appear
-  4. Grant permission — toggle shows teal/on state
-  5. Create session, trigger waiting-for-input — verify device notification arrives
-  6. Verify NotificationBell shows badge and dropdown entry
-  7. Toggle off — no further push notifications
+Phase 09 (push-notifications) is fully complete across all three plans:
+- Plan 01: Backend push infrastructure (VAPID, subscriptions table, PushService, push API routes)
+- Plan 02: Notification bell UI (NotificationBell, useNotifications hook, in-browser notification log)
+- Plan 03: Push subscription frontend (sw.js handler, usePushSubscription, PushToggle, header wiring)
+
+End-to-end push notification system is operational. Ready for next milestone.
 
 ## Self-Check: PASSED
 
@@ -137,6 +174,10 @@ None — no external service configuration required for this plan. VAPID keys we
 - FOUND: .planning/phases/09-push-notifications/09-03-SUMMARY.md
 - FOUND commit: 6b45768 (feat(09-03): fill sw.js push handler and create usePushSubscription hook)
 - FOUND commit: 75428db (feat(09-03): create PushToggle component and wire into SessionDashboard header)
+- FOUND commit: 20ac07d (fix(09-03): fix PushToggle SSR hydration mismatch using mounted state)
+- FOUND commit: 0ac6c19 (fix(09-02): fix setState-in-render error in NotificationBell toggle)
+- FOUND commit: 7fad8a8 (fix(09-02): fire notification on working→idle transition, not only waiting→idle)
+- FOUND commit: 14195df (feat(09-02): add notification sound via Web Audio API)
 
 ---
 *Phase: 09-push-notifications*

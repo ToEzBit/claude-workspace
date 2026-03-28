@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Persistence & Notifications
 status: unknown
-stopped_at: "Checkpoint 09-03-PLAN.md Task 3: human-verify end-to-end push notification flow"
-last_updated: "2026-03-28T15:21:25.227Z"
+stopped_at: Completed 09-push-notifications 09-03-PLAN.md (Phase 09 complete)
+last_updated: "2026-03-28T15:46:09.142Z"
 progress:
   total_phases: 3
   completed_phases: 3
@@ -71,6 +71,7 @@ Plan: 3 of 3
 | Phase 09 P02 | 2 | 2 tasks | 5 files |
 | Phase 09-push-notifications P01 | 197 | 2 tasks | 11 files |
 | Phase 09-push-notifications P03 | 2 | 2 tasks | 5 files |
+| Phase 09-push-notifications P03 | 30 | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -148,6 +149,8 @@ Recent decisions affecting current work:
 - [Phase 09-push-notifications]: urlBase64ToUint8Array uses explicit ArrayBuffer allocation — TypeScript strict rejects Uint8Array.from() buffer type for applicationServerKey
 - [Phase 09-push-notifications]: Notification.requestPermission() called inside subscribe() in onClick chain — user-gesture requirement preserved per D-03
 - [Phase 09-push-notifications]: PushToggle returns null when Notification API or serviceWorker not available — hides on unsupported browsers
+- [Phase 09-push-notifications]: PushToggle uses mounted state guard to avoid SSR hydration mismatch when checking Notification/serviceWorker APIs
+- [Phase 09-push-notifications]: working→idle transition added to notification triggers — primary 'Claude finished' signal alongside waiting→idle
 
 ### Pending Todos
 
@@ -169,6 +172,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-28T15:21:25.223Z
-Stopped at: Checkpoint 09-03-PLAN.md Task 3: human-verify end-to-end push notification flow
+Last session: 2026-03-28T15:46:09.139Z
+Stopped at: Completed 09-push-notifications 09-03-PLAN.md (Phase 09 complete)
 Resume file: None
