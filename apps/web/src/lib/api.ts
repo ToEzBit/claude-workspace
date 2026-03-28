@@ -67,3 +67,28 @@ export async function getSessionOutput(id: string): Promise<string[]> {
   if (!res.ok) throw new Error(`Failed to get session output: ${res.status}`)
   return res.json()
 }
+
+export async function fetchVapidPublicKey(): Promise<string> {
+  const res = await fetch(`${API_URL}/push/vapid-public-key`)
+  if (!res.ok) throw new Error(`Failed to fetch VAPID key: ${res.status}`)
+  const data = await res.json()
+  return data.publicKey
+}
+
+export async function subscribePush(subscription: PushSubscriptionJSON): Promise<void> {
+  const res = await fetch(`${API_URL}/push/subscribe`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(subscription),
+  })
+  if (!res.ok) throw new Error(`Failed to subscribe: ${res.status}`)
+}
+
+export async function unsubscribePush(endpoint: string): Promise<void> {
+  const res = await fetch(`${API_URL}/push/subscribe`, {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ endpoint }),
+  })
+  if (!res.ok) throw new Error(`Failed to unsubscribe: ${res.status}`)
+}
