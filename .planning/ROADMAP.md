@@ -25,7 +25,7 @@ Full details: `.planning/milestones/v1.0-ROADMAP.md`
 
 - [x] **Phase 7: Session Persistence** — Sessions survive server restart; history replay and reopen after restart (completed 2026-03-27)
 - [x] **Phase 8: PWA Installability** — App installable to home screen; service worker active and push-ready (completed 2026-03-27)
-- [ ] **Phase 9: Push and In-App Notifications** — Push notifications on status transitions; in-app notification log and toggle
+- [x] **Phase 9: Push and In-App Notifications** — Push notifications on status transitions; in-app notification log and toggle (completed 2026-03-28)
 
 ## Phase Details
 
@@ -77,7 +77,7 @@ Plans:
 Plans:
 - [x] 09-01-PLAN.md — Backend push infrastructure: VAPID keys, subscription store, PushService, push routes, SessionManager integration
 - [x] 09-02-PLAN.md — In-app notification bell UI: useNotificationLog hook, NotificationBell component, transition detection in SessionDashboard
-- [ ] 09-03-PLAN.md — Frontend push toggle + SW handler: sw.js push handler, usePushSubscription hook, PushToggle component, end-to-end verification
+- [x] 09-03-PLAN.md — Frontend push toggle + SW handler: sw.js push handler, usePushSubscription hook, PushToggle component, end-to-end verification
 
 ## Progress
 
@@ -91,4 +91,4 @@ Plans:
 | 6. Codebase Cleanup | v1.0 | 1/1 | Complete | 2026-03-26 |
 | 7. Session Persistence | v1.1 | 3/3 | Complete   | 2026-03-27 |
 | 8. PWA Installability | v1.1 | 2/2 | Complete   | 2026-03-27 |
-| 9. Push and In-App Notifications | v1.1 | 2/3 | In Progress|  |
+| 9. Push and In-App Notifications | v1.1 | 3/3 | Complete   | 2026-03-28 |

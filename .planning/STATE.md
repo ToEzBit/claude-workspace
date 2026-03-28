@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Persistence & Notifications
 status: unknown
-stopped_at: Completed 09-push-notifications 09-01-PLAN.md
-last_updated: "2026-03-28T15:17:27.068Z"
+stopped_at: "Checkpoint 09-03-PLAN.md Task 3: human-verify end-to-end push notification flow"
+last_updated: "2026-03-28T15:21:25.227Z"
 progress:
   total_phases: 3
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 8
-  completed_plans: 7
+  completed_plans: 8
 ---
 
 # Project State
@@ -70,6 +70,7 @@ Plan: 3 of 3
 | Phase 08-pwa-installability P02 | 5 | 3 tasks | 5 files |
 | Phase 09 P02 | 2 | 2 tasks | 5 files |
 | Phase 09-push-notifications P01 | 197 | 2 tasks | 11 files |
+| Phase 09-push-notifications P03 | 2 | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -144,6 +145,9 @@ Recent decisions affecting current work:
 - [Phase 09-push-notifications]: web-push externalized in tsup — CJS package cannot be safely bundled into ESM
 - [Phase 09-push-notifications]: INSERT OR IGNORE for setConfig ensures VAPID keys are written once and never overwritten
 - [Phase 09-push-notifications]: previousStatus captured before record.status overwrite in setStatus() for idle-after-waiting distinction
+- [Phase 09-push-notifications]: urlBase64ToUint8Array uses explicit ArrayBuffer allocation — TypeScript strict rejects Uint8Array.from() buffer type for applicationServerKey
+- [Phase 09-push-notifications]: Notification.requestPermission() called inside subscribe() in onClick chain — user-gesture requirement preserved per D-03
+- [Phase 09-push-notifications]: PushToggle returns null when Notification API or serviceWorker not available — hides on unsupported browsers
 
 ### Pending Todos
 
@@ -165,6 +169,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-28T15:17:27.065Z
-Stopped at: Completed 09-push-notifications 09-01-PLAN.md
+Last session: 2026-03-28T15:21:25.223Z
+Stopped at: Checkpoint 09-03-PLAN.md Task 3: human-verify end-to-end push notification flow
 Resume file: None
