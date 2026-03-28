@@ -75,7 +75,7 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 09-01-PLAN.md — Backend push infrastructure: VAPID keys, subscription store, PushService, push routes, SessionManager integration
+- [x] 09-01-PLAN.md — Backend push infrastructure: VAPID keys, subscription store, PushService, push routes, SessionManager integration
 - [x] 09-02-PLAN.md — In-app notification bell UI: useNotificationLog hook, NotificationBell component, transition detection in SessionDashboard
 - [ ] 09-03-PLAN.md — Frontend push toggle + SW handler: sw.js push handler, usePushSubscription hook, PushToggle component, end-to-end verification
 
@@ -91,4 +91,4 @@ Plans:
 | 6. Codebase Cleanup | v1.0 | 1/1 | Complete | 2026-03-26 |
 | 7. Session Persistence | v1.1 | 3/3 | Complete   | 2026-03-27 |
 | 8. PWA Installability | v1.1 | 2/2 | Complete   | 2026-03-27 |
-| 9. Push and In-App Notifications | v1.1 | 1/3 | In Progress|  |
+| 9. Push and In-App Notifications | v1.1 | 2/3 | In Progress|  |

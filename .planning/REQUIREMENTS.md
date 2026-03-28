@@ -47,12 +47,12 @@ Requirements for v1.1 release. Each maps to roadmap phases.
 
 ### Push Notifications
 
-- [ ] **PUSH-01**: VAPID key pair ถูก generate และ push subscription เก็บใน SQLite — รอดจาก server restart
-- [ ] **PUSH-02**: User ได้รับ push notification เมื่อ session เปลี่ยนเป็น "waiting for input"
-- [ ] **PUSH-03**: User ได้รับ push notification เมื่อ session เปลี่ยนเป็น "idle" (งานเสร็จ)
-- [ ] **PUSH-04**: User ได้รับ push notification เมื่อ session exit โดยไม่คาดหมาย (crash/error)
+- [x] **PUSH-01**: VAPID key pair ถูก generate และ push subscription เก็บใน SQLite — รอดจาก server restart
+- [x] **PUSH-02**: User ได้รับ push notification เมื่อ session เปลี่ยนเป็น "waiting for input"
+- [x] **PUSH-03**: User ได้รับ push notification เมื่อ session เปลี่ยนเป็น "idle" (งานเสร็จ)
+- [x] **PUSH-04**: User ได้รับ push notification เมื่อ session exit โดยไม่คาดหมาย (crash/error)
 - [ ] **PUSH-05**: User สามารถ enable/disable push notifications ผ่าน in-app toggle — มี soft permission prompt ก่อน browser dialog
-- [ ] **PUSH-06**: Stale subscriptions ถูกลบอัตโนมัติเมื่อ browser revoke permission (410/404 handler)
+- [x] **PUSH-06**: Stale subscriptions ถูกลบอัตโนมัติเมื่อ browser revoke permission (410/404 handler)
 
 ### In-App Notifications
 
@@ -97,12 +97,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PWA-01 | Phase 8 | Complete |
 | PWA-02 | Phase 8 | Complete |
 | PWA-03 | Phase 8 | Complete |
-| PUSH-01 | Phase 9 | Pending |
-| PUSH-02 | Phase 9 | Pending |
-| PUSH-03 | Phase 9 | Pending |
-| PUSH-04 | Phase 9 | Pending |
+| PUSH-01 | Phase 9 | Complete |
+| PUSH-02 | Phase 9 | Complete |
+| PUSH-03 | Phase 9 | Complete |
+| PUSH-04 | Phase 9 | Complete |
 | PUSH-05 | Phase 9 | Pending |
-| PUSH-06 | Phase 9 | Pending |
+| PUSH-06 | Phase 9 | Complete |
 | NOTIF-01 | Phase 9 | Complete |
 | NOTIF-02 | Phase 9 | Complete |
 | NOTIF-03 | Phase 9 | Complete |

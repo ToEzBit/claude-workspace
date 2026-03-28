@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Persistence & Notifications
 status: unknown
-stopped_at: Completed 09-02-PLAN.md
-last_updated: "2026-03-28T15:16:24.297Z"
+stopped_at: Completed 09-push-notifications 09-01-PLAN.md
+last_updated: "2026-03-28T15:17:27.068Z"
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 8
-  completed_plans: 6
+  completed_plans: 7
 ---
 
 # Project State
@@ -24,7 +24,7 @@ See: .planning/PROJECT.md (updated 2026-03-26)
 ## Current Position
 
 Phase: 09 (push-notifications) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 
 ## Performance Metrics
 
@@ -69,6 +69,7 @@ Plan: 2 of 3
 | Phase 08-pwa-installability P02 | 3 | 2 tasks | 5 files |
 | Phase 08-pwa-installability P02 | 5 | 3 tasks | 5 files |
 | Phase 09 P02 | 2 | 2 tasks | 5 files |
+| Phase 09-push-notifications P01 | 197 | 2 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -140,6 +141,9 @@ Recent decisions affecting current work:
 - [Phase 09]: unreadCount resets on page load (acceptable for personal tool) -- only entries persist
 - [Phase 09]: previousStatusesRef (useRef Map) tracks prior statuses for transition detection without re-render loop
 - [Phase 09]: Transition detection: only waiting-for-input, idle-after-waiting, and closed events are logged (D-17)
+- [Phase 09-push-notifications]: web-push externalized in tsup — CJS package cannot be safely bundled into ESM
+- [Phase 09-push-notifications]: INSERT OR IGNORE for setConfig ensures VAPID keys are written once and never overwritten
+- [Phase 09-push-notifications]: previousStatus captured before record.status overwrite in setStatus() for idle-after-waiting distinction
 
 ### Pending Todos
 
@@ -161,6 +165,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-28T15:16:24.295Z
-Stopped at: Completed 09-02-PLAN.md
+Last session: 2026-03-28T15:17:27.065Z
+Stopped at: Completed 09-push-notifications 09-01-PLAN.md
 Resume file: None
