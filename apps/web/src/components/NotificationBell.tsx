@@ -38,11 +38,9 @@ export default function NotificationBell() {
   }, [isOpen])
 
   const toggle = useCallback(() => {
-    setIsOpen((prev) => {
-      if (!prev) markAllRead()  // opening marks all as read
-      return !prev
-    })
-  }, [markAllRead])
+    if (!isOpen) markAllRead()  // opening marks all as read
+    setIsOpen((prev) => !prev)
+  }, [isOpen, markAllRead])
 
   const handleClear = useCallback(() => {
     clearAll()
