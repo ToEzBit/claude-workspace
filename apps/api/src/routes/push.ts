@@ -24,6 +24,7 @@ export const pushRoutes: FastifyPluginAsync = async (app) => {
       return reply.status(400).send({ error: 'Missing endpoint or keys' })
     }
     app.pushSubscriptionStore.upsert(endpoint, keys.p256dh, keys.auth)
+    console.log(`[push] subscription saved → ${endpoint.slice(0, 60)}...`)
     reply.status(201).send({ ok: true })
   })
 

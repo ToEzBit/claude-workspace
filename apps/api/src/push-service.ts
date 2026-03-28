@@ -36,30 +36,30 @@ export class PushService {
   onStatusChange(record: PushableRecord, previousStatus: SessionStatus, newStatus: SessionStatus): void {
     if (newStatus === 'waiting for input') {
       this.sendPush(record, 'Waiting for input', 'Claude needs your approval to continue.')
-    } else if (newStatus === 'idle' && previousStatus === 'waiting for input') {
+    } else if (newStatus === 'idle' && (previousStatus === 'waiting for input' || previousStatus === 'working')) {
       this.sendPush(record, 'Task complete', 'Claude finished and is ready for your next message.')
     } else if (newStatus === 'closed') {
       this.sendPush(record, 'Session closed', 'The session exited unexpectedly.')
     }
-    // 'working' and idle-without-prior-waiting: no push (D-14, D-17)
   }
 
   private sendPush(record: PushableRecord, eventLabel: string, body: string): void {
     const subscriptions = this.subscriptionStore.loadAll()
     const title = `${record.name} \u2014 ${eventLabel}`
-    const payload = JSON.stringify({
-      title,
-      body,
-      sessionId: record.id,
-    })
+    const payload = JSON.stringify({ title, body, sessionId: record.id })
+
+    console.log(`[push] ${eventLabel} for "${record.name}" — ${subscriptions.length} subscriber(s)`)
 
     for (const sub of subscriptions) {
       const pushSub = {
         endpoint: sub.endpoint,
         keys: { p256dh: sub.p256dh, auth: sub.auth },
       }
-      webpush.sendNotification(pushSub, payload).catch((err: unknown) => {
+      webpush.sendNotification(pushSub, payload).then(() => {
+        console.log(`[push] sent OK → ${sub.endpoint.slice(0, 60)}...`)
+      }).catch((err: unknown) => {
         const statusCode = (err as { statusCode?: number }).statusCode
+        console.error(`[push] failed (${statusCode}) → ${sub.endpoint.slice(0, 60)}...`)
         if (statusCode === 404 || statusCode === 410) {
           this.subscriptionStore.deleteByEndpoint(sub.endpoint)
         }
