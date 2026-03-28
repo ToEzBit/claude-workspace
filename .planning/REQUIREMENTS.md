@@ -56,9 +56,9 @@ Requirements for v1.1 release. Each maps to roadmap phases.
 
 ### In-App Notifications
 
-- [ ] **NOTIF-01**: Dashboard แสดง notification bell icon พร้อม unread count badge
-- [ ] **NOTIF-02**: User สามารถเปิด notification log เพื่อดูประวัติ status changes (session name, event, timestamp)
-- [ ] **NOTIF-03**: User สามารถ clear notification history ได้
+- [x] **NOTIF-01**: Dashboard แสดง notification bell icon พร้อม unread count badge
+- [x] **NOTIF-02**: User สามารถเปิด notification log เพื่อดูประวัติ status changes (session name, event, timestamp)
+- [x] **NOTIF-03**: User สามารถ clear notification history ได้
 
 ## Future Requirements (v1.2+)
 
@@ -103,9 +103,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PUSH-04 | Phase 9 | Pending |
 | PUSH-05 | Phase 9 | Pending |
 | PUSH-06 | Phase 9 | Pending |
-| NOTIF-01 | Phase 9 | Pending |
-| NOTIF-02 | Phase 9 | Pending |
-| NOTIF-03 | Phase 9 | Pending |
+| NOTIF-01 | Phase 9 | Complete |
+| NOTIF-02 | Phase 9 | Complete |
+| NOTIF-03 | Phase 9 | Complete |
 
 **Coverage:**
 - v1.1 requirements: 15 total

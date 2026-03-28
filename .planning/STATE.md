@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Persistence & Notifications
 status: unknown
-stopped_at: Completed 08-02-PLAN.md
-last_updated: "2026-03-27T16:08:18.684Z"
+stopped_at: Completed 09-02-PLAN.md
+last_updated: "2026-03-28T15:16:24.297Z"
 progress:
   total_phases: 3
   completed_phases: 2
-  total_plans: 5
-  completed_plans: 5
+  total_plans: 8
+  completed_plans: 6
 ---
 
 # Project State
@@ -19,12 +19,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-26)
 
 **Core value:** Control any number of live Claude Code sessions from the browser, with full interactive PTY fidelity — no terminal required.
-**Current focus:** Phase 08 — pwa-installability
+**Current focus:** Phase 09 — push-notifications
 
 ## Current Position
 
-Phase: 9
-Plan: Not started
+Phase: 09 (push-notifications) — EXECUTING
+Plan: 2 of 3
 
 ## Performance Metrics
 
@@ -68,6 +68,7 @@ Plan: Not started
 | Phase 08-pwa-installability P01 | 5 | 3 tasks | 13 files |
 | Phase 08-pwa-installability P02 | 3 | 2 tasks | 5 files |
 | Phase 08-pwa-installability P02 | 5 | 3 tasks | 5 files |
+| Phase 09 P02 | 2 | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -136,6 +137,9 @@ Recent decisions affecting current work:
 - [Phase 08-pwa-installability]: BeforeInstallPromptEvent declared with local interface — not in TypeScript lib.dom.d.ts, must be typed manually
 - [Phase 08-pwa-installability]: InstallButton renders null when canInstall=false — no layout impact when hidden in SessionHeader
 - [Phase 08-pwa-installability]: IOSInstallBanner uses localStorage key ios-install-banner-dismissed for persistent dismissal across page reloads
+- [Phase 09]: unreadCount resets on page load (acceptable for personal tool) -- only entries persist
+- [Phase 09]: previousStatusesRef (useRef Map) tracks prior statuses for transition detection without re-render loop
+- [Phase 09]: Transition detection: only waiting-for-input, idle-after-waiting, and closed events are logged (D-17)
 
 ### Pending Todos
 
@@ -157,6 +161,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-27T16:02:50.122Z
-Stopped at: Completed 08-02-PLAN.md
+Last session: 2026-03-28T15:16:24.295Z
+Stopped at: Completed 09-02-PLAN.md
 Resume file: None
