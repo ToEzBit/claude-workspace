@@ -44,5 +44,15 @@ function initSchema(db: Database.Database): void {
       data       TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_chunks_session ON output_chunks(session_id, seq);
+    CREATE TABLE IF NOT EXISTS config (
+      key   TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS push_subscriptions (
+      endpoint   TEXT PRIMARY KEY,
+      p256dh     TEXT NOT NULL,
+      auth       TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
   `)
 }
