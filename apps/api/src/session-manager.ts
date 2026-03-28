@@ -4,6 +4,7 @@ import { randomUUID } from 'crypto'
 import type { SessionInfo, SessionStatus } from '@workspace/types'
 import { SessionStore } from './session-store.js'
 import type { SessionUpsertData } from './session-store.js'
+import type { PushService } from './push-service.js'
 
 const OUTPUT_BUFFER_MAX = 2000
 const IDLE_DEBOUNCE_MS = 1500
@@ -25,7 +26,7 @@ export interface SessionRecord {
 export class SessionManager {
   private sessions = new Map<string, SessionRecord>()
 
-  constructor(private store?: SessionStore) {}
+  constructor(private store?: SessionStore, private pushService?: PushService) {}
 
   private upsertRecord(record: SessionRecord): void {
     if (!this.store) return
@@ -125,10 +126,17 @@ export class SessionManager {
   setStatus(idOrRecord: SessionRecord | string, status: SessionStatus): void {
     const record = typeof idOrRecord === 'string' ? this.sessions.get(idOrRecord) : idOrRecord
     if (!record || record.status === status) return
+    const previousStatus = record.status   // capture before overwrite
     record.status = status
     record.lastActiveAt = new Date().toISOString()
     record.statusListeners.forEach((fn) => fn(status))
     this.upsertRecord(record)
+    // Fire push notification (Phase 9)
+    this.pushService?.onStatusChange(
+      { id: record.id, name: record.name, status: record.status },
+      previousStatus,
+      status,
+    )
   }
 
   reopen(id: string): SessionRecord | null {
