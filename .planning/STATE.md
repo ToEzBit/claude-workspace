@@ -1,30 +1,32 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.1
-milestone_name: Persistence & Notifications
-status: unknown
-stopped_at: Completed 09-push-notifications 09-03-PLAN.md (Phase 09 complete)
-last_updated: "2026-03-29T11:18:40.937Z"
+milestone: v1.2
+milestone_name: Cyberpunk Visual Refresh
+status: planning
+stopped_at: Milestone v1.2 started — defining requirements
+last_updated: "2026-03-29T00:00:00.000Z"
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 8
-  completed_plans: 8
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-03-26)
+See: .planning/PROJECT.md (updated 2026-03-29)
 
 **Core value:** Control any number of live Claude Code sessions from the browser, with full interactive PTY fidelity — no terminal required.
-**Current focus:** Phase 09 — push-notifications
+**Current focus:** v1.2 Cyberpunk Visual Refresh — defining requirements
 
 ## Current Position
 
-Phase: 09
-Plan: Not started
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-03-29 — Milestone v1.2 started
 
 ## Performance Metrics
 

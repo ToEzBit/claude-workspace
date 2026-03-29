@@ -8,6 +8,16 @@ A personal web dashboard for managing multiple Claude Code CLI sessions through 
 
 You can control any number of live Claude Code sessions from the browser, with full interactive PTY fidelity — no terminal required.
 
+## Current Milestone: v1.2 Cyberpunk Visual Refresh
+
+**Goal:** Redesign the entire UI with an 8-bit cyberpunk aesthetic — pixel fonts, neon glow, scanline overlay, and glitch effects — while keeping the existing teal color palette.
+
+**Target features:**
+- Global theme: pixel/bitmap font, neon glow borders, scanline CRT overlay, ASCII decorations
+- Session Dashboard: cyberpunk card style, neon status badges, glitch animation
+- Terminal Pane: cyberpunk session header, updated xterm.js theme
+- Modals & Forms: cyberpunk panel style (no border-radius, neon border)
+
 ## Current State
 
 **v1.1 Persistence & Notifications shipped 2026-03-29** — AFK-capable dashboard.
@@ -18,7 +28,7 @@ You can control any number of live Claude Code sessions from the browser, with f
 - Push notifications active (VAPID, web-push)
 - Session persistence via SQLite (WAL mode, 10k output ring buffer)
 
-**Next milestone:** v1.2 (planning)
+**Next milestone:** v1.2 Cyberpunk Visual Refresh (in progress)
 
 ## Requirements
 
@@ -51,6 +61,13 @@ You can control any number of live Claude Code sessions from the browser, with f
 - ✓ User can enable/disable push notifications via in-app toggle — v1.1
 
 ### Active (v1.2)
+
+- [ ] Global theme: pixel/bitmap font (heading/label/button), neon glow teal accent, scanline CRT overlay, ASCII decorations
+- [ ] Session Dashboard: cyberpunk card style with neon border, pixel status badges, glitch animation on active elements
+- [ ] Terminal Pane: cyberpunk session header, xterm.js theme updated to match cyberpunk palette
+- [ ] Modals & Forms: cyberpunk panel style — no border-radius, neon border, pixel typography
+
+### Deferred to v1.3+
 
 - [ ] Export session conversation history as Markdown or plain text
 - [ ] Multi-pane view (side-by-side sessions in one tab)
@@ -118,4 +135,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-03-29 after v1.1 milestone*
+*Last updated: 2026-03-29 after v1.2 milestone start*
