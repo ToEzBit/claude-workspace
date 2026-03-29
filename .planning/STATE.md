@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Cyberpunk Visual Refresh
-status: ready
-stopped_at: Roadmap created — ready to plan Phase 10
-last_updated: "2026-03-29T00:00:00.000Z"
+status: unknown
+stopped_at: Completed 10-01-PLAN.md
+last_updated: "2026-03-29T15:56:04.258Z"
 progress:
   total_phases: 3
   completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
+  total_plans: 2
+  completed_plans: 1
 ---
 
 # Project State
@@ -19,18 +19,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-29)
 
 **Core value:** Control any number of live Claude Code sessions from the browser, with full interactive PTY fidelity — no terminal required.
-**Current focus:** v1.2 Cyberpunk Visual Refresh — Phase 10 ready to plan
+**Current focus:** Phase 10 — global-theme-foundation
 
 ## Current Position
 
-Phase: Phase 10 — Global Theme Foundation (not started)
-Plan: —
-Status: Roadmap complete, awaiting phase planning
-Last activity: 2026-03-29 — v1.2 roadmap created (Phases 10–12)
-
-```
-v1.2 Progress: [░░░░░░░░░░░░░░░░░░░░] 0/3 phases
-```
+Phase: 10 (global-theme-foundation) — EXECUTING
+Plan: 2 of 2
 
 ## Performance Metrics
 
@@ -64,6 +58,7 @@ v1.2 Progress: [░░░░░░░░░░░░░░░░░░░░] 0/
 | Phase 09-push-notifications P01 | 197 | 2 tasks | 11 files |
 | Phase 09-push-notifications P03 | 2 | 2 tasks | 5 files |
 | Phase 09-push-notifications P03 | 30 | 3 tasks | 7 files |
+| Phase 10-global-theme-foundation P01 | 2 | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -140,6 +135,9 @@ Recent decisions affecting current work:
 - [Phase 09-push-notifications]: PushToggle returns null when Notification API or serviceWorker not available — hides on unsupported browsers
 - [Phase 09-push-notifications]: PushToggle uses mounted state guard to avoid SSR hydration mismatch when checking Notification/serviceWorker APIs
 - [Phase 09-push-notifications]: working→idle transition added to notification triggers — primary 'Claude finished' signal alongside waiting→idle
+- [Phase 10]: --radius overridden to 0 in .dark block for sharp corners globally across shadcn components
+- [Phase 10]: body::before/after (scanline/vignette) use pointer-events:none to never block interactive elements
+- [Phase 10]: bg-background/text-foreground removed from body className — cyberpunk tokens in globals.css body rule take precedence
 
 ### Pending Todos
 
@@ -161,6 +159,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-29T00:00:00.000Z
-Stopped at: v1.2 roadmap created — Phases 10–12 defined
+Last session: 2026-03-29T15:56:04.254Z
+Stopped at: Completed 10-01-PLAN.md
 Resume file: None
