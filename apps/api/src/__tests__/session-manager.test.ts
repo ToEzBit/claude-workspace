@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { nodePtyMock, mockPtyInstance, resetMockPty, simulateOutput, getSpawnArgs } from './helpers/pty-mock.js'
+import { nodePtyMock, mockPtyInstance, resetMockPty, simulateOutput, simulateExit, getSpawnArgs } from './helpers/pty-mock.js'
 
 // Mock node-pty before importing SessionManager
 vi.mock('node-pty', () => nodePtyMock)
@@ -141,17 +141,17 @@ describe('SessionManager', () => {
       expect(record.flags).toEqual([])
     })
 
-    it('reopen() preserves original flags (included after --resume and --session-id)', () => {
+    it('reopen() preserves original flags (included after --resume --fork-session --session-id)', () => {
       const flags = ['--dangerously-skip-permissions', '--verbose']
       const record = manager.create('/tmp', undefined, flags)
       manager.kill(record.id)
       // Clear mock call history to isolate reopen's spawn call
       nodePtyMock.spawn.mockClear()
       manager.reopen(record.id)
-      // reopen() now prepends --resume <conversationId> --session-id <newId> before user flags
+      // reopen() prepends --resume <conversationId> --fork-session --session-id <newId> before user flags
       expect(nodePtyMock.spawn).toHaveBeenCalledWith(
         'claude',
-        expect.arrayContaining(['--resume', '--dangerously-skip-permissions', '--verbose']),
+        expect.arrayContaining(['--resume', '--fork-session', '--dangerously-skip-permissions', '--verbose']),
         expect.objectContaining({ cwd: '/tmp' })
       )
     })
@@ -248,7 +248,7 @@ describe('SessionManager with SessionStore', () => {
     expect(mockStore.upsert.mock.calls[0][0]).toMatchObject({ name: 'new name' })
   })
 
-  it('reopen() passes --resume <conversationId> as first two args to pty.spawn', () => {
+  it('reopen() passes --resume <conversationId> --fork-session --session-id <newId> to pty.spawn', () => {
     const record = manager.create('/tmp')
     const originalConvId = record.conversationId!
     manager.kill(record.id)
@@ -257,6 +257,45 @@ describe('SessionManager with SessionStore', () => {
     const args = getSpawnArgs()
     expect(args[0]).toBe('--resume')
     expect(args[1]).toBe(originalConvId)
+    expect(args[2]).toBe('--fork-session')
+    expect(args[3]).toBe('--session-id')
+    expect(args[4]).toMatch(/^[0-9a-f-]{36}$/)
+  })
+
+  it('reopen() reverts conversationId when Claude outputs "No conversation found" error', () => {
+    const record = manager.create('/tmp')
+    const originalConvId = record.conversationId!
+    manager.kill(record.id)
+    resetMockPty()
+    manager.reopen(record.id)
+    // Simulate Claude CLI emitting the fatal error before exiting
+    simulateOutput('No conversation found with session ID: ' + originalConvId)
+    // conversationId must revert so the next reopen() can still target the original session
+    expect(record.conversationId).toBe(originalConvId)
+  })
+
+  it('reopen() reverts conversationId on exit if Claude never produced valid output', async () => {
+    const record = manager.create('/tmp')
+    const originalConvId = record.conversationId!
+    manager.kill(record.id)
+    resetMockPty()
+    manager.reopen(record.id)
+    // Simulate Claude process exiting immediately without any meaningful output
+    simulateExit(1)
+    await new Promise(r => setTimeout(r, 10))
+    expect(record.conversationId).toBe(originalConvId)
+  })
+
+  it('reopen() keeps new conversationId when Claude produces valid output', () => {
+    const record = manager.create('/tmp')
+    manager.kill(record.id)
+    resetMockPty()
+    manager.reopen(record.id)
+    const newConvId = record.conversationId!
+    // Simulate normal Claude output (not an error)
+    simulateOutput('Welcome to Claude Code')
+    // conversationId should remain the new one assigned by reopen()
+    expect(record.conversationId).toBe(newConvId)
   })
 
   it('flushAll() calls flushChunks for active (non-closed) sessions', () => {

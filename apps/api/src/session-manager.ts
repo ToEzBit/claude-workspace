@@ -143,8 +143,9 @@ export class SessionManager {
     const record = this.sessions.get(id)
     if (!record || record.status !== 'closed') return null
 
+    const previousConversationId = record.conversationId
     const newConversationId = randomUUID()
-    const spawnArgs = ['--resume', record.conversationId ?? '', '--session-id', newConversationId, ...record.flags]
+    const spawnArgs = ['--resume', record.conversationId ?? '', '--fork-session', '--session-id', newConversationId, ...record.flags]
     const ptyProcess = pty.spawn('claude', spawnArgs, {
       name: 'xterm-256color',
       cols: 80,
@@ -162,6 +163,10 @@ export class SessionManager {
 
     let idleTimer: ReturnType<typeof setTimeout> | null = null
     let recentChunks = ''
+    // Track whether Claude successfully started (received non-error output).
+    // If the process exits without establishing the conversation, we revert
+    // conversationId so that the next reopen() can still resume the original session.
+    let conversationEstablished = false
 
     ptyProcess.onData((data) => {
       record.lastActiveAt = new Date().toISOString()
@@ -175,8 +180,17 @@ export class SessionManager {
       // Accumulate recent chunks for multi-chunk pattern matching (last 500 chars)
       recentChunks = (recentChunks + data).slice(-500)
 
+      // Detect Claude CLI fatal error: "No conversation found with session ID" means
+      // the resume target doesn't exist — revert to the previous conversationId so
+      // the next reopen attempt can retry with the same (or a valid) target.
+      if (recentChunks.includes('No conversation found with session ID')) {
+        record.conversationId = previousConversationId
+        return
+      }
+
       // Detect tool call approval prompt: ╭ + ❯ Yes in recent output
       if (recentChunks.includes('╭') && recentChunks.includes('❯ Yes')) {
+        conversationEstablished = true
         this.setStatus(record, 'waiting for input')
         if (idleTimer) clearTimeout(idleTimer)
         recentChunks = '' // Clear to avoid re-triggering on the same prompt
@@ -184,6 +198,7 @@ export class SessionManager {
       }
 
       // Transition to working on any data
+      conversationEstablished = true
       this.setStatus(record, 'working')
       if (idleTimer) clearTimeout(idleTimer)
       idleTimer = setTimeout(() => {
@@ -193,6 +208,12 @@ export class SessionManager {
 
     ptyProcess.onExit(() => {
       if (idleTimer) clearTimeout(idleTimer)
+      // If Claude exited without ever establishing the conversation (e.g. the
+      // --resume target did not exist), revert conversationId so that the next
+      // reopen() attempt still targets the original valid conversation.
+      if (!conversationEstablished) {
+        record.conversationId = previousConversationId
+      }
       this.setStatus(record, 'closed')
       this.upsertRecord(record)
       this.store?.flushChunks(record.id, [...record.outputBuffer])
