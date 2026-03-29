@@ -2,11 +2,11 @@
 gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Cyberpunk Visual Refresh
-status: planning
-stopped_at: Milestone v1.2 started — defining requirements
+status: ready
+stopped_at: Roadmap created — ready to plan Phase 10
 last_updated: "2026-03-29T00:00:00.000Z"
 progress:
-  total_phases: 0
+  total_phases: 3
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -19,20 +19,24 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-29)
 
 **Core value:** Control any number of live Claude Code sessions from the browser, with full interactive PTY fidelity — no terminal required.
-**Current focus:** v1.2 Cyberpunk Visual Refresh — defining requirements
+**Current focus:** v1.2 Cyberpunk Visual Refresh — Phase 10 ready to plan
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: Phase 10 — Global Theme Foundation (not started)
 Plan: —
-Status: Defining requirements
-Last activity: 2026-03-29 — Milestone v1.2 started
+Status: Roadmap complete, awaiting phase planning
+Last activity: 2026-03-29 — v1.2 roadmap created (Phases 10–12)
+
+```
+v1.2 Progress: [░░░░░░░░░░░░░░░░░░░░] 0/3 phases
+```
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 0 (v1.1)
+- Total plans completed: 0 (v1.2)
 - Average duration: -
 - Total execution time: 0 hours
 
@@ -44,26 +48,12 @@ Last activity: 2026-03-29 — Milestone v1.2 started
 
 **Recent Trend:**
 
-- Last 5 plans: none yet (v1.1)
+- Last 5 plans: none yet (v1.2)
 - Trend: -
 
 *Updated after each plan completion*
 
-**v1.0 historical reference:**
-| Phase 01-foundation P01 | 3 | 2 tasks | 19 files |
-| Phase 01-foundation P02 | 2min | 2 tasks | 6 files |
-| Phase 01-foundation P03 | checkpoint-review | 2 tasks | 5 files |
-| Phase 01-foundation P04 | 8 | 2 tasks | 5 files |
-| Phase 02-terminal-pane P01 | 6 | 3 tasks | 19 files |
-| Phase 02-terminal-pane P02 | 60 | 3 tasks | 7 files |
-| Phase 03 P02 | 10 | 2 tasks | 10 files |
-| Phase 03-dashboard-status P01 | 6 | 3 tasks | 10 files |
-| Phase 03-dashboard-status P03 | 2 | 2 tasks | 6 files |
-| Phase 03 P05 | 15 | 2 tasks | 2 files |
-| Phase 04-ux-polish P01 | 10 | 2 tasks | 3 files |
-| Phase 04-ux-polish P02 | 2 | 2 tasks | 7 files |
-| Phase 05-ux-fixes P01 | 3 | 2 tasks | 4 files |
-| Phase 06 P01 | 1 | 2 tasks | 3 files |
+**v1.1 historical reference:**
 | Phase 07-session-persistence P01 | 3 | 3 tasks | 7 files |
 | Phase 07-session-persistence P02 | 5 | 2 tasks | 5 files |
 | Phase 07-session-persistence P03 | 5 | 2 tasks | 9 files |
@@ -139,9 +129,6 @@ Recent decisions affecting current work:
 - [Phase 08-pwa-installability]: BeforeInstallPromptEvent declared with local interface — not in TypeScript lib.dom.d.ts, must be typed manually
 - [Phase 08-pwa-installability]: InstallButton renders null when canInstall=false — no layout impact when hidden in SessionHeader
 - [Phase 08-pwa-installability]: IOSInstallBanner uses localStorage key ios-install-banner-dismissed for persistent dismissal across page reloads
-- [Phase 08-pwa-installability]: BeforeInstallPromptEvent declared with local interface — not in TypeScript lib.dom.d.ts, must be typed manually
-- [Phase 08-pwa-installability]: InstallButton renders null when canInstall=false — no layout impact when hidden in SessionHeader
-- [Phase 08-pwa-installability]: IOSInstallBanner uses localStorage key ios-install-banner-dismissed for persistent dismissal across page reloads
 - [Phase 09]: unreadCount resets on page load (acceptable for personal tool) -- only entries persist
 - [Phase 09]: previousStatusesRef (useRef Map) tracks prior statuses for transition detection without re-render loop
 - [Phase 09]: Transition detection: only waiting-for-input, idle-after-waiting, and closed events are logged (D-17)
@@ -158,12 +145,12 @@ Recent decisions affecting current work:
 
 None.
 
-### Known Risks (v1.1)
+### Known Risks (v1.2)
 
-- [Phase 7]: Inspect existing `outputBuffer: string[]` in session-manager.ts before writing persistence flush — if chunks are already decoded strings, base64 encoding may not be necessary; if raw Buffers, base64 is required to avoid ANSI corruption across chunk boundaries
-- [Phase 7]: Ring buffer flush on session close only (not on every onData) — history for sessions active at SIGKILL may be incomplete; document this limitation
-- [Phase 9]: VAPID keys must be generated once before writing any push code — regeneration silently breaks all subscriptions with no recovery path
-- [Phase 9]: iOS push behavior (timing, permission wording, background delivery reliability) needs empirical testing on a real device; simulators do not support push
+- [Phase 10]: Press Start 2P is a very small font — verify legibility at typical label sizes (12–14px) before committing; VT323 is larger and may be preferred for body labels
+- [Phase 10]: Scanline overlay z-index must sit above all content but below interactive elements (pointer-events: none required) — test over modals and dropdowns
+- [Phase 12]: xterm.js theme overrides are applied at Terminal instantiation; if TerminalView reinitializes on route change, theme must be re-applied in the same useEffect — verify no flash of default theme
+- [Phase 12]: Neon glow via box-shadow on focused inputs may conflict with shadcn's ring utility classes — audit which CSS wins and override at the right layer
 
 ### Quick Tasks Completed
 
@@ -174,6 +161,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-28T15:46:09.139Z
-Stopped at: Completed 09-push-notifications 09-03-PLAN.md (Phase 09 complete)
+Last session: 2026-03-29T00:00:00.000Z
+Stopped at: v1.2 roadmap created — Phases 10–12 defined
 Resume file: None
