@@ -228,6 +228,7 @@ export class SessionManager {
     if (!record) return false
     try { record.pty.kill('SIGTERM') } catch { /* already dead */ }
     this.sessions.delete(id)
+    this.store?.delete(id)
     return true
   }
 
@@ -241,7 +242,8 @@ export class SessionManager {
     }
     this.setStatus(record, 'closed')
     this.store?.flushChunks(record.id, [...record.outputBuffer])
-    // Soft-delete: keep in Map for history replay (D-12)
+    this.store?.delete(record.id)
+    this.sessions.delete(id)
     return true
   }
 

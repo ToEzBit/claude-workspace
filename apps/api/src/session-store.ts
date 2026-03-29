@@ -27,6 +27,7 @@ export interface SessionRow {
 export class SessionStore {
   private upsertStmt: Database.Statement
   private deleteChunksStmt: Database.Statement
+  private deleteSessionStmt: Database.Statement
   private insertChunkStmt: Database.Statement
   private pruneStmt: Database.Statement
   private loadAllStmt: Database.Statement
@@ -44,6 +45,7 @@ export class SessionStore {
         last_active_at = excluded.last_active_at
     `)
     this.deleteChunksStmt = db.prepare('DELETE FROM output_chunks WHERE session_id = ?')
+    this.deleteSessionStmt = db.prepare('DELETE FROM sessions WHERE id = ?')
     this.insertChunkStmt  = db.prepare(
       'INSERT INTO output_chunks (session_id, seq, data) VALUES (?, ?, ?)'
     )
@@ -69,6 +71,11 @@ export class SessionStore {
 
   upsert(data: SessionUpsertData): void {
     this.upsertStmt.run(data)
+  }
+
+  delete(id: string): void {
+    this.deleteChunksStmt.run(id)
+    this.deleteSessionStmt.run(id)
   }
 
   flushChunks(sessionId: string, chunks: string[]): void {
