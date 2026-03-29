@@ -54,6 +54,56 @@
 
 ---
 
+## Milestone: v1.1 — Persistence & Notifications
+
+**Shipped:** 2026-03-29
+**Phases:** 3 | **Plans:** 8 | **Timeline:** 3 days (2026-03-27 → 2026-03-29)
+
+### What Was Built
+
+- SQLite session persistence via better-sqlite3 (WAL mode, 10k-cap ring buffer, unit-tested SessionStore)
+- SessionManager fully wired to SQLite — every state change persists; SIGTERM flushes cleanly
+- Startup session reload — closed sessions rehydrate from DB with lazy output replay
+- PWA manifest + service worker — app installable to iOS/Android home screen
+- Chrome/Edge install button + iOS Safari install banner
+- VAPID-based push notifications (web-push) — backend generates keys once, stores in SQLite
+- In-app notification bell (Zustand + localStorage) with unread badge and history log
+- PushToggle component + usePushSubscription hook + SW push handler — full frontend lifecycle
+
+### What Worked
+
+- **Bottom-up phase ordering**: DB layer (Phase 7) → PWA foundation (Phase 8) → Push (Phase 9) — each built on a stable previous layer
+- **SessionStore as injected dependency**: Constructor injection made unit testing trivial (in-memory DB, no mocks)
+- **tsup externalize pattern**: Establishing the `--external better-sqlite3` pattern in Phase 7 made externalizing `web-push` in Phase 9 a copy-paste
+- **INSERT OR IGNORE for VAPID init**: Idempotent key generation — restarts never overwrite existing subscriptions
+- **Debug workflow**: Three bugs caught and fixed post-phase (reopen session ID corruption, ghost sessions after restart) — GSD debug subagent handled them efficiently
+
+### What Was Inefficient
+
+- **iOS PWA requires production build**: Discovered during Phase 8 UAT that `next dev` doesn't serve manifest/SW correctly for iOS install — had to document as constraint and retest on `next start`
+- **Push trigger tuned post-phase**: Initially sent push only on `waiting→idle`, but users actually want `working→idle` too — required a fix commit after phase 9 verification
+- **Ghost session bug not caught during phase**: The `SessionStore.delete()` gap (kill/remove not deleting from DB) wasn't caught in Phase 7 testing — manifested only when restart was tested end-to-end
+
+### Patterns Established
+
+- `tsup --external` for every native/CJS-only package (better-sqlite3, web-push)
+- `INSERT OR IGNORE` for config table init (VAPID keys, any singleton config)
+- PWA testing must use `next start` (production mode) — not `next dev`
+- Push notification trigger: capture `previousStatus` before overwriting in `setStatus()` to enable `working→idle` detection
+
+### Key Lessons
+
+1. **Production-only PWA features require a production test environment** — build a `npm run test:pwa` script that spins up `next start` rather than testing in dev mode
+2. **Hard-delete must accompany soft-delete** — any "delete" path that only mutates in-memory state and writes `status=closed` to DB will produce ghost rows on restart; always pair with a `store.delete()` call
+3. **Push subscriptions need graceful stale cleanup** — 410/404 responses from push providers must auto-remove the subscription row, otherwise stale subs accumulate silently
+
+### Cost Observations
+
+- Model mix: primarily Sonnet 4.6 (balanced profile)
+- Notable: 3 days for 3 phases (persistence, PWA, push) — similar velocity to v1.0
+
+---
+
 ## Cross-Milestone Trends
 
 ### Process Evolution
@@ -61,14 +111,18 @@
 | Milestone | Phases | Plans | Key Change |
 |-----------|--------|-------|------------|
 | v1.0 | 6 | 16 | Initial project — established all baseline patterns |
+| v1.1 | 3 | 8 | Added persistence layer; first PWA/push features |
 
 ### Cumulative Quality
 
 | Milestone | Tests | Notes |
 |-----------|-------|-------|
 | v1.0 | 101 | 85 API + 12 web + 4 integration |
+| v1.1 | 111+ | +10 SessionStore unit tests; PWA/push covered by E2E UAT |
 
 ### Top Lessons (Verified Across Milestones)
 
 1. Backend-first phase ordering reduces integration surprises
 2. PTY lifecycle independence from WebSocket is a correctness requirement, not a nice-to-have
+3. Hard-delete must accompany soft-delete — status-only updates in DB produce ghost rows on restart
+4. Production-mode testing required for any PWA/SW feature — dev server behaves differently

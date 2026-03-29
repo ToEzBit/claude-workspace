@@ -8,22 +8,17 @@ A personal web dashboard for managing multiple Claude Code CLI sessions through 
 
 You can control any number of live Claude Code sessions from the browser, with full interactive PTY fidelity — no terminal required.
 
-## Current Milestone: v1.1 Persistence & Notifications
-
-**Goal:** ใช้งานได้แบบ AFK — sessions ไม่หายหลัง server restart และรับ push notification เมื่อ Claude รอ input หรือทำงานเสร็จ
-
-**Target features:**
-- Session Persistence (survive server restart, history replay, reopen)
-- PWA installable (home screen shortcut)
-- Push Notifications (waiting for input, idle, session error — toggle on/off)
-
 ## Current State
 
-**v1.0 MVP shipped 2026-03-26** — fully functional personal dashboard.
+**v1.1 Persistence & Notifications shipped 2026-03-29** — AFK-capable dashboard.
 
-- ~24,000 lines of TypeScript across monorepo (apps/api + apps/web + packages/types)
-- 101 automated tests passing (85 API + 12 web + 4 integration)
-- Stack: Fastify 5 + node-pty 1.1.0 + Next.js 16 + xterm.js 6 + Zustand
+- ~36,000 lines of TypeScript across monorepo (apps/api + apps/web + packages/types)
+- Stack: Fastify 5 + node-pty 1.1.0 + Next.js 16 + xterm.js 6 + Zustand + better-sqlite3
+- PWA installable (iOS/Android home screen)
+- Push notifications active (VAPID, web-push)
+- Session persistence via SQLite (WAL mode, 10k output ring buffer)
+
+**Next milestone:** v1.2 (planning)
 
 ## Requirements
 
@@ -44,21 +39,23 @@ You can control any number of live Claude Code sessions from the browser, with f
 - ✓ Session rename inline in dashboard — v1.0
 - ✓ Configurable CORS origin via ALLOWED_ORIGIN env var — v1.0
 
-### Active (v1.1)
+### Validated (v1.1)
 
-- [ ] Session metadata and ring buffer persisted to disk — survives server restart
-- [ ] Persisted sessions appear in dashboard as closed with history replay available
-- [ ] Reopen a persisted session spawns new PTY with original name, cwd, and flags
-- [ ] Next.js app ships as PWA (manifest, service worker, installable)
-- [ ] Push notification sent when session transitions to "waiting for input"
-- [ ] Push notification sent when session transitions to "idle" (work complete)
-- [ ] Push notification sent when session exits unexpectedly (error/crash)
-- [ ] User can enable/disable push notifications via in-app toggle
+- ✓ Session metadata and ring buffer persisted to disk — survives server restart — v1.1
+- ✓ Persisted sessions appear in dashboard as closed with history replay available — v1.1
+- ✓ Reopen a persisted session spawns new PTY with original name, cwd, and flags — v1.1
+- ✓ Next.js app ships as PWA (manifest, service worker, installable) — v1.1
+- ✓ Push notification sent when session transitions to "waiting for input" — v1.1
+- ✓ Push notification sent when session transitions to "idle" (work complete) — v1.1
+- ✓ Push notification sent when session exits unexpectedly (error/crash) — v1.1
+- ✓ User can enable/disable push notifications via in-app toggle — v1.1
 
-### Future (v1.2+)
+### Active (v1.2)
 
 - [ ] Export session conversation history as Markdown or plain text
 - [ ] Multi-pane view (side-by-side sessions in one tab)
+
+### Future (v1.3+)
 
 ### Out of Scope
 
@@ -97,6 +94,11 @@ You can control any number of live Claude Code sessions from the browser, with f
 | pnpm v10 onlyBuiltDependencies for node-pty | pnpm strips execute bits; required for native module build scripts | ✓ Good — documented in package.json |
 | ALLOWED_ORIGIN env var with localhost:3000 fallback | No breaking change when unset; configurable for non-local deploys | ✓ Good |
 | tsup onSuccess removed from config → moved to dev script | Build script was starting server process unexpectedly in CI | ✓ Good — production builds clean |
+| better-sqlite3 externalized in tsup (not bundled) | Native .node binding cannot be bundled by esbuild | ✓ Good — required pattern for native modules |
+| SessionStore.delete() for hard-delete on kill/remove | Soft-delete left ghost rows that loadAll() rehydrated on restart | ✓ Good — fixed ghost-session bug |
+| PWA production-only (next start, not dev server) | Dev server doesn't serve manifest/SW correctly for iOS install | ✓ Good — documented as constraint |
+| VAPID keys generated once, stored in SQLite config table | Keys must be stable across restarts for subscription validity | ✓ Good — INSERT OR IGNORE on init |
+| Push sent on working→idle transition (not just waiting→idle) | Users care about work completing, not only approval prompts | ✓ Good — matches real usage |
 
 ## Evolution
 
@@ -116,4 +118,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-03-26 after milestone v1.1 started*
+*Last updated: 2026-03-29 after v1.1 milestone*

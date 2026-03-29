@@ -1,5 +1,22 @@
 # Milestones
 
+## v1.1 Persistence & Notifications (Shipped: 2026-03-29)
+
+**Phases completed:** 3 phases, 8 plans, 18 tasks
+
+**Key accomplishments:**
+
+- better-sqlite3 native module installed and wired as SQLite singleton with WAL mode; SessionStore data-access class provides idempotent upsert, transactional chunk flush with 10,000-cap, and prune-to-100 — all verified by 10 unit tests using in-memory DB
+- SessionManager wired to SQLite via SessionStore injection: every create/status/name change upserts to DB, outputBuffer flushed on close, reopen passes --resume + --session-id to Claude CLI
+- Persisted sessions load on startup as closed records with lazy SQLite output replay; SIGTERM gracefully flushes all active buffers before killing PTYs
+- Next.js PWA manifest at /manifest.webmanifest, service worker with skipWaiting/clients.claim, three maskable PNG icons, and ServiceWorkerRegistrar component — app now satisfies browser installability checks
+- PWA install UX with useInstallPrompt hook, Chrome/Edge Install button in SessionHeader, and iOS Safari Add to Home Screen banner in SessionDashboard
+- PushSubscriptionStore
+- Zustand notification log with localStorage persistence, teal bell icon badge in dashboard header, and session status transition detection feeding log entries
+- Service worker push handler, usePushSubscription hook with permission/subscription lifecycle, and PushToggle component wired into SessionDashboard header
+
+---
+
 ## v1.0 MVP (Shipped: 2026-03-26)
 
 **Phases completed:** 6 phases, 16 plans, 33 tasks
