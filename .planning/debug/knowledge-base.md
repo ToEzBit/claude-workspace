@@ -19,3 +19,11 @@ Resolved debug sessions. Used by `gsd-debugger` to surface known-pattern hypothe
 - **Fix:** Added --fork-session to reopen() spawnArgs. Added previousConversationId tracking and a conversationEstablished flag; onData reverts conversationId on "No conversation found" pattern; onExit reverts to previousConversationId if conversationEstablished is still false before persisting to DB.
 - **Files changed:** apps/api/src/session-manager.ts, apps/api/src/__tests__/session-manager.test.ts
 ---
+
+## session-ghost-after-restart — deleted sessions reappear in GET /sessions after API server restart
+- **Date:** 2026-03-29
+- **Error patterns:** deleted session, reappear, restart, GET /sessions, ghost session, loadAll, status closed
+- **Root cause:** SessionManager.kill() and remove() both wrote or left the sessions row in SQLite (kill() upserted status='closed'; remove() only deleted from the in-memory Map). On restart, SessionStore.loadAll() used SELECT * with no status filter and app.ts unconditionally called loadRecord() for every row, re-hydrating all deleted sessions into memory.
+- **Fix:** Added SessionStore.delete(id) which deletes output_chunks then sessions row. Wired it into kill() (after flushChunks, replaces the soft-delete comment) and remove() (after this.sessions.delete(id)). Deleted sessions now vanish from DB immediately so loadAll() on restart cannot surface them.
+- **Files changed:** apps/api/src/session-store.ts, apps/api/src/session-manager.ts
+---
