@@ -47,7 +47,7 @@ Declared values (multiples of 4):
 | 3xl | 64px | Page-level spacing |
 
 Exceptions:
-- Topbar padding: 8px top/bottom, 20px left/right
+- Topbar padding: 8px top/bottom, 24px left/right (mock shows ~20px; rounded up to 24px — nearest valid multiple of 4, intentional rounding)
 - Filter chip padding: 4px 8px (xs sm)
 - Corner bracket pseudo-elements: 8px × 8px, 2px border-width
 
