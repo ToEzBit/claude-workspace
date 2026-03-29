@@ -52,6 +52,30 @@
     --chart-3: oklch(0.769 0.188 70.08);
     --chart-4: oklch(0.627 0.265 303.9);
     --chart-5: oklch(0.645 0.246 16.439);
+
+    /* Cyberpunk color palette (per D-15) */
+    --teal: #00e5c0;
+    --teal-dim: #00a88a;
+    --teal-dark: #003d32;
+    --bg: #07080f;
+    --bg-panel: #0c0e18;
+    --bg-card: #0f1120;
+    --text: #c0ffe8;
+    --text-dim: #6699aa;
+    --amber: #ffb700;
+    --red: #ff2255;
+    --green: #39ff7a;
+    --gray: #334;
+
+    /* Glow tokens (per D-13, D-14) */
+    --teal-glow: 0 0 6px #00e5c0, 0 0 18px #00e5c0aa, 0 0 40px #00e5c044;
+    --teal-glow-sm: 0 0 4px #00e5c0, 0 0 10px #00e5c066;
+    --amber-glow: 0 0 6px #ffb700, 0 0 18px #ffb700aa;
+    --green-glow: 0 0 6px #39ff7a, 0 0 18px #39ff7a88;
+    --red-glow: 0 0 6px #ff2255, 0 0 18px #ff225588;
+
+    /* Sharp corners globally (per D-17) */
+    --radius: 0;
   }
 }
 
@@ -61,7 +85,90 @@
     outline-color: var(--ring);
   }
   body {
-    background-color: var(--background);
-    color: var(--foreground);
+    font-family: var(--font-mono), 'Courier New', Courier, monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    background-color: var(--bg);
+    color: var(--text);
+  }
+}
+
+@layer base {
+  h1, h2, h3, .pixel {
+    font-family: var(--font-pixel), 'Courier New', monospace;
+  }
+
+  h1 { font-size: 10px; letter-spacing: 0.08em; }
+  h2 { font-size: 8px; letter-spacing: 0.05em; }
+  h3 { font-size: 7px; letter-spacing: 0.05em; }
+
+  /* Scanline overlay — CRT effect (per D-06, D-07) */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0, 0, 0, 0.15) 2px,
+      rgba(0, 0, 0, 0.15) 4px
+    );
+  }
+
+  /* Vignette overlay (per D-08) */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.6) 100%);
+  }
+}
+
+@layer components {
+  /* Neon panel base class (per D-16, D-20) */
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--teal-dim);
+    box-shadow: var(--teal-glow-sm), inset 0 0 20px rgba(0, 229, 192, 0.03);
+    position: relative;
+  }
+
+  .panel::before,
+  .panel::after {
+    content: '';
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-color: var(--teal);
+    border-style: solid;
+    z-index: 1;
+  }
+
+  .panel::before {
+    top: -1px;
+    left: -1px;
+    border-width: 2px 0 0 2px;
+  }
+
+  .panel::after {
+    bottom: -1px;
+    right: -1px;
+    border-width: 0 2px 2px 0;
+  }
+
+  /* ASCII divider class (per D-10, D-11) */
+  .ascii-divider {
+    font-family: var(--font-vt), 'Courier New', monospace;
+    font-size: 14px;
+    color: var(--teal-dim);
+    text-align: center;
+    padding: 4px 0;
+    letter-spacing: 1px;
+    user-select: none;
   }
 }
