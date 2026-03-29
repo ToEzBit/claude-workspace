@@ -47,7 +47,7 @@ Declared values (multiples of 4):
 | 3xl | 64px | Page-level spacing |
 
 Exceptions:
-- Topbar padding: 10px top/bottom, 20px left/right (from mock — matches 8pt scale intent)
+- Topbar padding: 8px top/bottom, 20px left/right
 - Filter chip padding: 4px 8px (xs sm)
 - Corner bracket pseudo-elements: 8px × 8px, 2px border-width
 
@@ -65,10 +65,11 @@ Phase 10 establishes three font families with fixed size assignments. Press Star
 | h2 / Section headings | Press Start 2P | 8px | 400 (regular) | 1.2 | 0.05em |
 | h3 / Card labels / Badges / Buttons / Filter chips | Press Start 2P | 7px | 400 (regular) | 1.2 | 0.05em |
 | Body / Paths / Timestamps | Share Tech Mono | 14px | 400 (regular) | 1.6 | normal |
-| ASCII dividers / VT accents | VT323 | 14px | 400 (regular) | 1.0 | 1px |
-| Topbar ASCII accent | VT323 | 13px | 400 (regular) | 1.0 | 2px |
+| ASCII dividers / VT accents / Topbar ASCII accent | VT323 | 14px | 400 (regular) | 1.0 | 1px |
 
 **Weights declared:** 400 (regular) only. Press Start 2P ships as weight 400 only — no bold variant exists.
+
+**Unique sizes: 4** — 7px, 8px, 10px, 14px.
 
 **Source:** CONTEXT.md D-01 through D-05; mock-ui-v1.2.html lines 124–129, 173–187
 
