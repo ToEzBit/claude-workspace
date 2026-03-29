@@ -50,7 +50,10 @@ Full details: `.planning/milestones/v1.1-ROADMAP.md`
   2. All headings, labels, and buttons render in a pixel/bitmap font (Press Start 2P or VT323), visually distinct from monospace prose
   3. Panel and card borders emit a teal/cyan neon glow — visible as a soft halo against the dark background
   4. At least one ASCII art divider or section accent appears on the main dashboard page
-**Plans**: TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 10-01-PLAN.md — CSS tokens, scanline/vignette overlays, typography, .panel class, font loading
+- [ ] 10-02-PLAN.md — ASCII divider in SessionDashboard + unit test + visual verification
 
 ### Phase 11: Dashboard Cyberpunk Styling
 **Goal**: The session dashboard looks and behaves as a cyberpunk control panel — sharp-cornered neon cards, glowing pixel status badges per session state, and a subtle glitch animation on active session names
@@ -88,6 +91,6 @@ Full details: `.planning/milestones/v1.1-ROADMAP.md`
 | 7. Session Persistence | v1.1 | 3/3 | Complete | 2026-03-27 |
 | 8. PWA Installability | v1.1 | 2/2 | Complete | 2026-03-27 |
 | 9. Push and In-App Notifications | v1.1 | 3/3 | Complete | 2026-03-28 |
-| 10. Global Theme Foundation | v1.2 | 0/? | Not started | - |
+| 10. Global Theme Foundation | v1.2 | 0/2 | Not started | - |
 | 11. Dashboard Cyberpunk Styling | v1.2 | 0/? | Not started | - |
 | 12. Terminal and Modals Cyberpunk Styling | v1.2 | 0/? | Not started | - |
