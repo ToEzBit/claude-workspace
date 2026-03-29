@@ -90,6 +90,14 @@ export default function SessionDashboard() {
         )}
       </div>
 
+      {/* ASCII divider (per D-10, D-11, D-12) */}
+      <div
+        className="ascii-divider"
+        aria-hidden="true"
+      >
+        ══╡ SESSIONS ╞══
+      </div>
+
       {/* Session list */}
       <div className="px-4 sm:px-6 lg:px-8 pb-8">
         {sessions.length === 0 ? (
