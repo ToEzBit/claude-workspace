@@ -66,15 +66,16 @@ export default function CreateSessionModal() {
       <DialogTrigger asChild>
         <Button className="gap-1.5">
           <Plus size={16} />
-          New Session
+          NEW SESSION
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>New Session</DialogTitle>
+          <DialogTitle>NEW SESSION</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
+          <div className="space-y-1">
+            <Label className="text-[var(--text-dim)]" style={{ fontFamily: 'var(--font-mono)', fontSize: '12px' }}>WORKING DIRECTORY</Label>
             <Input
               value={cwd}
               onChange={(e) => setCwd(e.target.value)}
@@ -83,7 +84,8 @@ export default function CreateSessionModal() {
               autoFocus
             />
           </div>
-          <div>
+          <div className="space-y-1">
+            <Label className="text-[var(--text-dim)]" style={{ fontFamily: 'var(--font-mono)', fontSize: '12px' }}>NAME (OPTIONAL)</Label>
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -96,11 +98,12 @@ export default function CreateSessionModal() {
               checked={skipPermissions}
               onCheckedChange={(checked) => setSkipPermissions(checked === true)}
             />
-            <Label htmlFor="skip-permissions" className="text-sm text-foreground cursor-pointer">
-              Skip permissions (--dangerously-skip-permissions)
+            <Label htmlFor="skip-permissions" className="cursor-pointer" style={{ fontFamily: 'var(--font-pixel)', fontSize: '7px', color: 'var(--text)', letterSpacing: '0.05em' }}>
+              SKIP PERMISSIONS
             </Label>
           </div>
-          <div>
+          <div className="space-y-1">
+            <Label className="text-[var(--text-dim)]" style={{ fontFamily: 'var(--font-mono)', fontSize: '12px' }}>FLAGS (OPTIONAL)</Label>
             <Input
               value={additionalFlags}
               onChange={(e) => setAdditionalFlags(e.target.value)}
@@ -108,14 +111,14 @@ export default function CreateSessionModal() {
             />
           </div>
           {error && (
-            <p className="text-sm text-destructive">{error}</p>
+            <p className="text-xs" style={{ color: 'var(--red)', fontFamily: 'var(--font-mono)' }}>{error}</p>
           )}
           <Button
             type="submit"
             disabled={!cwd.trim() || submitting}
             className="w-full"
           >
-            {submitting ? 'Creating...' : 'Create Session'}
+            {submitting ? 'LAUNCHING...' : 'LAUNCH SESSION'}
           </Button>
         </form>
       </DialogContent>
