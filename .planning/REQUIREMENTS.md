@@ -22,8 +22,8 @@ Visual refresh to 8-bit cyberpunk aesthetic. Teal primary color unchanged. Layou
 
 ### Terminal Pane
 
-- [ ] **TERM-01**: Session header bar uses cyberpunk style — neon border, pixel font, no border-radius
-- [ ] **TERM-02**: xterm.js theme updated — dark background, teal cursor, cyberpunk-aligned color palette
+- [x] **TERM-01**: Session header bar uses cyberpunk style — neon border, pixel font, no border-radius
+- [x] **TERM-02**: xterm.js theme updated — dark background, teal cursor, cyberpunk-aligned color palette
 
 ### Modals & Forms
 
@@ -62,8 +62,8 @@ Visual refresh to 8-bit cyberpunk aesthetic. Teal primary color unchanged. Layou
 | DASH-01 | Phase 11 | Complete |
 | DASH-02 | Phase 11 | Complete |
 | DASH-03 | Phase 11 | Complete |
-| TERM-01 | Phase 12 | Pending |
-| TERM-02 | Phase 12 | Pending |
+| TERM-01 | Phase 12 | Complete |
+| TERM-02 | Phase 12 | Complete |
 | MODAL-01 | Phase 12 | Pending |
 | MODAL-02 | Phase 12 | Pending |
 | MODAL-03 | Phase 12 | Pending |

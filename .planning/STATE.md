@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Cyberpunk Visual Refresh
 status: unknown
-stopped_at: Completed 11-dashboard-cyberpunk 11-01-PLAN.md
-last_updated: "2026-03-30T16:31:42.096Z"
+stopped_at: "Completed 12-01-PLAN.md (checkpoint:human-verify pending)"
+last_updated: "2026-03-30T17:37:00.313Z"
 progress:
   total_phases: 3
   completed_phases: 2
-  total_plans: 3
-  completed_plans: 3
+  total_plans: 5
+  completed_plans: 4
 ---
 
 # Project State
@@ -19,12 +19,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-29)
 
 **Core value:** Control any number of live Claude Code sessions from the browser, with full interactive PTY fidelity — no terminal required.
-**Current focus:** Phase 11 — dashboard-cyberpunk
+**Current focus:** Phase 12 — terminal-modals-cyberpunk
 
 ## Current Position
 
-Phase: 11 (dashboard-cyberpunk) — EXECUTING
-Plan: 1 of 1
+Phase: 12 (terminal-modals-cyberpunk) — EXECUTING
+Plan: 2 of 2
 
 ## Performance Metrics
 
@@ -61,6 +61,7 @@ Plan: 1 of 1
 | Phase 10-global-theme-foundation P01 | 2 | 2 tasks | 2 files |
 | Phase 10 P02 | 30 | 3 tasks | 2 files |
 | Phase 11-dashboard-cyberpunk P01 | 12 | 3 tasks | 6 files |
+| Phase 12-terminal-modals-cyberpunk P01 | 3 | 1 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -144,6 +145,8 @@ Recent decisions affecting current work:
 - [Phase 11-dashboard-cyberpunk]: CSS class pattern for cyberpunk components: globals.css owns all animation/glow rules; components reference classes by name — keeps Tailwind utilities out of visual-state logic
 - [Phase 11-dashboard-cyberpunk]: Glitch animation conditional on working state only — status === 'working' guard prevents visual noise on idle/closed cards
 - [Phase 11-dashboard-cyberpunk]: InlineNameEditor display span stripped of text-lg/font-semibold/text-[#d4d4d4] Tailwind overrides so .card-name parent CSS (8px pixel font, teal) is properly inherited
+- [Phase 12-terminal-modals-cyberpunk]: TERMINAL_THEME defined at module level so theme is stable across Terminal re-init on route change
+- [Phase 12-terminal-modals-cyberpunk]: HistoryTerminal reuses .session-header CSS class with --text-dim color override to visually distinguish history from live terminal
 
 ### Pending Todos
 
@@ -166,6 +169,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-30T17:00:00.000Z
-Stopped at: Completed quick/260330-wp1 (awaiting human-verify checkpoint)
+Last session: 2026-03-30T17:37:00.310Z
+Stopped at: Completed 12-01-PLAN.md (checkpoint:human-verify pending)
 Resume file: None
