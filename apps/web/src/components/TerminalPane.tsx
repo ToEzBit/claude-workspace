@@ -13,6 +13,30 @@ interface TerminalPaneProps {
 
 const RECONNECT_DELAYS = [1000, 2000, 4000]
 
+const TERMINAL_THEME = {
+  background:          '#07080f',
+  foreground:          '#c0ffe8',
+  cursor:              '#00e5c0',
+  cursorAccent:        '#07080f',
+  selectionBackground: 'rgba(0, 229, 192, 0.2)',
+  black:         '#07080f',
+  red:           '#ff2b4e',
+  green:         '#39ff7a',
+  yellow:        '#ffb700',
+  blue:          '#0066ff',
+  magenta:       '#cc44ff',
+  cyan:          '#00e5c0',
+  white:         '#c0ffe8',
+  brightBlack:   '#334455',
+  brightRed:     '#ff2b4e',
+  brightGreen:   '#39ff7a',
+  brightYellow:  '#ffb700',
+  brightBlue:    '#4499ff',
+  brightMagenta: '#ee77ff',
+  brightCyan:    '#00e5c0',
+  brightWhite:   '#ffffff',
+}
+
 export default function TerminalPane({
   sessionId,
   sessionKilledRef,
@@ -53,16 +77,12 @@ export default function TerminalPane({
       if (disposed || !containerRef.current) return
 
       const terminal = new Terminal({
-        theme: {
-          background: '#1a1a1a',
-          foreground: '#d4d4d4',
-          cursor: '#d4d4d4',
-          cursorAccent: '#1a1a1a',
-        },
+        theme: TERMINAL_THEME,
         fontFamily: '"Cascadia Code", "Fira Code", "Consolas", monospace',
         fontSize: 14,
         lineHeight: 1.0,
         cursorBlink: true,
+        cursorStyle: 'block',
         scrollback: 5000,
       })
 
@@ -231,12 +251,12 @@ export default function TerminalPane({
       {/* Manual reconnect overlay (per D-11, UI-SPEC -- after 3 failed attempts) */}
       {reconnectState === 'failed' && (
         <div className="absolute inset-0 z-20 flex items-center justify-center">
-          <div className="bg-[#262626] p-6 border border-[#3f3f3f] rounded-lg text-center">
-            <h2 className="text-base font-semibold text-[#d4d4d4] mb-2">Connection lost</h2>
-            <p className="text-sm text-[#737373] mb-4">Unable to reconnect after 3 attempts.</p>
+          <div className="bg-[var(--bg-panel)] p-6 border border-[var(--teal-dim)] text-center">
+            <h2 className="text-base font-semibold text-[var(--text)] mb-2">Connection lost</h2>
+            <p className="text-sm text-[var(--text-dim)] mb-4">Unable to reconnect after 3 attempts.</p>
             <button
               onClick={() => manualReconnectRef.current?.()}
-              className="px-4 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary/90 rounded"
+              className="px-4 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary/90"
             >
               Reconnect Now
             </button>

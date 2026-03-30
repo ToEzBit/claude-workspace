@@ -10,6 +10,22 @@ interface HistoryTerminalProps {
   onClose: () => void
 }
 
+const HISTORY_TERMINAL_THEME = {
+  background:          '#07080f',
+  foreground:          '#6699aa',
+  cursor:              '#00a88a',
+  cursorAccent:        '#07080f',
+  selectionBackground: 'rgba(0, 229, 192, 0.1)',
+  black:    '#07080f',   red:     '#992244',
+  green:    '#228855',   yellow:  '#997700',
+  blue:     '#004499',   magenta: '#882299',
+  cyan:     '#007766',   white:   '#6699aa',
+  brightBlack:   '#223344', brightRed:     '#cc3355',
+  brightGreen:   '#33aa66', brightYellow:  '#cc9900',
+  brightBlue:    '#2255bb', brightMagenta: '#aa44cc',
+  brightCyan:    '#00a88a', brightWhite:   '#99bbcc',
+}
+
 export default function HistoryTerminal({
   sessionId,
   sessionName,
@@ -30,17 +46,14 @@ export default function HistoryTerminal({
       if (disposed || !containerRef.current) return
 
       const terminal = new Terminal({
-        theme: {
-          background: '#1a1a1a',
-          foreground: '#d4d4d4',
-        },
+        theme: HISTORY_TERMINAL_THEME,
         fontFamily: '"Cascadia Code", "Fira Code", "Consolas", monospace',
         fontSize: 14,
         lineHeight: 1.0,
         scrollback: 10000,
         disableStdin: true, // Read-only: no keyboard input
         cursorBlink: false,
-        cursorStyle: 'underline',
+        cursorStyle: 'bar',
       })
 
       const fitAddon = new FitAddon()
@@ -102,15 +115,15 @@ export default function HistoryTerminal({
   }, [onClose])
 
   return (
-    <div className="fixed inset-0 z-50 bg-[oklch(0.145_0_0)] flex flex-col">
+    <div className="fixed inset-0 z-50 bg-[var(--bg)] flex flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between h-12 px-4 bg-[#262626] border-b border-[#3f3f3f] shrink-0">
-        <h2 className="text-sm font-semibold text-[#d4d4d4]">
+      <div className="session-header shrink-0">
+        <h2 className="session-header-title" style={{ color: 'var(--text-dim)' }}>
           Session History — {sessionName}
         </h2>
         <button
           onClick={onClose}
-          className="p-1 text-[oklch(0.708_0_0)] hover:text-[#d4d4d4] transition-colors"
+          className="session-back-btn"
           aria-label="Close history"
         >
           <X size={20} />

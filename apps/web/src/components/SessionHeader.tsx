@@ -29,24 +29,27 @@ export default function SessionHeader({
   const router = useRouter()
 
   return (
-    <div className="flex items-center h-12 px-4 gap-4 bg-[#262626] border-b border-[#3f3f3f]">
+    <div className="session-header gap-4">
       {/* Back to dashboard */}
       <button
         onClick={() => router.push('/')}
-        className="shrink-0 p-1 text-[oklch(0.708_0_0)] hover:text-[#d4d4d4] transition-colors"
+        className="session-back-btn shrink-0"
         aria-label="Back to dashboard"
         title="Back to dashboard"
       >
-        <ChevronLeft size={18} />
+        <ChevronLeft size={16} />
       </button>
 
       {/* Session name */}
-      <span className="text-sm font-semibold text-[#d4d4d4] shrink-0">
+      <span className={`session-header-title shrink-0${status === 'working' ? ' glitch' : ''}`}>
         {name}
       </span>
 
       {/* Working directory — truncates on overflow */}
-      <span className="text-sm text-[oklch(0.708_0_0)] truncate flex-1 min-w-0">
+      <span
+        className="truncate flex-1 min-w-0"
+        style={{ color: 'var(--text-dim)', fontFamily: 'var(--font-mono), monospace', fontSize: '12px' }}
+      >
         {cwd}
       </span>
 
@@ -62,7 +65,7 @@ export default function SessionHeader({
           variant="outline"
           size="sm"
           onClick={onViewHistory}
-          className="text-[oklch(0.708_0_0)] border-[oklch(0.3_0_0)] shrink-0"
+          className="shrink-0"
         >
           History
         </Button>
@@ -70,13 +73,13 @@ export default function SessionHeader({
 
       {/* Kill Session button */}
       <Button
-        variant="outline"
+        variant="destructive"
         size="sm"
         onClick={onKill}
         disabled={isKilling || status === 'closed'}
-        className="text-[#ef4444] border-[#ef4444] hover:bg-[#ef44441a] hover:text-[#ef4444] shrink-0"
+        className="shrink-0"
       >
-        {isKilling ? 'Closing...' : 'Close Session'}
+        {isKilling ? 'CLOSING...' : 'CLOSE'}
       </Button>
     </div>
   )
