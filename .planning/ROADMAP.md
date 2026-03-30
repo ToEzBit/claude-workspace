@@ -64,7 +64,9 @@ Plans:
   2. Each of the four session states (idle, working, waiting for input, closed) renders a visually distinct pixel-style status badge with a matching glow color
   3. Active session names (idle or working sessions) display a subtle periodic glitch animation (text jitter or color flicker)
   4. The dashboard retains full functionality — session selection, rename, kill, history — with no regressions introduced by the visual changes
-**Plans**: TBD
+**Plans:** 1 plan
+Plans:
+- [ ] 11-01-PLAN.md — Cyberpunk session cards, pixel status badges, glitch animation, neon icon buttons
 
 ### Phase 12: Terminal and Modals Cyberpunk Styling
 **Goal**: The terminal pane header and all modal/form surfaces adopt the cyberpunk style — no rounded corners, neon borders, pixel typography on inputs and buttons — making the entire UI visually cohesive
@@ -92,5 +94,5 @@ Plans:
 | 8. PWA Installability | v1.1 | 2/2 | Complete | 2026-03-27 |
 | 9. Push and In-App Notifications | v1.1 | 3/3 | Complete | 2026-03-28 |
 | 10. Global Theme Foundation | v1.2 | 2/2 | Complete   | 2026-03-30 |
-| 11. Dashboard Cyberpunk Styling | v1.2 | 0/? | Not started | - |
+| 11. Dashboard Cyberpunk Styling | v1.2 | 0/1 | Not started | - |
 | 12. Terminal and Modals Cyberpunk Styling | v1.2 | 0/? | Not started | - |
