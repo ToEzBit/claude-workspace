@@ -27,9 +27,9 @@ Visual refresh to 8-bit cyberpunk aesthetic. Teal primary color unchanged. Layou
 
 ### Modals & Forms
 
-- [ ] **MODAL-01**: CreateSessionModal uses cyberpunk panel style — no border-radius, neon border, pixel typography
-- [ ] **MODAL-02**: Input fields use pixel/monospace font with neon focus glow
-- [ ] **MODAL-03**: All buttons use pixel font with cyberpunk hover effect (neon glow intensifies on hover)
+- [x] **MODAL-01**: CreateSessionModal uses cyberpunk panel style — no border-radius, neon border, pixel typography
+- [x] **MODAL-02**: Input fields use pixel/monospace font with neon focus glow
+- [x] **MODAL-03**: All buttons use pixel font with cyberpunk hover effect (neon glow intensifies on hover)
 
 ## Future Requirements (v1.3+)
 
@@ -64,9 +64,9 @@ Visual refresh to 8-bit cyberpunk aesthetic. Teal primary color unchanged. Layou
 | DASH-03 | Phase 11 | Complete |
 | TERM-01 | Phase 12 | Complete |
 | TERM-02 | Phase 12 | Complete |
-| MODAL-01 | Phase 12 | Pending |
-| MODAL-02 | Phase 12 | Pending |
-| MODAL-03 | Phase 12 | Pending |
+| MODAL-01 | Phase 12 | Complete |
+| MODAL-02 | Phase 12 | Complete |
+| MODAL-03 | Phase 12 | Complete |
 
 **Coverage:**
 - v1.2 requirements: 12 total

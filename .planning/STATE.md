@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Cyberpunk Visual Refresh
 status: unknown
-stopped_at: Completed 12-01-PLAN.md (human-verified approved)
-last_updated: "2026-03-30T17:45:13.158Z"
+stopped_at: Completed 12-02-PLAN.md
+last_updated: "2026-03-30T17:45:27.699Z"
 progress:
   total_phases: 3
   completed_phases: 3
@@ -62,6 +62,7 @@ Plan: 2 of 2
 | Phase 10 P02 | 30 | 3 tasks | 2 files |
 | Phase 11-dashboard-cyberpunk P01 | 12 | 3 tasks | 6 files |
 | Phase 12-terminal-modals-cyberpunk P01 | 3 | 1 tasks | 5 files |
+| Phase 12 P02 | 45 | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -147,6 +148,9 @@ Recent decisions affecting current work:
 - [Phase 11-dashboard-cyberpunk]: InlineNameEditor display span stripped of text-lg/font-semibold/text-[#d4d4d4] Tailwind overrides so .card-name parent CSS (8px pixel font, teal) is properly inherited
 - [Phase 12-terminal-modals-cyberpunk]: TERMINAL_THEME defined at module level so theme is stable across Terminal re-init on route change
 - [Phase 12-terminal-modals-cyberpunk]: HistoryTerminal reuses .session-header CSS class with --text-dim color override to visually distinguish history from live terminal
+- [Phase 12]: CVA base class delegates all cyberpunk behavior to globals.css .cyber-btn — CVA remains the variant registry, CSS owns the aesthetics
+- [Phase 12]: Tailwind ring utilities stripped from input.tsx to prevent shadcn focus-visible:ring-2 from overriding box-shadow in .cyber-input:focus-visible (modal-form Pitfall 4)
+- [Phase 12]: pixel-checkbox root replaces all shadcn checkbox utilities to avoid rounded-sm/border-primary conflicts with teal glow styling
 
 ### Pending Todos
 
@@ -169,6 +173,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-30T17:44:54.751Z
-Stopped at: Completed 12-01-PLAN.md (human-verified approved)
+Last session: 2026-03-30T17:45:27.697Z
+Stopped at: Completed 12-02-PLAN.md
 Resume file: None

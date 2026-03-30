@@ -37,7 +37,7 @@ Full details: `.planning/milestones/v1.1-ROADMAP.md`
 
 - [x] **Phase 10: Global Theme Foundation** — pixel fonts, scanline overlay, neon glow tokens, ASCII decorations applied app-wide (completed 2026-03-30)
 - [x] **Phase 11: Dashboard Cyberpunk Styling** — session cards, status badges, and glitch animation overhauled with cyberpunk aesthetic (completed 2026-03-30)
-- [ ] **Phase 12: Terminal and Modals Cyberpunk Styling** — terminal header, xterm.js theme, modals, inputs, and buttons styled to match
+- [x] **Phase 12: Terminal and Modals Cyberpunk Styling** — terminal header, xterm.js theme, modals, inputs, and buttons styled to match (completed 2026-03-30)
 
 ## Phase Details
 
@@ -78,10 +78,10 @@ Plans:
   3. CreateSessionModal renders as a sharp-cornered panel with neon border and pixel typography — no shadcn Dialog rounded corners visible
   4. Text inputs and textareas within modals display pixel/monospace font and emit a neon teal glow on focus
   5. All buttons across the app use pixel font and visually intensify their neon glow on hover
-**Plans:** 1/2 plans executed
+**Plans:** 2/2 plans complete
 Plans:
 - [x] 12-01-PLAN.md -- Terminal header cyberpunk styling + xterm.js theme + VirtualKeyboardBar
-- [ ] 12-02-PLAN.md -- Modal, input, button, checkbox cyberpunk styling + CreateSessionModal copywriting
+- [x] 12-02-PLAN.md -- Modal, input, button, checkbox cyberpunk styling + CreateSessionModal copywriting
 
 ## Progress
 
@@ -98,4 +98,4 @@ Plans:
 | 9. Push and In-App Notifications | v1.1 | 3/3 | Complete | 2026-03-28 |
 | 10. Global Theme Foundation | v1.2 | 2/2 | Complete   | 2026-03-30 |
 | 11. Dashboard Cyberpunk Styling | v1.2 | 1/1 | Complete   | 2026-03-30 |
-| 12. Terminal and Modals Cyberpunk Styling | v1.2 | 1/2 | In Progress|  |
+| 12. Terminal and Modals Cyberpunk Styling | v1.2 | 2/2 | Complete   | 2026-03-30 |
