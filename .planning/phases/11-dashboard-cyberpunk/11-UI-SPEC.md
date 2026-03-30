@@ -52,6 +52,8 @@ These values are locked by the canonical mock (D-01, D-02, D-09) and do not conf
 | 5px | Badge dot size (`width: 5px; height: 5px`) and badge gap (`gap: 5px`) | D-09 — mock exact match |
 | 6px | Corner bracket size on `.session-card::before` / `::after` | D-02 — mock exact match (vs 8px on `.panel`) |
 
+**Exception rationale:** these values are exempt from the 4px grid rule because they target pixel-art rendering precision (badge dot at 5px, corner bracket at 6px) or mock-exact CSS match (card padding at 14px). Rounding to grid multiples would produce visible mis-alignment against the canonical mock (`mock-ui-v1.2.html`) and the pixel font's glyph metrics. These values are locked by design decisions D-01, D-09, D-02 and must not be changed during execution.
+
 ---
 
 ## Typography
@@ -98,6 +100,8 @@ All tokens are pre-defined in `apps/web/src/app/globals.css` `.dark` block (Phas
 | `closed` | `var(--gray)` = `#334` | `#334` | `rgba(51,51,68,0.4)` | none |
 
 Source: CONTEXT.md D-10, mock `.badge.idle`, `.badge.working`, `.badge.waiting`, `.badge.closed`.
+
+**Visual hierarchy:** Primary focal point: the session card name (`var(--teal)`) is the first visual anchor; working sessions command secondary attention via glitch animation and full teal glow.
 
 ---
 
