@@ -163,13 +163,27 @@
 
   /* ASCII divider class (per D-10, D-11) */
   .ascii-divider {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 4px 0;
+    user-select: none;
+  }
+
+  .ascii-divider-line {
+    flex: 1;
+    height: 2px;
+    background: linear-gradient(90deg, transparent 0%, var(--teal-dim) 10%, var(--teal-dim) 90%, transparent 100%);
+    box-shadow: 0 0 4px var(--teal-dim);
+  }
+
+  .ascii-divider-text {
     font-family: var(--font-vt), 'Courier New', monospace;
     font-size: 14px;
     color: var(--teal-dim);
-    text-align: center;
-    padding: 4px 0;
     letter-spacing: 1px;
-    user-select: none;
+    padding: 0 8px;
+    white-space: nowrap;
   }
 
   /* Session card (per D-01, D-02, D-03, D-04) */

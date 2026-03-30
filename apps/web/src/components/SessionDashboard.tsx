@@ -91,11 +91,10 @@ export default function SessionDashboard() {
       </div>
 
       {/* ASCII divider (per D-10, D-11, D-12) */}
-      <div
-        className="ascii-divider"
-        aria-hidden="true"
-      >
-        ══╡ SESSIONS ╞══
+      <div className="ascii-divider" aria-hidden="true">
+        <span className="ascii-divider-line" />
+        <span className="ascii-divider-text">╡ SESSIONS ╞</span>
+        <span className="ascii-divider-line" />
       </div>
 
       {/* Session list */}
