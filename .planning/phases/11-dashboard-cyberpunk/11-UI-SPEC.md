@@ -31,23 +31,26 @@ created: 2026-03-30
 
 ## Spacing Scale
 
-Declared values (multiples of 4):
+### Grid-aligned tokens (4px grid)
 
 | Token | Value | Usage |
 |-------|-------|-------|
-| xs | 4px | Icon gaps, badge dot gap (5px dot uses 4px scale baseline) |
-| sm | 8px | Card internal row gaps, badge padding horizontal (8px) |
-| md | 12px | Card padding (12px top/bottom per mock `.session-card { padding: 12px 14px }`) |
-| md-alt | 14px | Card padding horizontal (14px per mock) |
+| xs | 4px | Icon gaps, row gaps baseline |
+| sm | 8px | Card internal row gaps, badge padding horizontal |
+| md | 12px | Card padding top/bottom |
 | lg | 16px | Layout gaps, grid gap between sidebar and terminal pane |
 | xl | 24px | — |
 | 2xl | 32px | — |
 
-Exceptions:
-- Card padding is `12px 14px` (not strict 8-pt) — matches mock exactly per D-01
-- Badge padding is `4px 8px` — matches mock `.badge { padding: 4px 8px }` per D-09
-- Corner bracket size on `.session-card`: 6px × 6px (vs 8px on `.panel`) — per D-02
-- Badge dot: 5px × 5px — per D-09
+### Pixel-perfect mock-locked values (intentional deviations — non-negotiable)
+
+These values are locked by the canonical mock (D-01, D-02, D-09) and do not conform to the 4px grid. They must be reproduced exactly as specified.
+
+| Value | Usage | Locked by |
+|-------|-------|-----------|
+| 14px | Card padding horizontal (`.session-card { padding: 12px 14px }`) | D-01 — mock exact match |
+| 5px | Badge dot size (`width: 5px; height: 5px`) and badge gap (`gap: 5px`) | D-09 — mock exact match |
+| 6px | Corner bracket size on `.session-card::before` / `::after` | D-02 — mock exact match (vs 8px on `.panel`) |
 
 ---
 
@@ -58,9 +61,9 @@ Exceptions:
 | Body / CWD path | `var(--font-mono)` (Share Tech Mono) | 14px | 400 | 1.6 | — |
 | Card name | `var(--font-pixel)` (Press Start 2P) | 8px | 400 | 1.6 | — |
 | Status badge label | `var(--font-pixel)` (Press Start 2P) | 6px | 400 | — | — |
-| Timestamp / small labels | `var(--font-mono)` (Share Tech Mono) | 10–11px | 400 | — | — |
+| Small labels (CWD path + timestamp) | `var(--font-mono)` (Share Tech Mono) | 11px | 400 | — | — |
 
-Source: mock `.card-name { font-size: 8px }`, `.badge { font-size: 6px }`, `.card-cwd { font-size: 11px }`, `.card-time { font-size: 10px }`.
+**Resolution note — typography size conflict:** The mock declares `.card-cwd { font-size: 11px }` and `.card-time { font-size: 10px }`. Both fill the same "small label" role (secondary metadata beneath the card name). To stay within the 4-size maximum, both `.card-cwd` and `.card-time` are unified at **11px** — the larger of the two values, sourced from `.card-cwd`. The 1px difference is not perceptible at this display size and the mock author likely did not intend a distinct typographic tier.
 
 Two weights only: 400 (regular) throughout. No bold weight in session card or badge.
 
@@ -190,10 +193,12 @@ Source: CONTEXT.md D-05, D-06, D-07, mock `.card-name.glitch { animation: glitch
 
 ### Card action icon buttons (ExternalLink, Trash2)
 
-| Button | Default color | Hover color | Hover text-shadow |
-|--------|--------------|-------------|-------------------|
-| ExternalLink | `var(--teal-dim)` | `var(--teal)` | `0 0 6px var(--teal)` |
-| Trash2 | `var(--teal-dim)` | `var(--red)` | `0 0 6px var(--red)` |
+| Button | Default color | Hover color | Hover text-shadow | aria-label |
+|--------|--------------|-------------|-------------------|------------|
+| ExternalLink | `var(--teal-dim)` | `var(--teal)` | `0 0 6px var(--teal)` | `aria-label="Open session"` |
+| Trash2 | `var(--teal-dim)` | `var(--red)` | `0 0 6px var(--red)` | `aria-label="Delete session"` |
+
+Both buttons are icon-only — `aria-label` is required for screen reader accessibility. No tooltip is added this phase (deferred to Phase 12 with modal restyling).
 
 Source: CONTEXT.md D-11, D-12.
 
@@ -276,7 +281,7 @@ No third-party registry blocks are used in Phase 11. The existing shadcn `Badge`
 | File | Change |
 |------|--------|
 | `apps/web/src/app/globals.css` | Add `@keyframes glitch-subtle`, `pulse-glow`, `pulse-amber`; add `.session-card` and `.card-name` classes in `@layer components` |
-| `apps/web/src/components/SessionCard.tsx` | Replace Tailwind card classes with `.session-card`; add working/glitch conditional logic on name wrapper |
+| `apps/web/src/components/SessionCard.tsx` | Replace Tailwind card classes with `.session-card`; add working/glitch conditional logic on name wrapper; add `aria-label` to ExternalLink and Trash2 buttons |
 | `apps/web/src/components/StatusBadge.tsx` | Replace shadcn `Badge` with custom `<span>` implementation using `.badge` and `.badge-dot` classes |
 
 ---
