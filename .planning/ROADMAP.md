@@ -78,7 +78,10 @@ Plans:
   3. CreateSessionModal renders as a sharp-cornered panel with neon border and pixel typography — no shadcn Dialog rounded corners visible
   4. Text inputs and textareas within modals display pixel/monospace font and emit a neon teal glow on focus
   5. All buttons across the app use pixel font and visually intensify their neon glow on hover
-**Plans**: TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 12-01-PLAN.md -- Terminal header cyberpunk styling + xterm.js theme + VirtualKeyboardBar
+- [ ] 12-02-PLAN.md -- Modal, input, button, checkbox cyberpunk styling + CreateSessionModal copywriting
 
 ## Progress
 
@@ -95,4 +98,4 @@ Plans:
 | 9. Push and In-App Notifications | v1.1 | 3/3 | Complete | 2026-03-28 |
 | 10. Global Theme Foundation | v1.2 | 2/2 | Complete   | 2026-03-30 |
 | 11. Dashboard Cyberpunk Styling | v1.2 | 1/1 | Complete   | 2026-03-30 |
-| 12. Terminal and Modals Cyberpunk Styling | v1.2 | 0/? | Not started | - |
+| 12. Terminal and Modals Cyberpunk Styling | v1.2 | 0/2 | Not started | - |
