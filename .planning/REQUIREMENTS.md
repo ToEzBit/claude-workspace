@@ -12,7 +12,7 @@ Visual refresh to 8-bit cyberpunk aesthetic. Teal primary color unchanged. Layou
 - [x] **UI-01**: User sees a scanline overlay (CRT monitor effect) rendered across the entire app
 - [x] **UI-02**: User sees pixel/bitmap font (Press Start 2P or VT323) applied to all headings, labels, and buttons
 - [x] **UI-03**: User sees neon glow teal/cyan borders and shadows around panels, cards, and interactive elements
-- [ ] **UI-04**: User sees ASCII art used as decorative dividers and section accents
+- [x] **UI-04**: User sees ASCII art used as decorative dividers and section accents
 
 ### Session Dashboard
 
@@ -58,7 +58,7 @@ Visual refresh to 8-bit cyberpunk aesthetic. Teal primary color unchanged. Layou
 | UI-01 | Phase 10 | Complete |
 | UI-02 | Phase 10 | Complete |
 | UI-03 | Phase 10 | Complete |
-| UI-04 | Phase 10 | Pending |
+| UI-04 | Phase 10 | Complete |
 | DASH-01 | Phase 11 | Pending |
 | DASH-02 | Phase 11 | Pending |
 | DASH-03 | Phase 11 | Pending |
