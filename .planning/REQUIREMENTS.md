@@ -16,9 +16,9 @@ Visual refresh to 8-bit cyberpunk aesthetic. Teal primary color unchanged. Layou
 
 ### Session Dashboard
 
-- [ ] **DASH-01**: Session card uses neon border + glow style with no border-radius (sharp corners)
-- [ ] **DASH-02**: Status badge uses pixel style with glow animation matching each state (idle/working/waiting/closed)
-- [ ] **DASH-03**: Session name and headings have a subtle glitch animation
+- [x] **DASH-01**: Session card uses neon border + glow style with no border-radius (sharp corners)
+- [x] **DASH-02**: Status badge uses pixel style with glow animation matching each state (idle/working/waiting/closed)
+- [x] **DASH-03**: Session name and headings have a subtle glitch animation
 
 ### Terminal Pane
 
@@ -59,9 +59,9 @@ Visual refresh to 8-bit cyberpunk aesthetic. Teal primary color unchanged. Layou
 | UI-02 | Phase 10 | Complete |
 | UI-03 | Phase 10 | Complete |
 | UI-04 | Phase 10 | Complete |
-| DASH-01 | Phase 11 | Pending |
-| DASH-02 | Phase 11 | Pending |
-| DASH-03 | Phase 11 | Pending |
+| DASH-01 | Phase 11 | Complete |
+| DASH-02 | Phase 11 | Complete |
+| DASH-03 | Phase 11 | Complete |
 | TERM-01 | Phase 12 | Pending |
 | TERM-02 | Phase 12 | Pending |
 | MODAL-01 | Phase 12 | Pending |

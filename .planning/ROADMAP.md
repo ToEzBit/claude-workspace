@@ -36,7 +36,7 @@ Full details: `.planning/milestones/v1.1-ROADMAP.md`
 ### v1.2 Cyberpunk Visual Refresh
 
 - [x] **Phase 10: Global Theme Foundation** — pixel fonts, scanline overlay, neon glow tokens, ASCII decorations applied app-wide (completed 2026-03-30)
-- [ ] **Phase 11: Dashboard Cyberpunk Styling** — session cards, status badges, and glitch animation overhauled with cyberpunk aesthetic
+- [x] **Phase 11: Dashboard Cyberpunk Styling** — session cards, status badges, and glitch animation overhauled with cyberpunk aesthetic (completed 2026-03-30)
 - [ ] **Phase 12: Terminal and Modals Cyberpunk Styling** — terminal header, xterm.js theme, modals, inputs, and buttons styled to match
 
 ## Phase Details
@@ -64,9 +64,9 @@ Plans:
   2. Each of the four session states (idle, working, waiting for input, closed) renders a visually distinct pixel-style status badge with a matching glow color
   3. Active session names (idle or working sessions) display a subtle periodic glitch animation (text jitter or color flicker)
   4. The dashboard retains full functionality — session selection, rename, kill, history — with no regressions introduced by the visual changes
-**Plans:** 1 plan
+**Plans:** 1/1 plans complete
 Plans:
-- [ ] 11-01-PLAN.md — Cyberpunk session cards, pixel status badges, glitch animation, neon icon buttons
+- [x] 11-01-PLAN.md — Cyberpunk session cards, pixel status badges, glitch animation, neon icon buttons
 
 ### Phase 12: Terminal and Modals Cyberpunk Styling
 **Goal**: The terminal pane header and all modal/form surfaces adopt the cyberpunk style — no rounded corners, neon borders, pixel typography on inputs and buttons — making the entire UI visually cohesive
@@ -94,5 +94,5 @@ Plans:
 | 8. PWA Installability | v1.1 | 2/2 | Complete | 2026-03-27 |
 | 9. Push and In-App Notifications | v1.1 | 3/3 | Complete | 2026-03-28 |
 | 10. Global Theme Foundation | v1.2 | 2/2 | Complete   | 2026-03-30 |
-| 11. Dashboard Cyberpunk Styling | v1.2 | 0/1 | Not started | - |
+| 11. Dashboard Cyberpunk Styling | v1.2 | 1/1 | Complete   | 2026-03-30 |
 | 12. Terminal and Modals Cyberpunk Styling | v1.2 | 0/? | Not started | - |

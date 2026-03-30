@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Cyberpunk Visual Refresh
 status: unknown
-stopped_at: Completed 10-02-PLAN.md
-last_updated: "2026-03-30T15:01:57.957Z"
+stopped_at: Completed 11-dashboard-cyberpunk 11-01-PLAN.md
+last_updated: "2026-03-30T16:31:42.096Z"
 progress:
   total_phases: 3
-  completed_phases: 1
-  total_plans: 2
-  completed_plans: 2
+  completed_phases: 2
+  total_plans: 3
+  completed_plans: 3
 ---
 
 # Project State
@@ -19,12 +19,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-29)
 
 **Core value:** Control any number of live Claude Code sessions from the browser, with full interactive PTY fidelity — no terminal required.
-**Current focus:** Phase 10 — global-theme-foundation
+**Current focus:** Phase 11 — dashboard-cyberpunk
 
 ## Current Position
 
-Phase: 10 (global-theme-foundation) — EXECUTING
-Plan: 2 of 2
+Phase: 11 (dashboard-cyberpunk) — EXECUTING
+Plan: 1 of 1
 
 ## Performance Metrics
 
@@ -60,6 +60,7 @@ Plan: 2 of 2
 | Phase 09-push-notifications P03 | 30 | 3 tasks | 7 files |
 | Phase 10-global-theme-foundation P01 | 2 | 2 tasks | 2 files |
 | Phase 10 P02 | 30 | 3 tasks | 2 files |
+| Phase 11-dashboard-cyberpunk P01 | 12 | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -140,6 +141,9 @@ Recent decisions affecting current work:
 - [Phase 10]: body::before/after (scanline/vignette) use pointer-events:none to never block interactive elements
 - [Phase 10]: bg-background/text-foreground removed from body className — cyberpunk tokens in globals.css body rule take precedence
 - [Phase 10]: Static string ══╡ SESSIONS ╞══ per D-12 — no generator, aria-hidden for decorative divider
+- [Phase 11-dashboard-cyberpunk]: CSS class pattern for cyberpunk components: globals.css owns all animation/glow rules; components reference classes by name — keeps Tailwind utilities out of visual-state logic
+- [Phase 11-dashboard-cyberpunk]: Glitch animation conditional on working state only — status === 'working' guard prevents visual noise on idle/closed cards
+- [Phase 11-dashboard-cyberpunk]: InlineNameEditor display span stripped of text-lg/font-semibold/text-[#d4d4d4] Tailwind overrides so .card-name parent CSS (8px pixel font, teal) is properly inherited
 
 ### Pending Todos
 
@@ -161,6 +165,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-30T15:01:57.955Z
-Stopped at: Completed 10-02-PLAN.md
+Last session: 2026-03-30T16:31:42.094Z
+Stopped at: Completed 11-dashboard-cyberpunk 11-01-PLAN.md
 Resume file: None
