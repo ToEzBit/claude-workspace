@@ -55,14 +55,15 @@ export default function InlineNameEditor({ sessionId, name }: InlineNameEditorPr
   return (
     <div className="flex items-center gap-1.5 group">
       <span
-        className="text-lg font-semibold text-[#d4d4d4] truncate cursor-pointer"
+        className="truncate cursor-pointer"
         onDoubleClick={() => setEditing(true)}
       >
         {name}
       </span>
       <button
         onClick={() => setEditing(true)}
-        className="opacity-0 group-hover:opacity-100 transition-opacity p-0.5 text-[oklch(0.708_0_0)] hover:text-[#d4d4d4]"
+        className="opacity-0 group-hover:opacity-100 transition-opacity p-0.5"
+        style={{ color: 'var(--teal-dim)' }}
         aria-label="Edit session name"
       >
         <Pencil size={14} />

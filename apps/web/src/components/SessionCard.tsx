@@ -6,6 +6,7 @@ import StatusBadge from '@/components/StatusBadge'
 import InlineNameEditor from '@/components/InlineNameEditor'
 import useSessionStore from '@/lib/store'
 import { reopenSession, deleteSession } from '@/lib/api'
+import { cn } from '@/lib/utils'
 import type { SessionInfo } from '@workspace/types'
 
 interface SessionCardProps {
@@ -65,26 +66,32 @@ export default function SessionCard({ session, onViewHistory }: SessionCardProps
   return (
     <div
       onClick={handleClick}
-      className="relative p-4 rounded-lg bg-[oklch(0.205_0_0)] hover:bg-[oklch(0.269_0_0)] border border-[oklch(0.3_0_0)] cursor-pointer transition-colors min-h-[96px]"
+      className={cn('session-card', session.status === 'working' && 'active')}
     >
       {/* Top row: name + external link */}
       <div className="flex items-start justify-between gap-2">
-        <div data-no-navigate className="min-w-0 flex-1">
+        <div data-no-navigate className={cn('card-name min-w-0 flex-1', session.status === 'working' && 'glitch')}>
           <InlineNameEditor sessionId={session.id} name={session.name} />
         </div>
         <div className="flex items-center gap-1 shrink-0">
           <button
             onClick={handleOpenNewTab}
-            className="p-1 text-[oklch(0.708_0_0)] hover:text-[#d4d4d4] transition-colors"
-            aria-label="Open in new tab"
-            title="Open in new tab"
+            className="p-1 transition-colors"
+            style={{ color: 'var(--teal-dim)' }}
+            onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--teal)'; e.currentTarget.style.textShadow = '0 0 6px var(--teal)' }}
+            onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--teal-dim)'; e.currentTarget.style.textShadow = 'none' }}
+            aria-label="Open session"
+            title="Open session"
             data-no-navigate
           >
             <ExternalLink size={16} />
           </button>
           <button
             onClick={handleDelete}
-            className="p-1 text-[oklch(0.708_0_0)] hover:text-[#ef4444] transition-colors"
+            className="p-1 transition-colors"
+            style={{ color: 'var(--teal-dim)' }}
+            onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--red)'; e.currentTarget.style.textShadow = '0 0 6px var(--red)' }}
+            onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--teal-dim)'; e.currentTarget.style.textShadow = 'none' }}
             aria-label="Delete session"
             title="Delete session"
             data-no-navigate
@@ -95,7 +102,7 @@ export default function SessionCard({ session, onViewHistory }: SessionCardProps
       </div>
 
       {/* CWD path */}
-      <p className="text-xs text-[oklch(0.708_0_0)] truncate mt-1">
+      <p className="truncate mt-1" style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-dim)' }}>
         {session.cwd}
       </p>
 
@@ -106,7 +113,8 @@ export default function SessionCard({ session, onViewHistory }: SessionCardProps
           {session.status === 'closed' ? (
             <button
               onClick={handleReopen}
-              className="text-xs text-[oklch(0.708_0_0)] hover:text-[#d4d4d4] transition-colors"
+              className="transition-colors"
+              style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-dim)' }}
               data-no-navigate
             >
               Reopen
@@ -115,14 +123,15 @@ export default function SessionCard({ session, onViewHistory }: SessionCardProps
           {onViewHistory && (
             <button
               onClick={(e) => { e.stopPropagation(); onViewHistory() }}
-              className="text-xs text-[oklch(0.708_0_0)] hover:text-[#d4d4d4] transition-colors"
+              className="transition-colors"
+              style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-dim)' }}
               data-no-navigate
             >
               History
             </button>
           )}
         </div>
-        <span className="text-xs text-[oklch(0.708_0_0)]">
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-dim)' }}>
           {formatRelativeTime(session.lastActiveAt)}
         </span>
       </div>
