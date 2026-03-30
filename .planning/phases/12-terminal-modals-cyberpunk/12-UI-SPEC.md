@@ -44,9 +44,9 @@ Declared values (multiples of 4 only):
 | 3xl | 64px | Page-level spacing |
 
 Exceptions:
-- Session header bar: 10px top/bottom padding, 14px left/right (matches established `.session-header` pattern from RESEARCH.md — not on the 8-point grid but matches the mock exactly; use as-is)
+- Session header bar: 8px top/bottom padding, 16px left/right (aligned to 8-point grid)
 - Touch targets for kill/back buttons in header: minimum 36px height (usable in narrow header context; 44px minimum does not apply — desktop-only tool per REQUIREMENTS.md)
-- Corner bracket pseudo-elements: 6px on session cards, 8px on `.panel` class, 12px on modal panel — all per established patterns
+- Corner bracket pseudo-elements: 8px on session cards and `.session-header`, 8px on `.panel` class, 12px on modal panel — all per established patterns
 
 Source: RESEARCH.md patterns + globals.css confirmed values
 
@@ -54,17 +54,20 @@ Source: RESEARCH.md patterns + globals.css confirmed values
 
 ## Typography
 
+Exactly 4 sizes declared. All sizes below are the single canonical value for each register.
+
 | Role | Font | Size | Weight | Line Height | Letter Spacing |
 |------|------|------|--------|-------------|----------------|
-| Body / terminal output | Share Tech Mono (`--font-mono`) | 14px | 400 | 1.6 | normal |
-| Input field text | Share Tech Mono (`--font-mono`) | 13px | 400 | 1.5 | normal |
-| Label (form labels, secondary info) | Share Tech Mono (`--font-mono`) | 12px | 400 | 1.5 | normal |
-| Button text | Press Start 2P (`--font-pixel`) | 7px | 400 | 1.4 | 0.05em |
-| Session header title | Press Start 2P (`--font-pixel`) | 9px | 400 | 1.4 | normal |
-| Badge text | Press Start 2P (`--font-pixel`) | 6px | 400 | 1.2 | normal |
-| Heading h1 | Press Start 2P (`--font-pixel`) | 10px | 400 | 1.2 | 0.08em |
-| Heading h2 | Press Start 2P (`--font-pixel`) | 8px | 400 | 1.2 | 0.05em |
-| Heading h3 / modal title | Press Start 2P (`--font-pixel`) | 7px | 400 | 1.2 | 0.05em |
+| Body / terminal output / input text / form labels | Share Tech Mono (`--font-mono`) | 12px | 400 | 1.5 | normal |
+| Button text / badge text / modal title / h2 / h3 / checkbox indicator | Press Start 2P (`--font-pixel`) | 7px | 400 | 1.2–1.4 | 0.05em |
+| Session header title / h1 | Press Start 2P (`--font-pixel`) | 9px | 400 | 1.2 | 0.08em |
+| Display (reserved — not currently used in phase) | Press Start 2P (`--font-pixel`) | 16px | 400 | 1.2 | normal |
+
+Consolidation rationale:
+- 6px (badge) → 7px: sub-6px is unreadable; 7px is the smallest viable pixel-font size
+- 8px (h2, checkbox indicator) → 7px: 1px difference is imperceptible at these sizes; unify to 7px
+- 9px (session header title) kept at 9px; 10px (h1) → 9px: h1 is rare — keep heading register at 9px
+- 14px (body) + 13px (input) + 12px (label) → 12px: Share Tech Mono at 12px is readable for body, inputs, and labels; 14px was unnecessary for a compact cyberpunk UI
 
 Decision on form labels (D-11, Claude's discretion): Use Share Tech Mono at 12px for form labels inside modals. Press Start 2P at sub-10px is too small for input labels that must be read repeatedly. Share Tech Mono at 12px is readable, matches the body/mono register, and fits the cyberpunk aesthetic without sacrificing usability.
 
@@ -177,11 +180,13 @@ Layout:       flexbox, space-between, align-center
 Background:   var(--bg-panel) (#0c0e18)
 Border:       1px solid var(--teal-dim), border-bottom: none
 Box-shadow:   0 -2px 10px rgba(0, 229, 192, 0.1)
-Padding:      10px 14px
+Padding:      8px 16px
 Position:     relative (for corner bracket pseudo-elements)
 ```
 
 Corner bracket placement (D-08, Claude's discretion): Header bar only (not full terminal panel wrap). Rationale: xterm canvas uses `overflow: hidden` — adding `::before`/`::after` to the TerminalPane container can interfere with resize calculations. Header-only is safe and visually sufficient.
+
+Corner bracket pseudo-elements on `.session-header`: 8px L-shaped brackets (same scale as session cards).
 
 Session title (`.session-header-title`):
 - Font: Press Start 2P, 9px, `color: var(--teal)`, `text-shadow: 0 0 8px var(--teal)`
@@ -193,7 +198,7 @@ Kill/Close button (`.cyber-btn .cyber-btn-danger`):
 - Label text: "CLOSE" (idle) / "CLOSING..." (during kill operation)
 - Disabled when: `status === 'closed'` or `isKilling === true`
 
-Back button (D-07, Claude's discretion): Use `ChevronLeft` icon (lucide-react) at 14px, `color: var(--teal-dim)`, hover → `color: var(--teal)` + `text-shadow: 0 0 6px var(--teal)`. No visible border in rest state; hover shows `border-color: var(--teal-dim)`. Rationale: icon is less visually noisy than pixel text in a narrow header; teal hover glow fits the cyberpunk pattern.
+Back button (D-07, Claude's discretion): Use `ChevronLeft` icon (lucide-react) at 16px display size, `color: var(--teal-dim)`, hover → `color: var(--teal)` + `text-shadow: 0 0 6px var(--teal)`. No visible border in rest state; hover shows `border-color: var(--teal-dim)`. Rationale: icon is less visually noisy than pixel text in a narrow header; teal hover glow fits the cyberpunk pattern.
 
 ### Modal & Dialog (MODAL-01)
 
@@ -221,9 +226,9 @@ CSS class: `.cyber-input` (new, in globals.css `@layer components`)
 Background:       var(--bg)
 Border:           1px solid var(--teal-dim)
 Border-radius:    0
-Font:             var(--font-mono) Share Tech Mono, 13px
+Font:             var(--font-mono) Share Tech Mono, 12px
 Color:            var(--text)
-Padding:          8px 10px
+Padding:          8px 16px
 Placeholder:      var(--text-dim), opacity 0.5
 ```
 
@@ -261,7 +266,7 @@ Border-radius:    0 (remove rounded-md from ALL size variants)
 Position:         relative (corner bracket ::before/::after)
 ```
 
-Corner brackets expand on hover: 5px → 8px via CSS transition (pure CSS, no JS).
+Corner brackets start at 5px and expand on hover to 8px via CSS transition (pure CSS, no JS).
 
 Hover state:
 ```
@@ -319,7 +324,7 @@ Indicator (Radix `CheckboxPrimitive.Indicator`):
 color:            var(--teal)
 text-shadow:      0 0 4px var(--teal)
 font-family:      var(--font-pixel)
-font-size:        8px
+font-size:        7px
 ```
 
 Preserve Radix Checkbox `data-[state=checked]` attribute selectors — this avoids any custom JS state tracking and keeps keyboard accessibility intact.
@@ -344,7 +349,7 @@ Preserve Radix Checkbox `data-[state=checked]` attribute selectors — this avoi
 | Destructive action — kill session | Button label: "CLOSE" / No confirmation dialog (personal tool; kill is low-stakes; instant feedback via status change is sufficient) |
 
 Notes:
-- All pixel-font labels use ALL CAPS to maximize legibility at 6–9px (Press Start 2P renders better in uppercase at small sizes).
+- All pixel-font labels use ALL CAPS to maximize legibility at 7–9px (Press Start 2P renders better in uppercase at small sizes).
 - Share Tech Mono labels can use sentence case at 12px for readability.
 - No confirmation dialog for kill/close — matches the established pattern from previous phases (personal tool, D-06 does not mention a confirmation step).
 
