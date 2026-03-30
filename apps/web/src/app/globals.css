@@ -166,24 +166,26 @@
     display: flex;
     align-items: center;
     gap: 0;
-    padding: 4px 0;
+    padding: 8px 1rem;
     user-select: none;
   }
 
   .ascii-divider-line {
     flex: 1;
-    height: 2px;
-    background: linear-gradient(90deg, transparent 0%, var(--teal-dim) 10%, var(--teal-dim) 90%, transparent 100%);
-    box-shadow: 0 0 4px var(--teal-dim);
+    height: 1px;
+    background: var(--teal-dim);
+    box-shadow: 0 0 6px var(--teal-dim);
+    opacity: 0.8;
   }
 
   .ascii-divider-text {
     font-family: var(--font-vt), 'Courier New', monospace;
-    font-size: 14px;
-    color: var(--teal-dim);
-    letter-spacing: 1px;
-    padding: 0 8px;
+    font-size: 13px;
+    color: var(--teal);
+    letter-spacing: 2px;
+    padding: 0 12px;
     white-space: nowrap;
+    text-shadow: 0 0 8px var(--teal);
   }
 
   /* Session card (per D-01, D-02, D-03, D-04) */
