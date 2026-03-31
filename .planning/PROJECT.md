@@ -8,17 +8,20 @@ A personal web dashboard for managing multiple Claude Code CLI sessions through 
 
 You can control any number of live Claude Code sessions from the browser, with full interactive PTY fidelity — no terminal required.
 
-## Current Milestone: v1.2 Cyberpunk Visual Refresh
+## Current Milestone: v2.0 Automation
 
-**Goal:** Redesign the entire UI with an 8-bit cyberpunk aesthetic — pixel fonts, neon glow, scanline overlay, and glitch effects — while keeping the existing teal color palette.
+**Goal:** Add scheduled task automation — users can define Claude tasks with cron-style schedules, run them on demand, and prevent system sleep while tasks are running.
 
 **Target features:**
-- Global theme: pixel/bitmap font, neon glow borders, scanline CRT overlay, ASCII decorations
-- Session Dashboard: cyberpunk card style, neon status badges, glitch animation
-- Terminal Pane: cyberpunk session header, updated xterm.js theme
-- Modals & Forms: cyberpunk panel style (no border-radius, neon border)
+- Scheduled Tasks page: create/edit/delete tasks with name, working dir, prompt, cron schedule
+- Cron-style scheduling: every N minutes, every N hours, daily at specific time
+- Quick Run button: trigger any task immediately regardless of schedule
+- Task run history: last N runs per task with output replay (isolated from main dashboard)
+- Stay Awake toggle: OS-level sleep prevention (caffeinate / systemd-inhibit via backend API)
 
 ## Current State
+
+**v1.2 Cyberpunk Visual Refresh shipped 2026-03-31** — full cyberpunk UI across all surfaces.
 
 **v1.1 Persistence & Notifications shipped 2026-03-29** — AFK-capable dashboard.
 
@@ -60,12 +63,21 @@ You can control any number of live Claude Code sessions from the browser, with f
 - ✓ Push notification sent when session exits unexpectedly (error/crash) — v1.1
 - ✓ User can enable/disable push notifications via in-app toggle — v1.1
 
-### Active (v1.2)
+### Validated (v1.2)
 
-- [ ] Global theme: pixel/bitmap font (heading/label/button), neon glow teal accent, scanline CRT overlay, ASCII decorations
-- [ ] Session Dashboard: cyberpunk card style with neon border, pixel status badges, glitch animation on active elements
-- [ ] Terminal Pane: cyberpunk session header, xterm.js theme updated to match cyberpunk palette
-- [ ] Modals & Forms: cyberpunk panel style — no border-radius, neon border, pixel typography
+- ✓ Global theme: pixel/bitmap font (heading/label/button), neon glow teal accent, scanline CRT overlay, ASCII decorations — v1.2
+- ✓ Session Dashboard: cyberpunk card style with neon border, pixel status badges, glitch animation on active elements — v1.2
+- ✓ Terminal Pane: cyberpunk session header, xterm.js theme updated to match cyberpunk palette — v1.2
+- ✓ Modals & Forms: cyberpunk panel style — no border-radius, neon border, pixel typography — v1.2
+
+### Active (v2.0)
+
+- [ ] User can create a scheduled task with name, working directory, prompt, and cron schedule
+- [ ] User can edit and delete existing scheduled tasks
+- [ ] Scheduled task auto-runs Claude session with the configured prompt at scheduled time
+- [ ] User can trigger any task immediately via Quick Run button
+- [ ] Task page shows run history (last N runs) with status and output replay
+- [ ] User can toggle Stay Awake to prevent OS sleep (caffeinate/systemd-inhibit)
 
 ### Deferred to v1.3+
 
@@ -135,4 +147,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-03-29 after v1.2 milestone start*
+*Last updated: 2026-03-31 after v2.0 milestone start*
