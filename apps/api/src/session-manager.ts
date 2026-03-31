@@ -242,8 +242,6 @@ export class SessionManager {
     }
     this.setStatus(record, 'closed')
     this.store?.flushChunks(record.id, [...record.outputBuffer])
-    this.store?.delete(record.id)
-    this.sessions.delete(id)
     return true
   }
 
