@@ -1,9 +1,11 @@
 'use client'
 
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ExternalLink, Trash2 } from 'lucide-react'
 import StatusBadge from '@/components/StatusBadge'
 import InlineNameEditor from '@/components/InlineNameEditor'
+import ConfirmDeleteDialog from '@/components/ConfirmDeleteDialog'
 import useSessionStore from '@/lib/store'
 import { reopenSession, deleteSession } from '@/lib/api'
 import { cn } from '@/lib/utils'
@@ -30,14 +32,24 @@ export default function SessionCard({ session, onViewHistory }: SessionCardProps
   const router = useRouter()
   const updateSessionStatus = useSessionStore((s) => s.updateSessionStatus)
   const removeSession = useSessionStore((s) => s.removeSession)
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [deleting, setDeleting] = useState(false)
 
-  const handleDelete = async (e: React.MouseEvent) => {
+  const handleDelete = (e: React.MouseEvent) => {
     e.stopPropagation()
+    setDeleteOpen(true)
+  }
+
+  const handleConfirmDelete = async () => {
+    setDeleting(true)
     try {
       await deleteSession(session.id)
       removeSession(session.id)
+      setDeleteOpen(false)
+      setDeleting(false)
     } catch (err) {
       console.error('Failed to delete session', err)
+      setDeleting(false)
     }
   }
 
@@ -135,6 +147,13 @@ export default function SessionCard({ session, onViewHistory }: SessionCardProps
           {formatRelativeTime(session.lastActiveAt)}
         </span>
       </div>
+      <ConfirmDeleteDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        sessionName={session.name}
+        onConfirm={handleConfirmDelete}
+        loading={deleting}
+      />
     </div>
   )
 }
