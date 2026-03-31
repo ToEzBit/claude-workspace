@@ -9,6 +9,27 @@ import type { PushService } from './push-service.js'
 const OUTPUT_BUFFER_MAX = 2000
 const IDLE_DEBOUNCE_MS = 1500
 
+/**
+ * Returns true if the PTY data chunk contains at least one visible character.
+ * Terminal initialization sequences (VT100/xterm escape codes emitted before any Claude
+ * output) must NOT be treated as evidence that a conversation was established — otherwise
+ * the "No conversation found" error detection in spawnResumeAttempt is defeated.
+ */
+function hasVisibleContent(data: string): boolean {
+  return data
+    // Strip CSI sequences per ECMA-48:
+    //   ESC [ <param-bytes 0x30-0x3F>* <intermediate-bytes 0x20-0x2F>* <final-byte 0x40-0x7E>
+    // This correctly handles private-extension params like ESC[>1u, ESC[<u, ESC[?25l, ESC[38;2;...m
+    .replace(/\x1b\[[0-9:;<=>?]*[ -/]*[@-~]/g, '')
+    // Strip OSC sequences: ESC ] ... BEL or ST
+    .replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g, '')
+    // Strip all remaining ESC + one char (SS2, SS3, DCS, etc.)
+    .replace(/\x1b./g, '')
+    // Strip C0/C1 control characters (including \r \n \t)
+    .replace(/[\x00-\x1f\x7f]/g, '')
+    .trim().length > 0
+}
+
 export interface SessionRecord {
   id: string
   pty: IPty
@@ -143,9 +164,24 @@ export class SessionManager {
     const record = this.sessions.get(id)
     if (!record || record.status !== 'closed') return null
 
-    const previousConversationId = record.conversationId
+    // Pass the current conversationId as the resume target. spawnResumeAttempt will
+    // attempt --resume and fall back to a fresh spawn if the target has no backing .jsonl.
+    this.spawnResumeAttempt(record, record.conversationId ?? null)
+    return record
+  }
+
+  // resumeConversationId: pass a UUID to attempt --resume, or null for a fresh spawn.
+  private spawnResumeAttempt(record: SessionRecord, resumeConversationId: string | null): void {
     const newConversationId = randomUUID()
-    const spawnArgs = ['--resume', record.conversationId ?? '', '--fork-session', '--session-id', newConversationId, ...record.flags]
+
+    let spawnArgs: string[]
+    if (resumeConversationId) {
+      spawnArgs = ['--resume', resumeConversationId, '--fork-session', '--session-id', newConversationId, ...record.flags]
+    } else {
+      // Fresh spawn — no --resume (either no prior conversation or prior resume failed)
+      spawnArgs = ['--session-id', newConversationId, ...record.flags]
+    }
+
     const ptyProcess = pty.spawn('claude', spawnArgs, {
       name: 'xterm-256color',
       cols: 80,
@@ -156,17 +192,20 @@ export class SessionManager {
 
     record.pty = ptyProcess
     record.conversationId = newConversationId
-    record.status = 'idle'
     record.outputBuffer = []
     record.lastActiveAt = new Date().toISOString()
-    record.statusListeners = new Set()
+    // Do NOT reset statusListeners — callers (e.g. sessions-ws.ts) may have registered
+    // listeners that need to survive across fallback re-spawns. Each listener cleans itself
+    // up via statusListeners.delete() when its WebSocket closes.
+    // Transition to 'idle' via setStatus so existing listeners are notified (no-op if already idle).
+    this.setStatus(record, 'idle')
 
     let idleTimer: ReturnType<typeof setTimeout> | null = null
     let recentChunks = ''
-    // Track whether Claude successfully started (received non-error output).
-    // If the process exits without establishing the conversation, we revert
-    // conversationId so that the next reopen() can still resume the original session.
+    // Track whether Claude successfully established the session (produced valid output).
     let conversationEstablished = false
+    // Track whether the --resume target was missing (triggers fresh-spawn fallback).
+    let resumeTargetMissing = false
 
     ptyProcess.onData((data) => {
       record.lastActiveAt = new Date().toISOString()
@@ -181,10 +220,10 @@ export class SessionManager {
       recentChunks = (recentChunks + data).slice(-500)
 
       // Detect Claude CLI fatal error: "No conversation found with session ID" means
-      // the resume target doesn't exist — revert to the previous conversationId so
-      // the next reopen attempt can retry with the same (or a valid) target.
+      // the --resume target has no backing conversation file (session was killed before
+      // any exchange, or the .jsonl was deleted). Flag for fresh-spawn fallback in onExit.
       if (recentChunks.includes('No conversation found with session ID')) {
-        record.conversationId = previousConversationId
+        resumeTargetMissing = true
         return
       }
 
@@ -197,30 +236,47 @@ export class SessionManager {
         return
       }
 
-      // Transition to working on any data
-      conversationEstablished = true
-      this.setStatus(record, 'working')
-      if (idleTimer) clearTimeout(idleTimer)
-      idleTimer = setTimeout(() => {
-        if (record.status === 'working') this.setStatus(record, 'idle')
-      }, IDLE_DEBOUNCE_MS)
+      // Only mark established and transition to 'working' when actual visible content arrives.
+      // Pure terminal init sequences (VT100 escape codes emitted before Claude output) must
+      // not set conversationEstablished — otherwise the resumeTargetMissing fallback in
+      // onExit is defeated because !conversationEstablished would be false.
+      if (hasVisibleContent(data)) {
+        conversationEstablished = true
+        this.setStatus(record, 'working')
+        if (idleTimer) clearTimeout(idleTimer)
+        idleTimer = setTimeout(() => {
+          if (record.status === 'working') this.setStatus(record, 'idle')
+        }, IDLE_DEBOUNCE_MS)
+      }
     })
 
     ptyProcess.onExit(() => {
       if (idleTimer) clearTimeout(idleTimer)
-      // If Claude exited without ever establishing the conversation (e.g. the
-      // --resume target did not exist), revert conversationId so that the next
-      // reopen() attempt still targets the original valid conversation.
+
       if (!conversationEstablished) {
-        record.conversationId = previousConversationId
+        this.store?.flushChunks(record.id, [...record.outputBuffer])
+
+        if (resumeTargetMissing) {
+          // The --resume target has no backing .jsonl (session never had an exchange, or file
+          // was deleted). Fall back to a fresh spawn with no --resume so the user gets a
+          // working session instead of being permanently stuck in the failure loop.
+          // Clear the stale buffer before the fresh spawn resets it.
+          this.spawnResumeAttempt(record, null)
+          return
+        }
+
+        // Some other early exit (e.g. process crashed, bad flags). Mark closed and persist.
+        this.setStatus(record, 'closed')
+        this.upsertRecord(record)
+        return
       }
+
       this.setStatus(record, 'closed')
       this.upsertRecord(record)
       this.store?.flushChunks(record.id, [...record.outputBuffer])
     })
 
     this.upsertRecord(record)
-    return record
   }
 
   remove(id: string): boolean {

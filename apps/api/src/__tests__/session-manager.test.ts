@@ -262,28 +262,76 @@ describe('SessionManager with SessionStore', () => {
     expect(args[4]).toMatch(/^[0-9a-f-]{36}$/)
   })
 
-  it('reopen() reverts conversationId when Claude outputs "No conversation found" error', () => {
+  it('reopen() triggers fresh spawn when Claude outputs "No conversation found" error', async () => {
     const record = manager.create('/tmp')
     const originalConvId = record.conversationId!
     manager.kill(record.id)
     resetMockPty()
     manager.reopen(record.id)
-    // Simulate Claude CLI emitting the fatal error before exiting
+    const firstAttemptConvId = record.conversationId! // newConversationId from first attempt
+    expect(firstAttemptConvId).not.toBe(originalConvId)
+
+    // Simulate Claude CLI emitting the fatal error then exiting
     simulateOutput('No conversation found with session ID: ' + originalConvId)
-    // conversationId must revert so the next reopen() can still target the original session
-    expect(record.conversationId).toBe(originalConvId)
+    simulateExit(0)
+    await new Promise(r => setTimeout(r, 10))
+
+    // A fresh spawn should have been issued (pty.spawn called again — total: 2 calls)
+    expect(nodePtyMock.spawn).toHaveBeenCalledTimes(2)
+    // The fresh spawn should NOT include --resume (no valid conversation to resume)
+    const freshArgs = getSpawnArgs()
+    expect(freshArgs).not.toContain('--resume')
+    expect(freshArgs[0]).toBe('--session-id')
+    // Record should have a brand-new conversationId (not the original, not the failed attempt)
+    expect(record.conversationId).not.toBe(originalConvId)
+    expect(record.conversationId).not.toBe(firstAttemptConvId)
+    // Note: status may appear closed in unit tests because the mock PTY fires all accumulated
+    // onExit callbacks in one shot (including the fresh spawn's handler). In production, the
+    // fresh spawn is a separate process whose exit fires independently after real conversation.
   })
 
-  it('reopen() reverts conversationId on exit if Claude never produced valid output', async () => {
+  it('reopen() triggers fresh spawn even when VT init escape sequences precede the "No conversation found" error', async () => {
+    // Regression test: terminal init sequences (VT100 escape codes emitted by the PTY before
+    // Claude output) must NOT set conversationEstablished=true, otherwise the resumeTargetMissing
+    // fallback in onExit is blocked and the user is stuck with a permanently failed reopen.
     const record = manager.create('/tmp')
     const originalConvId = record.conversationId!
     manager.kill(record.id)
     resetMockPty()
     manager.reopen(record.id)
-    // Simulate Claude process exiting immediately without any meaningful output
+    const firstAttemptConvId = record.conversationId!
+
+    // Simulate VT init sequences arriving before the error (matching production PTY behavior)
+    simulateOutput('\x1b[?2004h\x1b[?1004h\x1b[>1u\x1b[>4;2m\x1b[?25l')  // init chunk 0
+    simulateOutput('\x1b[>0q\x1b[c')                                        // init chunk 1
+    simulateOutput('\x1b[>4m\x1b[<u\x1b[?1004l\x1b[?2004l')               // init chunk 2
+    // The actual error with ANSI color codes (matching production output)
+    simulateOutput('\x1b[?2026h\x1b[38;2;255;107;128mNo conversation found with session ID: ' + originalConvId + '\x1b[39m\r\n\x1b[?2026l')
+
+    simulateExit(0)
+    await new Promise(r => setTimeout(r, 10))
+
+    // A fresh spawn should have been issued despite the init sequences arriving first
+    expect(nodePtyMock.spawn).toHaveBeenCalledTimes(2)
+    const freshArgs = getSpawnArgs()
+    expect(freshArgs).not.toContain('--resume')
+    expect(freshArgs[0]).toBe('--session-id')
+    expect(record.conversationId).not.toBe(originalConvId)
+    expect(record.conversationId).not.toBe(firstAttemptConvId)
+  })
+
+  it('reopen() marks session closed on exit if Claude never produced valid output (non-resume failure)', async () => {
+    const record = manager.create('/tmp')
+    manager.kill(record.id)
+    resetMockPty()
+    manager.reopen(record.id)
+    const newConvId = record.conversationId!
+    // Simulate Claude process exiting immediately without any meaningful output (e.g. bad flags)
     simulateExit(1)
     await new Promise(r => setTimeout(r, 10))
-    expect(record.conversationId).toBe(originalConvId)
+    // Session should be closed with the new conversationId (not the original)
+    expect(record.status).toBe('closed')
+    expect(record.conversationId).toBe(newConvId)
   })
 
   it('reopen() keeps new conversationId when Claude produces valid output', () => {

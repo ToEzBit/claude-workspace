@@ -42,6 +42,14 @@ export const sessionWsRoutes: FastifyPluginAsync = async (app) => {
         }
       })
 
+      // Close WebSocket when the PTY process exits so TerminalPane's scheduleReconnect fires.
+      // On reconnect the handler re-attaches to record.pty, which may already be a fresh PTY
+      // (e.g. after the fresh-spawn fallback in spawnResumeAttempt). Without this, the WS stays
+      // bound to a dead pty closure and never receives output from the replacement process.
+      const exitListener: IDisposable = record.pty.onExit(() => {
+        socket.close(1000, 'PTY exited')
+      })
+
       // Push status changes to client (per D-09)
       const statusListener = (status: SessionStatus) => {
         if (socket.readyState === WebSocket.OPEN) {
@@ -68,12 +76,14 @@ export const sessionWsRoutes: FastifyPluginAsync = async (app) => {
       // (per Research Anti-Pattern: "Killing PTY on WS disconnect")
       socket.on('close', () => {
         dataListener.dispose()
+        exitListener.dispose()
         record.statusListeners.delete(statusListener)
       })
 
       socket.on('error', (err) => {
         app.log.error(err, 'WebSocket error for session %s', req.params.id)
         dataListener.dispose()
+        exitListener.dispose()
         record.statusListeners.delete(statusListener)
       })
     }
