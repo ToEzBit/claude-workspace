@@ -1,32 +1,30 @@
 ---
 gsd_state_version: 1.0
-milestone: v2.0
-milestone_name: Automation
-status: defining_requirements
-stopped_at: —
-last_updated: "2026-03-31T00:00:00.000Z"
+milestone: v1.2
+milestone_name: Cyberpunk Visual Refresh
+status: unknown
+stopped_at: Completed 12-02-PLAN.md
+last_updated: "2026-03-30T17:45:27.699Z"
 progress:
-  total_phases: 0
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
+  total_phases: 3
+  completed_phases: 3
+  total_plans: 5
+  completed_plans: 5
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-03-31)
+See: .planning/PROJECT.md (updated 2026-03-29)
 
 **Core value:** Control any number of live Claude Code sessions from the browser, with full interactive PTY fidelity — no terminal required.
-**Current focus:** Defining requirements for v2.0
+**Current focus:** Phase 12 — terminal-modals-cyberpunk
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-03-31 — Milestone v2.0 started
+Phase: 12 (terminal-modals-cyberpunk) — EXECUTING
+Plan: 2 of 2
 
 ## Performance Metrics
 
