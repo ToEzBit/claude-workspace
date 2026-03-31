@@ -170,6 +170,7 @@ None.
 | 260324-vhe | Add @fastify/cors to Fastify API to allow requests from localhost:3000 | 2026-03-24 | df27ebf | [260324-vhe-add-fastify-cors-to-fastify-api-to-allow](./quick/260324-vhe-add-fastify-cors-to-fastify-api-to-allow/) |
 | 260326-skm | fix red border on invalid path input in CreateSessionModal | 2026-03-26 | 8591688 | [260326-skm-fix-red-border-on-invalid-path-input-in-](./quick/260326-skm-fix-red-border-on-invalid-path-input-in-/) |
 | 260330-wp1 | Fix SESSIONS ASCII divider to extend full width | 2026-03-30 | edd4410 | [260330-wp1](./quick/260330-wp1-fix-sessions-ascii-divider-to-extend-ful/) |
+| 260331-l6g | Fix kill() soft-delete regression in session-manager.ts | 2026-03-31 | f45f145 | [260331-l6g](./quick/260331-l6g-fix-kill-soft-delete-regression-in-sessi/) |
 
 ## Session Continuity
 
