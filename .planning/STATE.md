@@ -175,6 +175,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-31T10:00:36Z
-Stopped at: Completed quick/260331-nk7-PLAN.md
+Last activity: 2026-03-31 - Completed quick task 260331-nk7: เพิ่ม modal confirm delete session ในหน้า dashboard
+Stopped at: Completed quick/260331-nk7-SUMMARY.md
 Resume file: None
