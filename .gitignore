@@ -8,3 +8,5 @@ dist/
 !.env.example
 !.env.local.example
 apps/api/sessions.db
+apps/api/apps/
+.claude/
