@@ -1,36 +1,46 @@
 {
   "version": "1.0",
-  "timestamp": "2026-03-24T17:22:00.143Z",
-  "phase": "3",
-  "phase_name": "Dashboard and Status",
-  "phase_dir": ".planning/phases/03-dashboard-status",
+  "timestamp": "2026-03-31T10:54:27.365Z",
+  "phase": null,
+  "phase_name": "new-milestone initialization",
+  "phase_dir": null,
   "plan": null,
   "task": null,
-  "total_tasks": 0,
-  "status": "pre_planning",
+  "total_tasks": null,
+  "status": "paused",
+  "workflow": "new-milestone",
+  "milestone": "v2.0",
+  "milestone_name": "Automation",
   "completed_tasks": [
-    {"id": "research", "name": "Phase 3 ecosystem research (03-RESEARCH.md)", "status": "done", "commit": "30550c7"},
-    {"id": "validation", "name": "Nyquist validation strategy (03-VALIDATION.md)", "status": "done", "commit": "3d31582"},
-    {"id": "ui-spec", "name": "UI design contract (03-UI-SPEC.md)", "status": "done", "commit": "570206e"}
+    {"id": 1, "name": "Read PROJECT.md, MILESTONES.md, STATE.md, ROADMAP.md", "status": "done"},
+    {"id": 2, "name": "Gather milestone goals from user (Scheduled Tasks + Stay Awake)", "status": "done"},
+    {"id": 3, "name": "Confirm v2.0 Automation as milestone name", "status": "done"},
+    {"id": 4, "name": "Update PROJECT.md with v2.0 Current Milestone section", "status": "done"},
+    {"id": 5, "name": "Update STATE.md for new milestone", "status": "done"},
+    {"id": 6, "name": "Commit milestone start artifacts (1edf592)", "status": "done"},
+    {"id": 7, "name": "Spawn 4 parallel research agents", "status": "done"},
+    {"id": 8, "name": "Features research (ab2bd418fa49ad3b1) — FEATURES.md written", "status": "done"},
+    {"id": 9, "name": "Pitfalls research (afaa0a0c0256e835c) — PITFALLS.md written", "status": "done"}
   ],
   "remaining_tasks": [
-    {"id": "plan", "name": "Run /gsd:plan-phase 3 to create PLAN.md files", "status": "not_started"},
-    {"id": "execute", "name": "Run /gsd:execute-phase 3", "status": "not_started"}
+    {"id": 10, "name": "Stack research (ae8d648aa8ea9f1d3) — STACK.md", "status": "in_progress_background"},
+    {"id": 11, "name": "Architecture research (a353df326d6a4ab32) — ARCHITECTURE.md", "status": "in_progress_background"},
+    {"id": 12, "name": "Spawn synthesizer agent once all 4 complete — SUMMARY.md", "status": "not_started"},
+    {"id": 13, "name": "Define requirements (scoped per category via AskUserQuestion)", "status": "not_started"},
+    {"id": 14, "name": "Write REQUIREMENTS.md + commit", "status": "not_started"},
+    {"id": 15, "name": "Spawn roadmapper — ROADMAP.md (continue from phase 13)", "status": "not_started"},
+    {"id": 16, "name": "Present roadmap for approval + commit", "status": "not_started"}
   ],
-  "blockers": [
-    {"description": "zustand not installed in apps/web", "type": "technical", "workaround": "First plan task or Wave 0 must run: pnpm --filter @workspace/web add zustand"},
-    {"description": "Debounce timing for working→idle transition unvalidated", "type": "technical", "workaround": "Use 1500ms as starting point; validate empirically with real Claude CLI sessions"}
-  ],
+  "blockers": [],
   "human_actions_pending": [],
   "decisions": [
-    {"decision": "Status detection via Claude Code HTTP hooks (primary) + PTY debounce fallback", "rationale": "Official API; statusline JSON exposes no working/idle state", "phase": "3"},
-    {"decision": "Hook-to-session mapping uses cwd field", "rationale": "Claude's session_id in hook payloads is internal UUID — does not match our SessionRecord.id", "phase": "3"},
-    {"decision": "Session kill() becomes soft-delete", "rationale": "DASH-02/DASH-03: closed sessions must retain output buffer for history replay", "phase": "3"},
-    {"decision": "OUTPUT_BUFFER_MAX increased from 500 to 2000", "rationale": "TERM-04: scrollback replay requires larger buffer for reconnect", "phase": "3"},
-    {"decision": "Kill dialog cancel button: 'Keep Session'", "rationale": "UI-SPEC checker blocks generic 'Cancel' label", "phase": "3"},
-    {"decision": "Typography scale: 12/14/18/24px", "rationale": "Improved hierarchy vs 12/14/16/20 — 18→24 gap more perceptible than 18→20", "phase": "3"}
+    {"decision": "v2.0 Automation (not v1.3)", "rationale": "User chose major bump — scheduled tasks are a direction change", "phase": "milestone"},
+    {"decision": "Task sessions isolated from main dashboard", "rationale": "Task page shows run history; sessions not in main dashboard while running", "phase": "milestone"},
+    {"decision": "OS-level Stay Awake via caffeinate/systemd-inhibit", "rationale": "User chose backend approach over browser Wake Lock API", "phase": "milestone"},
+    {"decision": "Form in UI + textarea prompt for task definition", "rationale": "User chose inline form over .md file path", "phase": "milestone"},
+    {"decision": "Auto-send initial prompt when task session spawns", "rationale": "User confirmed — task sessions inject prompt automatically", "phase": "milestone"}
   ],
   "uncommitted_files": [],
-  "next_action": "/gsd:plan-phase 3 — all pre-planning artifacts ready; run in fresh context window",
-  "context_notes": "All Phase 3 pre-planning artifacts are complete and committed. The planner was about to be spawned when work was paused. Key risk: soft-delete change to SessionManager must not break Phase 2 WebSocket behavior."
+  "next_action": "Run /gsd:new-milestone again — research agents (Stack + Architecture) may still be running or may have completed. Check .planning/research/ for STACK.md and ARCHITECTURE.md. If all 4 exist, spawn synthesizer then define requirements.",
+  "context_notes": "Research agents ae8d648aa8ea9f1d3 (Stack) and a353df326d6a4ab32 (Architecture) were launched but paused before they completed. Key findings from Features: node-cron v4 is right lib; run history via task_runs table linking to session ID; Skip-if-running is correct concurrency default. Key pitfalls: double-fire on tsup --watch (use fastify-cron for lifecycle hooks), caffeinate zombie process (unref+PID in DB), SQLite busy_timeout, PTY overlap race (Map<taskId,runState> guard), timezone must be stored in tasks table from day 1."
 }
