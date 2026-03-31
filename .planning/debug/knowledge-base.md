@@ -27,3 +27,11 @@ Resolved debug sessions. Used by `gsd-debugger` to surface known-pattern hypothe
 - **Fix:** Added SessionStore.delete(id) which deletes output_chunks then sessions row. Wired it into kill() (after flushChunks, replaces the soft-delete comment) and remove() (after this.sessions.delete(id)). Deleted sessions now vanish from DB immediately so loadAll() on restart cannot surface them.
 - **Files changed:** apps/api/src/session-store.ts, apps/api/src/session-manager.ts
 ---
+
+## reopen-no-conversation-found — reopen() fallback fresh-spawn invisible to browser due to three compounding bugs
+- **Date:** 2026-03-31
+- **Error patterns:** No conversation found, reopen, resume, conversationEstablished, hasVisibleContent, statusListeners, dataListener, PTY init sequences, VT100, ANSI escape, fresh spawn, fallback spawn
+- **Root cause:** THREE compounding bugs defeated the fresh-spawn fallback. (1) DEEPEST: PTY VT100 init sequences (ESC[>1u, ESC[<u, ESC[?2004h, ESC[38;2;...m) arrive before the "No conversation found" error. hasVisibleContent() used a CSI regex that missed private-param-range characters (>, <, ?), leaving garbage like ">1u" that triggered hasVisibleContent=true prematurely. This set conversationEstablished=true before the error arrived, blocking the fallback branch entirely. (2) spawnResumeAttempt() called record.statusListeners = new Set() on every invocation including the fallback call, wiping the WebSocket's listener that was registered after the first call. (3) The WebSocket's dataListener was bound to the first PTY via closure and could not re-attach to the fresh spawn PTY.
+- **Fix:** (1) Fixed hasVisibleContent() CSI regex to correctly cover ECMA-48 param-bytes 0x30-0x3F, intermediate-bytes 0x20-0x2F, final-byte 0x40-0x7E. (2) Removed record.statusListeners = new Set() from spawnResumeAttempt. (3) Added exitListener in sessions-ws.ts that closes the WebSocket with code 1000 on PTY exit, triggering TerminalPane.scheduleReconnect so the browser re-attaches to the new PTY. Added regression test with real VT init sequences.
+- **Files changed:** apps/api/src/session-manager.ts, apps/api/src/routes/sessions-ws.ts, apps/api/src/__tests__/session-manager.test.ts
+---
